@@ -1,0 +1,361 @@
+import React, { useState } from "react";
+import { Icon } from "../components/Icons";
+import { PageHeader } from "../components/PageHeader";
+import { WebpImage } from "../components/WebpImage";
+import {
+  ACHIEVEMENT_CATEGORIES,
+  ACHIEVEMENT_SPOTLIGHT,
+  ACHIEVEMENTS,
+  ASSETS,
+  getAchievementStats,
+  getMedalTallyByTier,
+  type AchievementCategory,
+  type AchievementRecord,
+  type AchievementTier,
+} from "../data/sdwaData";
+import { Link } from "../router";
+
+const medalBadgeStyle = (medal: AchievementRecord["medal"]): string => {
+  switch (medal) {
+    case "Gold":
+      return "bg-[#ffbf2f] text-[#041126]";
+    case "Silver":
+      return "bg-[#e2e8f0] text-[#0f172a]";
+    case "Bronze":
+      return "bg-[#b45309] text-white";
+    case "Pioneer":
+      return "bg-[#9d183f] text-white";
+  }
+};
+
+export const AchievementsPage: React.FC = () => {
+  const [filter, setFilter] = useState<AchievementCategory>("All");
+  const [tierFilter, setTierFilter] = useState<"All" | AchievementTier>("All");
+
+  const visibleAchievements = ACHIEVEMENTS.filter((item) => !item.isHidden);
+  const stats = getAchievementStats(visibleAchievements);
+  const tierTallies = getMedalTallyByTier(visibleAchievements);
+  const featuredRecord =
+    visibleAchievements.find((item) => item.id === ACHIEVEMENT_SPOTLIGHT.featuredAchievementId) ??
+    visibleAchievements[0];
+
+  const activeCategoryLabels = ACHIEVEMENT_CATEGORIES.filter(
+    (cat) => !cat.isHidden && visibleAchievements.some((a) => a.category === cat.label),
+  ).map((cat) => cat.label);
+
+  const achievementFilters: AchievementCategory[] =
+    visibleAchievements.length > 0 ? ["All", ...activeCategoryLabels] : [];
+
+  const effectiveFilter: AchievementCategory = achievementFilters.includes(filter)
+    ? filter
+    : "All";
+
+  const activeTiers = tierTallies.map((t) => t.tier);
+  const effectiveTierFilter: "All" | AchievementTier =
+    tierFilter === "All" || activeTiers.includes(tierFilter) ? tierFilter : "All";
+
+  const filtered = visibleAchievements.filter((item) => {
+    const matchesCategory = effectiveFilter === "All" || item.category === effectiveFilter;
+    const matchesTier = effectiveTierFilter === "All" || item.tier === effectiveTierFilter;
+    return matchesCategory && matchesTier;
+  });
+
+  return (
+    <div>
+      <PageHeader
+        kicker="Verified Sundargarh Roll of Honour"
+        title="Championship"
+        accentWord="Achievements"
+        description="Celebrating Sundargarh Wushu athletes who have represented Odisha and won medals at the National Games, National Championships, and Odisha State Championships."
+        currentPage="Achievements"
+        backdropImage={ASSETS.nationalGamesTeam}
+      />
+
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* Summary Stats Banner */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {featuredRecord && (
+              <div className="lg:col-span-5 sdwa-card p-3 sm:p-4 flex flex-col">
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl relative border border-[var(--line)]">
+                  <WebpImage
+                    src={featuredRecord.image}
+                    alt={`${featuredRecord.athlete} · ${featuredRecord.discipline}`}
+                    bleed
+                    priority
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                  <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#ffbf2f]">
+                        {featuredRecord.event} · {featuredRecord.year}
+                      </span>
+                      <p className="text-sm font-extrabold text-white">
+                        {featuredRecord.athlete} · {featuredRecord.discipline}
+                      </p>
+                    </div>
+                    <span
+                      className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${medalBadgeStyle(
+                        featuredRecord.medal,
+                      )}`}
+                    >
+                      {featuredRecord.medal}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div
+              className={`${
+                featuredRecord ? "lg:col-span-7" : "lg:col-span-12"
+              } sdwa-card p-6 sm:p-8 flex flex-col justify-between gap-6`}
+            >
+              <div>
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="icon-box-lg">
+                    <Icon name="trophy" size={36} />
+                  </div>
+                  <div>
+                    <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold-text)]">
+                      {ACHIEVEMENT_SPOTLIGHT.bannerKicker}
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                      {ACHIEVEMENT_SPOTLIGHT.bannerHeadline}
+                    </h2>
+                  </div>
+                </div>
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
+                  {ACHIEVEMENT_SPOTLIGHT.bannerSummary}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="sdwa-subcard p-4 text-center">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
+                    National Games
+                  </span>
+                  <strong className="mt-1 block text-2xl font-extrabold">
+                    {stats.nationalGamesCount}
+                  </strong>
+                  <span className="text-[11px] text-[var(--muted)]">
+                    {stats.nationalGamesSublabel}
+                  </span>
+                </div>
+                <div className="sdwa-subcard p-4 text-center">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
+                    National Champs
+                  </span>
+                  <strong className="mt-1 block text-2xl font-extrabold">
+                    {stats.nationalsCount}
+                  </strong>
+                  <span className="text-[11px] text-[var(--muted)]">Sub-Jr, Jr &amp; Pioneer</span>
+                </div>
+                <div className="sdwa-subcard p-4 text-center">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
+                    State Highlights
+                  </span>
+                  <strong className="mt-1 block text-2xl font-extrabold">
+                    {stats.stateYearRange}
+                  </strong>
+                  <span className="text-[11px] text-[var(--muted)]">
+                    {stats.stateCount} {stats.stateCount === 1 ? "Honour" : "Honours"}
+                  </span>
+                </div>
+                <div className="sdwa-subcard p-4 text-center">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
+                    Roll of Honour
+                  </span>
+                  <strong className="mt-1 block text-2xl font-extrabold">
+                    {stats.totalCount}
+                  </strong>
+                  <span className="text-[11px] text-[var(--muted)]">Taolu &amp; Sanda Combat</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Auto-Calculated Medal Tally by Tier (0-medal tiers auto-hide) */}
+          {tierTallies.length > 0 && (
+            <div className="sdwa-card p-6 sm:p-7 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold-text)]">
+                    Auto-Calculated From Verified Records
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+                    Medal Tally by Competition Tier
+                  </h2>
+                </div>
+                {effectiveTierFilter !== "All" && (
+                  <button
+                    type="button"
+                    onClick={() => setTierFilter("All")}
+                    className="btn-mini self-start sm:self-auto"
+                  >
+                    <span>Show All Active Tiers</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {tierTallies.map((tally) => {
+                  const isSelected = effectiveTierFilter === tally.tier;
+                  return (
+                    <button
+                      key={tally.tier}
+                      type="button"
+                      onClick={() =>
+                        setTierFilter((prev) => (prev === tally.tier ? "All" : tally.tier))
+                      }
+                      aria-pressed={isSelected}
+                      className={`sdwa-subcard p-4 text-left cursor-pointer transition-all ${
+                        isSelected
+                          ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/30"
+                          : "hover:border-[var(--gold)]/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="text-sm font-extrabold">{tally.tier} Tier</span>
+                        <span className="rounded-full bg-[var(--gold)]/15 border border-[var(--gold)]/35 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--gold-text)]">
+                          {tally.total} {tally.total === 1 ? "Honour" : "Honours"}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                        <div className="rounded-lg bg-white/5 p-2">
+                          <span className="block text-[10px] font-bold text-[#ffbf2f]">Gold</span>
+                          <strong className="text-base font-extrabold">{tally.gold}</strong>
+                        </div>
+                        <div className="rounded-lg bg-white/5 p-2">
+                          <span className="block text-[10px] font-bold text-[#cbd5e1]">Silver</span>
+                          <strong className="text-base font-extrabold">{tally.silver}</strong>
+                        </div>
+                        <div className="rounded-lg bg-white/5 p-2">
+                          <span className="block text-[10px] font-bold text-[#f59e0b]">Bronze</span>
+                          <strong className="text-base font-extrabold">{tally.bronze}</strong>
+                        </div>
+                        <div className="rounded-lg bg-white/5 p-2">
+                          <span className="block text-[10px] font-bold text-[#f472b6]">Pioneer</span>
+                          <strong className="text-base font-extrabold">{tally.pioneer}</strong>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Filterable Roll of Honour */}
+          <div>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+              <div
+                className="flex items-center gap-2 overflow-x-auto pb-1"
+                role="tablist"
+                aria-label="Filter achievements by competition level"
+              >
+                {achievementFilters.map((cat) => {
+                  const count =
+                    cat === "All"
+                      ? visibleAchievements.length
+                      : visibleAchievements.filter((a) => a.category === cat).length;
+                  const active = effectiveFilter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(cat)}
+                      className={`filter-pill${active ? " active" : ""}`}
+                    >
+                      {cat} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="text-xs font-bold text-[var(--muted)]">
+                Showing {filtered.length} verified{" "}
+                {filtered.length === 1 ? "honour" : "honours"}
+                {effectiveTierFilter !== "All" ? ` · ${effectiveTierFilter} Tier` : ""}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {filtered.map((item) => (
+                <article
+                  key={item.id}
+                  className="sdwa-card p-5 sm:p-6 flex flex-col sm:flex-row gap-5 items-start"
+                >
+                  <div className="w-28 sm:w-32 aspect-square rounded-2xl overflow-hidden border border-[var(--gold)]/30 shrink-0 relative">
+                    <WebpImage
+                      src={item.image}
+                      alt={item.athlete}
+                      bleed
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
+                        {item.tier} · {item.category} · {item.year}
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider ${medalBadgeStyle(
+                          item.medal,
+                        )}`}
+                      >
+                        {item.medal}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xl font-extrabold tracking-tight">{item.athlete}</h3>
+                      <p className="text-xs sm:text-sm font-bold text-[var(--text-main)] mt-0.5">
+                        {item.event}
+                      </p>
+                      <p className="text-xs font-bold text-[var(--gold-text)] mt-0.5">
+                        {item.discipline}
+                      </p>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                      {item.details}
+                    </p>
+
+                    <div className="pt-2 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+                      <span>{item.centre}</span>
+                      <span className="font-bold text-[var(--text-main)]">{item.coach}</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* CTA Strip */}
+          <div className="sdwa-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div>
+              <h3 className="text-xl font-extrabold">Want to compete at the next State Trials?</h3>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                Check upcoming District Selection Trial dates, weigh-in guidelines, and join an
+                affiliated Sundargarh dojo.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link to="/events" className="btn-primary">
+                <span>View Events &amp; Trials</span>
+                <Icon name="arrow" size={16} />
+              </Link>
+              <Link to="/dojos" className="btn-ghost">
+                <span>Explore Dojos</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
