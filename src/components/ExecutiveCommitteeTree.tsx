@@ -96,7 +96,7 @@ const CommitteeMemberCard: React.FC<{
             {card.verified ? (
               <span className="verified-pill">
                 <Icon name="check" size={12} />
-                Verified
+                Confirmed
               </span>
             ) : (
               <VerifyBadge />

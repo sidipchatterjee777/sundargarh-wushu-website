@@ -342,6 +342,9 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
                     CONTACT_DETAILS.waoAddress,
                     CONTACT_DETAILS.waoPhones[0]?.display,
                     CONTACT_DETAILS.waoEmail,
+                    !CONTACT_DETAILS.waoPhones.length && !CONTACT_DETAILS.waoEmail
+                      ? "Contact details coming soon"
+                      : "",
                   ]
                     .filter(Boolean)
                     .join(" · ")}

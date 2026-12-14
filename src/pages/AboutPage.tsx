@@ -175,7 +175,7 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Verified Technical & Coaching Profiles */}
+      {/* Technical & Coaching Profiles */}
       <section className="py-14 md:py-20 sdwa-band-alt border-t border-[var(--line)]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -217,7 +217,7 @@ export const AboutPage: React.FC = () => {
                     {profile.verified ? (
                       <span className="verified-pill">
                         <Icon name="check" size={12} />
-                        Verified Profile
+                        Confirmed Profile
                       </span>
                     ) : (
                       <VerifyBadge />
@@ -261,6 +261,12 @@ export const AboutPage: React.FC = () => {
                         {profile.email}
                       </a>
                     )}
+                    {!profile.phone && !profile.email && (
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <Icon name="phone" size={14} className="text-[var(--gold-text)]" />
+                        Contact details coming soon
+                      </span>
+                    )}
                   </div>
                 </div>
               </article>
@@ -293,7 +299,7 @@ export const AboutPage: React.FC = () => {
                       {item.verified ? (
                         <span className="verified-pill">
                           <Icon name="check" size={12} />
-                          Verified
+                          Confirmed
                         </span>
                       ) : (
                         <VerifyBadge />

@@ -63,7 +63,7 @@ export const AchievementsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        kicker="Verified Sundargarh Roll of Honour"
+        kicker="Sundargarh Roll of Honour"
         title="Championship"
         accentWord="Achievements"
         description="Celebrating Sundargarh Wushu athletes who have represented Odisha and won medals at the National Games, National Championships, and Odisha State Championships."
@@ -182,7 +182,7 @@ export const AchievementsPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold-text)]">
-                    Auto-Calculated From Verified Records
+                    Auto-Calculated From Listed Records
                   </span>
                   <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
                     Medal Tally by Competition Tier
@@ -276,7 +276,7 @@ export const AchievementsPage: React.FC = () => {
                 })}
               </div>
               <span className="text-xs font-bold text-[var(--muted)]">
-                Showing {filtered.length} verified{" "}
+                Showing {filtered.length}{" "}
                 {filtered.length === 1 ? "honour" : "honours"}
                 {effectiveTierFilter !== "All" ? ` · ${effectiveTierFilter} Tier` : ""}
               </span>

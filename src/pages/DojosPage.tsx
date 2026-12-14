@@ -106,7 +106,7 @@ export const DojosPage: React.FC = () => {
                     </span>
                     {dojo.verified ? (
                       <span className="rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-[10px] font-extrabold text-white uppercase">
-                        Verified
+                        Confirmed
                       </span>
                     ) : (
                       <span className="rounded-full bg-[#ffbf2f] px-2.5 py-0.5 text-[10px] font-extrabold text-[#041126] uppercase">
@@ -181,6 +181,14 @@ export const DojosPage: React.FC = () => {
                         <Icon name="mail" size={13} />
                         {dojo.email}
                       </a>
+                    </div>
+                  )}
+                  {!dojo.phone && !dojo.email && (
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
+                      <span className="text-[var(--muted)] font-semibold">Contact</span>
+                      <span className="font-semibold text-[var(--muted)]">
+                        Contact details coming soon
+                      </span>
                     </div>
                   )}
                   {dojo.mapUrl && (

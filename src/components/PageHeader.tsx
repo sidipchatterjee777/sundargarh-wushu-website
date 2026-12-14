@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "../router";
 import { Icon } from "./Icons";
+import { SampleContentBanner } from "./SampleContentBanner";
 import { WebpImage } from "./WebpImage";
 
 interface PageHeaderProps {
@@ -21,7 +22,8 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   backdropImage,
 }) => {
   return (
-    <section className="relative overflow-hidden pt-36 pb-12 md:pt-44 md:pb-16 border-b border-[var(--line)] sdwa-band-alt">
+    <>
+      <section className="relative overflow-hidden pt-36 pb-12 md:pt-44 md:pb-16 border-b border-[var(--line)] sdwa-band-alt">
       {backdropImage && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <WebpImage
@@ -66,6 +68,8 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           {description}
         </p>
       </div>
-    </section>
+      </section>
+      <SampleContentBanner />
+    </>
   );
 };

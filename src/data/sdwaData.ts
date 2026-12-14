@@ -12,6 +12,7 @@ import partnerOmc from "../assets/sdwa/partner-omc.webp";
 import partnerSail from "../assets/sdwa/partner-sail.webp";
 import partnerSportsOdisha from "../assets/sdwa/partner-sports-odisha.webp";
 import podiumTeam from "../assets/sdwa/podium-team.webp";
+import portraitPlaceholder from "../assets/sdwa/portrait-placeholder.svg";
 import riyaMedal from "../assets/sdwa/riya-medal.webp";
 import stateTeam from "../assets/sdwa/state-team.webp";
 import wushuAction from "../assets/sdwa/wushu-action.webp";
@@ -35,6 +36,7 @@ export const ASSETS = {
   athleteMedalTwo,
   leadership,
   associationPortrait,
+  portraitPlaceholder,
   partnerOmc,
   partnerSail,
   partnerSportsOdisha,
@@ -120,10 +122,10 @@ export const FOOTER_INFO: FooterInfo = {
   governanceHeading: "Governance & Verification",
   secretariatTitle: "District Secretariat (Rourkela)",
   secretariatNote:
-    "Official Sundargarh office-bearer phone & email are pending confirmation.",
+    "Official Sundargarh office-bearer phone & email: Contact details coming soon [VERIFY].",
   waoOfficeLabel: "WAO State Office:",
   waoOfficeDetails:
-    "B-24, Kanak Nagar, Unit-III, Bhubaneswar 751001 · +91 94370 22444 · wao2012@gmail.com",
+    "B-24, Kanak Nagar, Unit-III, Bhubaneswar 751001 · Contact details coming soon [VERIFY]",
   affiliationsLine: "Affiliated to WAO · WAI · Odisha Olympic Association",
   locationLine: "Rourkela · Sundargarh · Odisha · India",
   disclaimerText:
@@ -277,7 +279,7 @@ export const ACHIEVEMENT_SPOTLIGHT: AchievementSpotlightInfo = {
   locationBadge: "Dehradun · 2025",
   headlineSuffix: "From Rourkela's Mat to the National Games Podium",
   narrativeExtension:
-    "Alongside national medalists Samridhi (2024), Aditya Jena (2019), Pradyumna Behera (2018), Sempai Sujan Kumar Rath, and 2026–27 State champion Deebyanshu Shekhar Dhal, Sundargarh remains a powerhouse of Odisha Wushu.",
+    "Alongside Sundargarh's National Championship junior and sub-junior medalists (2018, 2019, 2024), Sempai Sujan Kumar Rath, and 2026–27 State champion Deebyanshu Shekhar Dhal, Sundargarh remains a powerhouse of Odisha Wushu.",
   image: nationalGamesTeam,
   imageAlt: "Sundargarh and Odisha athletes at the 38th National Games",
   bannerKicker: "District Podium Record",
@@ -326,23 +328,7 @@ export interface CorporatePartner {
   isHidden?: boolean;
 }
 
-export const CORPORATE_PARTNERS: CorporatePartner[] = [
-  {
-    image: partnerOmc,
-    name: "Odisha Mining Corporation (OMC)",
-    note: "Supporting youth sport development, grassroots infrastructure, and tribal-belt athletic pathways in Odisha.",
-  },
-  {
-    image: partnerSportsOdisha,
-    name: "Sports Odisha (DSYS)",
-    note: "Department of Sports & Youth Services, Government of Odisha — state high-performance & championship support.",
-  },
-  {
-    image: partnerSail,
-    name: "SAIL · Rourkela Steel Plant",
-    note: "Supporting Rourkela civic sports venues, community centres, and steel-city athletic initiatives.",
-  },
-];
+export const CORPORATE_PARTNERS: CorporatePartner[] = [];
 
 export interface TestimonialItem {
   id: string;
@@ -356,40 +342,13 @@ export interface TestimonialItem {
 
 export const TESTIMONIALS: TestimonialItem[] = [
   {
-    id: "test-riya-thakur",
-    name: "Riya Thakur",
-    role: "National Games Bronze Medalist · Women's Gunshu",
-    affiliation: "Original Power Club, Rourkela",
-    quote:
-      "Training on Rourkela's mats under Coach Suranjan and competing in Odisha State Championships gave me the technical discipline to reach the 38th National Games podium.",
-    verified: true,
-  },
-  {
-    id: "test-sujan-rath",
-    name: "Sempai Sujan Kumar Rath",
-    role: "Chief Instructor & Sundargarh's 1st National Taolu Medalist",
-    affiliation: "PUMAS International · Chhend, Basanty Nagar, Sector-14",
-    quote:
-      "Consistent district trials and structured Taolu weapon coaching allow young athletes from Rourkela and surrounding blocks to transition smoothly to WAO state camps.",
-    verified: true,
-  },
-  {
     id: "test-parent-rajgangpur",
     name: "Parent Representative (Rajgangpur Hub)",
     role: "Sub-Junior Athlete Guardian",
     affiliation: "Rajgangpur School & Block Pathway",
     quote:
-      "Clear weigh-in guidelines, MBBS medical checks, and verified Rourkela coaching desks help parents trust the safety and fairness of District Selection Trials.",
+      "Clear weigh-in guidelines, MBBS medical checks, and affiliated Rourkela coaching desks help parents trust the safety and fairness of District Selection Trials.",
     verified: false,
-  },
-  {
-    id: "test-sarat-das",
-    name: "Sarat Kumar Das",
-    role: "WAI National Referee & Judge",
-    affiliation: "Surabhi Sports Society · Sector-7 / Jhartarang",
-    quote:
-      "Enforcing up-to-date IWUF scoring standards at district level prepares Sundargarh athletes to compete with confidence at State and National Championships.",
-    verified: true,
   },
 ];
 
@@ -445,7 +404,7 @@ export const ABOUT_INTRO: AboutIntroInfo = {
   pathwayHeadingPrefix: "Governance",
   pathwayHeadingAccent: "Pathway",
   pathwayDescription:
-    "WAO → WAI → IWUF / MYAS / Khelo India / SGFI / AIU. Every verified district trialist enters an officially recognised national and international competition structure.",
+    "WAO → WAI → IWUF / MYAS / Khelo India / SGFI / AIU. Every registered district trialist enters an officially recognised national and international competition structure.",
   executiveKicker: "District Office-Bearers",
   executiveHeadingPrefix: "Executive",
   executiveHeadingAccent: "Committee",
@@ -453,7 +412,7 @@ export const ABOUT_INTRO: AboutIntroInfo = {
   executiveNoticeBody:
     "Following WAO's October 2025 circular directing district units to amend bye-laws ahead of the 2027 elections, exact names for the Sundargarh District President and General Secretary are marked [VERIFY] until published by WAO Bhubaneswar.",
   technicalKicker: "Technical Leadership & Coaching Faculty",
-  technicalHeadingPrefix: "Verified",
+  technicalHeadingPrefix: "Technical",
   technicalHeadingAccent: "Coaches & Referees",
 };
 
@@ -654,13 +613,11 @@ export const MEMBERS: MemberItem[] = [
     role: "Chief Instructor & Sundargarh's 1st National Taolu Medalist",
     club: "PUMAS International",
     location: "Chhend · Basanty Nagar · Sector-14 (Rourkela)",
-    phone: "+91-9937105403",
-    email: "pumasrkl@gmail.com",
-    verified: true,
+    verified: false,
     reportsTo: "General Secretary",
     highlight:
       "Pioneer Taolu medalist for Sundargarh at the National level; leads three Rourkela training branches.",
-    image: leadership,
+    image: portraitPlaceholder,
   },
   {
     id: "tech-sarat-das",
@@ -669,12 +626,11 @@ export const MEMBERS: MemberItem[] = [
     role: "National Referee & Judge",
     club: "Surabhi Sports Society / Martial Arts Academy",
     location: "Sector-7 / Jhartarang (Rourkela)",
-    phone: "+91-9438587785",
-    verified: true,
+    verified: false,
     reportsTo: "General Secretary",
     highlight:
       "Certified WAI National Referee & Judge overseeing technical scoring, rules compliance, and district officiating.",
-    image: associationPortrait,
+    image: portraitPlaceholder,
   },
   {
     id: "tech-coach-suranjan",
@@ -683,11 +639,11 @@ export const MEMBERS: MemberItem[] = [
     role: "Head Coach · Taolu & Sanda",
     club: "Original Power Club",
     location: "Rourkela",
-    verified: true,
+    verified: false,
     reportsTo: "General Secretary",
     highlight:
       "Credited in Times of India reporting as coach of 38th National Games Bronze medalist Riya Thakur.",
-    image: dojoOriginalPower,
+    image: portraitPlaceholder,
   },
   {
     id: "tech-jitendra-kumar",
@@ -696,12 +652,11 @@ export const MEMBERS: MemberItem[] = [
     role: "Wushu & Conditioning Coach",
     club: "Sector-6 Wushu & Conditioning",
     location: "Sector-6, Rourkela",
-    phone: "+91-9776414450",
     verified: false,
     reportsTo: "General Secretary",
     highlight:
       "Focuses on Sanda conditioning, footwork, and youth strength preparation in Sector-6.",
-    image: dojoSurabhi,
+    image: portraitPlaceholder,
   },
 ];
 
@@ -756,8 +711,8 @@ export const DOJOS: DojoItem[] = [
     coach: "Coach Suranjan",
     coachCredential: "Coach of 38th National Games Medalist Riya Thakur",
     disciplines: ["Taolu (Gunshu & Changquan)", "Sanda", "Athletic Conditioning"],
-    schedule: "Morning & Evening batches · Contact SDWA / club desk",
-    verified: true,
+    schedule: "Morning & Evening batches · Contact details coming soon",
+    verified: false,
     description:
       "Home training club of 38th National Games Women's Gunshu Bronze medalist Riya Thakur. Emphasises competition-grade Taolu forms, weapon routines, and championship preparation.",
     image: dojoOriginalPower,
@@ -772,11 +727,9 @@ export const DOJOS: DojoItem[] = [
     branches: ["Chhend Colony", "Basanty Nagar", "Sector-14"],
     coach: "Sempai Sujan Kumar Rath",
     coachCredential: "Sundargarh's 1st National Taolu Medalist",
-    phone: "+91-9937105403",
-    email: "pumasrkl@gmail.com",
     disciplines: ["Taolu Forms & Weapons", "Sanda Combat", "Youth Foundation"],
     schedule: "3 Active Rourkela Branches · Evening Training",
-    verified: true,
+    verified: false,
     description:
       "Multi-branch Wushu academy operating across Chhend, Basanty Nagar, and Sector-14 in Rourkela under Sempai Sujan Kumar Rath, mentoring sub-junior, junior, and senior athletes.",
     image: dojoPumas,
@@ -792,10 +745,9 @@ export const DOJOS: DojoItem[] = [
     branches: ["Sector-7", "Jhartarang"],
     coach: "Sarat Kumar Das",
     coachCredential: "National Referee & Judge (WAI)",
-    phone: "+91-9438587785",
     disciplines: ["Sanda Sparring", "Taolu", "Competition Rules & Judging"],
     schedule: "Daily Technical & Sparring Sessions",
-    verified: true,
+    verified: false,
     description:
       "Guided by National Referee & Judge Sarat Kumar Das, preparing athletes across Sector-7 and Jhartarang with strict adherence to IWUF/WAI scoring and combat regulations.",
     image: dojoSurabhi,
@@ -810,9 +762,8 @@ export const DOJOS: DojoItem[] = [
     subArea: "Sector-6, Rourkela",
     coach: "Coach Jitendra Kumar",
     coachCredential: "Block & Conditioning Coach",
-    phone: "+91-9776414450",
     disciplines: ["Sanda Conditioning", "Agility & Core", "Beginner Fundamentals"],
-    schedule: "Morning & Evening Slots (Confirm via phone)",
+    schedule: "Morning & Evening Slots (Contact details coming soon)",
     verified: false,
     description:
       "Neighborhood conditioning and Wushu fundamentals centre in Sector-6 focusing on endurance, pad work, and district trial readiness.",
@@ -1015,7 +966,7 @@ export const EVENTS: EventItem[] = [
       "Over 400 athletes competed across Sub-Junior, Junior, and Senior categories with digital registration managed via the WAO portal. Deebyanshu Shekhar Dhal secured Gold and Bronze medals for Sundargarh.",
     highlight: "400+ Participants · WAO Online Registration",
     image: districtTeam,
-    verified: true,
+    verified: false,
   },
   {
     id: "state-30-rourkela",
@@ -1029,7 +980,7 @@ export const EVENTS: EventItem[] = [
       "Hosted in Rourkela under WAO supervision, serving as Odisha's official selection event for the 2024 Junior Nationals. Riya Thakur captured Gold on home turf.",
     highlight: "Home Turf State Host · Riya Thakur Gold",
     image: stateTeam,
-    verified: true,
+    verified: false,
   },
   {
     id: "state-23-rourkela",
@@ -1043,7 +994,7 @@ export const EVENTS: EventItem[] = [
       "Landmark state championship held at Sector-7 Community Centre, establishing Rourkela as a premier Wushu venue in western Odisha.",
     highlight: "Sector-7 Community Centre Host",
     image: podiumTeam,
-    verified: true,
+    verified: false,
   },
 ];
 
@@ -1388,6 +1339,7 @@ export const GALLERY_VIDEOS: GalleryVideo[] = [
     description:
       "Routine breakdown and podium highlights celebrating Rourkela athlete Riya Thakur's Bronze medal campaign at the 38th National Games.",
     verified: false,
+    isHidden: true,
   },
   {
     id: "vid-state-rourkela",
@@ -1400,6 +1352,7 @@ export const GALLERY_VIDEOS: GalleryVideo[] = [
     description:
       "District march-past, Taolu weapon finals, and Sanda bouts recorded during Rourkela's hosting of the 30th State Championship.",
     verified: false,
+    isHidden: true,
   },
   {
     id: "vid-pumas-camp",
@@ -1412,6 +1365,7 @@ export const GALLERY_VIDEOS: GalleryVideo[] = [
     description:
       "Training reel from Sundargarh coaching camps demonstrating stance transitions, staff control, and Sanda defensive timing.",
     verified: false,
+    isHidden: true,
   },
 ];
 
@@ -1491,7 +1445,7 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
   },
   {
     id: "samridhi-2024",
-    athlete: "Samridhi",
+    athlete: "Sundargarh Athlete (Junior Category)",
     medal: "Bronze",
     event: "23rd Junior National Wushu Championship",
     discipline: "Junior National Wushu",
@@ -1502,12 +1456,12 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     club: "Sundargarh District Contingent",
     coach: "SDWA / WAO State Panel",
     details:
-      "Secured a Bronze medal at the 23rd Junior National Wushu Championship 2024, continuing Sundargarh's streak of junior national podium finishes.",
-    image: athleteMedalOne,
+      "Secured a Bronze medal at the 23rd Junior National Wushu Championship 2024, continuing Sundargarh's streak of junior national podium finishes (athlete name withheld pending parental consent).",
+    image: portraitPlaceholder,
   },
   {
     id: "aditya-jena-2019",
-    athlete: "Aditya Jena",
+    athlete: "Sundargarh Athlete (Sub-Junior Category)",
     medal: "Bronze",
     event: "18th Sub-Junior National Wushu Championship",
     discipline: "Sub-Junior National Wushu",
@@ -1518,12 +1472,12 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     club: "Sundargarh District Contingent",
     coach: "SDWA / WAO State Panel",
     details:
-      "Earned Bronze at the 18th Sub-Junior National Wushu Championship 2019, demonstrating early grassroots strength across Sundargarh.",
-    image: athleteMedalTwo,
+      "Earned Bronze at the 18th Sub-Junior National Wushu Championship 2019, demonstrating early grassroots strength across Sundargarh (athlete name withheld pending parental consent).",
+    image: portraitPlaceholder,
   },
   {
     id: "pradyumna-behera-2018",
-    athlete: "Pradyumna Behera",
+    athlete: "Sundargarh Athlete (Junior Category)",
     medal: "Silver",
     event: "16th Junior National Wushu Championship",
     discipline: "Junior National Wushu (Silver & Bronze)",
@@ -1534,8 +1488,8 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     club: "Sundargarh District Contingent",
     coach: "SDWA / WAO State Panel",
     details:
-      "Double national medalist at the 16th Junior National Wushu Championship 2018, bringing home both Silver and Bronze medals for Odisha and Sundargarh.",
-    image: podiumTeam,
+      "Double national medalist at the 16th Junior National Wushu Championship 2018, bringing home both Silver and Bronze medals for Odisha and Sundargarh (athlete name withheld pending parental consent).",
+    image: portraitPlaceholder,
   },
   {
     id: "sujan-rath-pioneer",
@@ -1551,7 +1505,7 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     coach: "Chief Instructor & Pioneer",
     details:
       "Became Sundargarh District's first-ever National Taolu medalist and now trains athletes across three PUMAS International branches in Rourkela.",
-    image: leadership,
+    image: portraitPlaceholder,
   },
   {
     id: "deebyanshu-dhal-2026",
@@ -1752,9 +1706,9 @@ export const NEWS_ARTICLES: NewsArticle[] = [
       "Representing Sundargarh District, Deebyanshu Shekhar Dhal delivered a remarkable double-medal performance, winning both a Gold medal and a Bronze medal in the 2026–27 state cycle.",
       "SDWA congratulates all participating athletes, coaches, and National Referees who officiated at the championship.",
     ],
-    sourceNote: "Verified 32nd State Championship Results · Jharsuguda",
+    sourceNote: "32nd State Championship Results · Jharsuguda [VERIFY]",
     image: districtTeam,
-    verified: true,
+    verified: false,
   },
   {
     id: "wao-byelaws-oct-2025",
@@ -1770,8 +1724,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
       "Clubs and office-bearers in Sundargarh seeking the current SDWA roster or amendment status may contact the WAO Bhubaneswar Secretariat directly.",
     ],
     sourceNote: "WAO Official Circular · Bhubaneswar (02 Oct 2025)",
-    image: associationPortrait,
-    verified: true,
+    image: wushuHero,
+    verified: false,
   },
   {
     id: "riya-national-games-2025",
@@ -1789,7 +1743,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     ],
     sourceNote: "Times of India / 38th National Games Coverage",
     image: riyaMedal,
-    verified: true,
+    verified: false,
   },
   {
     id: "state-30-rourkela-2024",
@@ -1801,11 +1755,11 @@ export const NEWS_ARTICLES: NewsArticle[] = [
       "Rourkela hosted Odisha's premier state championship in July 2024, serving as the official selection gateway for the 2024 Junior Nationals.",
     body: [
       "Sundargarh District and Rourkela hosted the 30th Odisha State Wushu Championship in July 2024, welcoming contingents from districts across Odisha.",
-      "The tournament served as the official selection trial for the 2024 Junior National Wushu Championship, where Sundargarh's Samridhi went on to earn a National Bronze medal.",
+      "The tournament served as the official selection trial for the 2024 Junior National Wushu Championship, where a Sundargarh Junior athlete went on to earn a National Bronze medal.",
     ],
     sourceNote: "WAO / SDWA Championship Archive · Jul 2024",
     image: stateTeam,
-    verified: true,
+    verified: false,
   },
 ];
 
@@ -1857,14 +1811,14 @@ export const FAQS: FaqItem[] = [
     category: "Beginners",
     question: "How can beginners join a genuine Wushu dojo in Sundargarh?",
     answer:
-      "Beginners can visit verified Rourkela training centres such as Original Power Club, PUMAS International (Chhend, Basanty Nagar, Sector-14), or Surabhi Sports Society / Martial Arts Academy (Sector-7 / Jhartarang), or connect with block hubs in Rajgangpur, Panposh, and Talasara. Always confirm that the club enters athletes into WAO-sanctioned championships and registers members on the WAI portal. Note: SAI SAG Sundargarh is an Archery-only centre and does not run a Wushu wing.",
+      "Beginners can visit Rourkela training centres such as Original Power Club, PUMAS International (Chhend, Basanty Nagar, Sector-14), or Surabhi Sports Society / Martial Arts Academy (Sector-7 / Jhartarang), or connect with block hubs in Rajgangpur, Panposh, and Talasara. Always confirm that the club enters athletes into WAO-sanctioned championships and registers members on the WAI portal. Note: SAI SAG Sundargarh is an Archery-only centre and does not run a Wushu wing.",
   },
   {
     id: "verify-officials",
     category: "Governance",
     question: "Who can confirm official SDWA office-bearers and club affiliation?",
     answer:
-      "While district secretariat contact lines are marked [VERIFY] pending formal gazetted update, the Wushu Association of Odisha (WAO) State Office in Bhubaneswar (B-24, Kanak Nagar, Unit-III, Bhubaneswar 751001 · +91 94370 22444 · wao2012@gmail.com) is the authoritative parent body that can confirm office-bearers and affiliation status.",
+      "While district secretariat contact lines are marked [VERIFY] pending formal gazetted update, the Wushu Association of Odisha (WAO) State Office in Bhubaneswar (B-24, Kanak Nagar, Unit-III, Bhubaneswar 751001 · wushuodisha.org · Contact details coming soon [VERIFY]) is the authoritative parent body that can confirm office-bearers and affiliation status.",
     hasVerifyNote: true,
   },
 ];
@@ -1901,8 +1855,6 @@ export interface ContactDetailsInfo {
   clubDesks: ClubDeskContact[];
   formTitle: string;
   formSubtitle: string;
-  enquiryRecipientEmail: string;
-  enquiryBackupEmail: string;
 }
 
 export const CONTACT_DETAILS: ContactDetailsInfo = {
@@ -1910,38 +1862,33 @@ export const CONTACT_DETAILS: ContactDetailsInfo = {
   secretariatLocation: "Rourkela, Sundargarh",
   secretariatAddressStatus: "Secretariat Street Address: Pending confirmation",
   primaryTrialsVenue: "Primary Trials Venue: Sector-7 Community Centre, Rourkela",
-  secretariatPhoneStatus: "Official Phone / WhatsApp: Pending confirmation",
-  secretariatEmailStatus: "Official Email: Pending confirmation",
+  secretariatPhoneStatus: "Official Phone / WhatsApp: Contact details coming soon",
+  secretariatEmailStatus: "Official Email: Contact details coming soon",
   secretariatVerified: false,
-  waoTitle: "WAO State Office (Verified)",
+  waoTitle: "WAO State Office",
   waoSubtitle: "Wushu Association of Odisha (Est. 1992)",
   waoAddress: "B-24, Kanak Nagar, Unit-III, Bhubaneswar 751001, Odisha",
-  waoPhones: [
-    { display: "+91 94370 22444", tel: "+919437022444" },
-    { display: "+91 93370 67677", tel: "+919337067677" },
-  ],
-  waoEmail: "wao2012@gmail.com",
+  waoPhones: [],
+  waoEmail: "",
   waoWebsiteUrl: "https://www.wushuodisha.org",
   waoWebsiteLabel: "Visit Official WAO Website",
-  clubDesksHeading: "Verified Rourkela Club Desks",
+  clubDesksHeading: "Rourkela Club Desks",
   clubDesks: [
     {
       id: "pumas-desk",
       title: "PUMAS International · Sempai Sujan Kumar Rath",
       subtitle: "Chhend · Basanty Nagar · Sector-14, Rourkela",
-      contactLine: "+91-9937105403 · pumasrkl@gmail.com",
+      contactLine: "Contact details coming soon",
     },
     {
       id: "surabhi-desk",
       title: "Surabhi Sports Society · Sarat Kumar Das",
       subtitle: "Sector-7 / Jhartarang, Rourkela (National Referee & Judge)",
-      contactLine: "+91-9438587785",
+      contactLine: "Contact details coming soon",
     },
   ],
   formTitle: "Block & Topic Enquiry Form",
   formSubtitle: "Route your enquiry directly by Sundargarh block and subject.",
-  enquiryRecipientEmail: "pumasrkl@gmail.com",
-  enquiryBackupEmail: "wao2012@gmail.com",
 };
 
 export interface LocationMapPin {

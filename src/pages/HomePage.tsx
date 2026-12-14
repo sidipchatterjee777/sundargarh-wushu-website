@@ -4,6 +4,7 @@ import {
   type FeaturedHeroCard,
 } from "../components/HeroFeaturedCarousel";
 import { Icon } from "../components/Icons";
+import { SampleContentBanner } from "../components/SampleContentBanner";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
 import {
@@ -175,6 +176,8 @@ export const HomePage: React.FC = () => {
           />
         </div>
       </section>
+
+      <SampleContentBanner />
 
       {/* Taolu & Sanda Discipline Overview */}
       <section className="py-16 md:py-24 border-t border-[var(--line)]">
@@ -431,7 +434,7 @@ export const HomePage: React.FC = () => {
                 </p>
                 <div className="mt-4 pt-3 border-t border-[var(--line)] flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[var(--muted)]">
-                    {dojo.phone ? dojo.phone : "Enquire via SDWA"}
+                    {dojo.phone ? dojo.phone : "Contact details coming soon"}
                   </span>
                   <Link
                     to={`/dojos?block=${dojo.block}`}
@@ -478,7 +481,7 @@ export const HomePage: React.FC = () => {
                       {item.verified ? (
                         <span className="verified-pill">
                           <Icon name="check" size={12} />
-                          Verified
+                          Confirmed
                         </span>
                       ) : (
                         <VerifyBadge />
@@ -512,15 +515,20 @@ export const HomePage: React.FC = () => {
               <span>Recognised Sporting Governance</span>
             </div>
             <h2 className="display-heading text-3xl sm:text-4xl">
-              Affiliations &amp; <em>State Partners</em>
+              Recognised <em>Affiliations</em>
             </h2>
             <p className="mt-3 text-sm text-[var(--muted)]">
-              Operating within India&apos;s official Olympic and Wushu governance pyramid alongside
-              Odisha&apos;s premier public-sector sports supporters.
+              {visiblePartners.length > 0
+                ? "Operating within India's official Olympic and Wushu governance pyramid alongside Odisha's premier public-sector sports supporters."
+                : "Operating within India's official Olympic and Wushu governance pyramid."}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+          <div
+            className={`grid grid-cols-1 md:grid-cols-3 gap-5${
+              visiblePartners.length > 0 ? " mb-10" : ""
+            }`}
+          >
             {visibleAffiliations.map((aff) => (
               <div key={aff.code} className="sdwa-card p-6 flex items-start gap-4">
                 <div className="icon-box-md font-extrabold text-sm">{aff.code}</div>
@@ -535,28 +543,30 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {visiblePartners.map((partner) => (
-              <article key={partner.name} className="sdwa-card p-5 text-center flex flex-col">
-                <div className="aspect-[16/9] w-full rounded-xl bg-[#f8f8f6] p-4 flex items-center justify-center overflow-hidden border border-black/10 mb-4">
-                  <WebpImage
-                    src={partner.image}
-                    alt={`${partner.name} logo`}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <h3 className="text-base font-extrabold">{partner.name}</h3>
-                <p className="mt-1.5 text-xs text-[var(--muted)] leading-relaxed flex-1">
-                  {partner.note}
-                </p>
-                <div className="mt-4">
-                  <Link to="/contact" className="btn-mini w-full">
-                    <span>Partnership Enquiry</span>
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+          {visiblePartners.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {visiblePartners.map((partner) => (
+                <article key={partner.name} className="sdwa-card p-5 text-center flex flex-col">
+                  <div className="aspect-[16/9] w-full rounded-xl bg-[#f8f8f6] p-4 flex items-center justify-center overflow-hidden border border-black/10 mb-4">
+                    <WebpImage
+                      src={partner.image}
+                      alt={`${partner.name} logo`}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <h3 className="text-base font-extrabold">{partner.name}</h3>
+                  <p className="mt-1.5 text-xs text-[var(--muted)] leading-relaxed flex-1">
+                    {partner.note}
+                  </p>
+                  <div className="mt-4">
+                    <Link to="/contact" className="btn-mini w-full">
+                      <span>Partnership Enquiry</span>
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

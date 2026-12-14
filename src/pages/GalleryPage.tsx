@@ -124,19 +124,21 @@ export const GalleryPage: React.FC = () => {
                 >
                   Photo Albums ({visibleAlbums.length})
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === "videos"}
-                  onClick={() => {
-                    setMode("videos");
-                    setActiveAlbumId(null);
-                    setLightboxIndex(null);
-                  }}
-                  className={`filter-pill${mode === "videos" ? " active" : ""}`}
-                >
-                  Video Gallery ({visibleVideos.length})
-                </button>
+                {visibleVideos.length > 0 && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === "videos"}
+                    onClick={() => {
+                      setMode("videos");
+                      setActiveAlbumId(null);
+                      setLightboxIndex(null);
+                    }}
+                    className={`filter-pill${mode === "videos" ? " active" : ""}`}
+                  >
+                    Video Gallery ({visibleVideos.length})
+                  </button>
+                )}
               </div>
 
               {categoryTabs.length > 0 && (
@@ -165,7 +167,7 @@ export const GalleryPage: React.FC = () => {
             </div>
           )}
 
-          {mode === "photos" ? (
+          {mode === "photos" || visibleVideos.length === 0 ? (
             !activeAlbum ? (
               <>
                 <div className="flex items-center justify-between gap-4">

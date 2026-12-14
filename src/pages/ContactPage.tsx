@@ -75,21 +75,6 @@ export const ContactPage: React.FC = () => {
     }
   };
 
-  const mailtoPayload = submittedMessage ?? {
-    name,
-    phone,
-    email,
-    block,
-    topic,
-    message,
-  };
-
-  const mailtoHref = `mailto:${CONTACT_DETAILS.enquiryRecipientEmail}?subject=${encodeURIComponent(
-    `[SDWA Enquiry] ${mailtoPayload.topic} (${mailtoPayload.block})`,
-  )}&body=${encodeURIComponent(
-    `Name: ${mailtoPayload.name}\nPhone: ${mailtoPayload.phone}\nEmail: ${mailtoPayload.email}\nBlock: ${mailtoPayload.block}\nTopic: ${mailtoPayload.topic}\n\n${mailtoPayload.message}`,
-  )}`;
-
   return (
     <div>
       <PageHeader
@@ -98,7 +83,7 @@ export const ContactPage: React.FC = () => {
         accentWord="SDWA"
         description="Connect with Sundargarh District Wushu Association training hubs, confirm trial registration documents, or reach the Wushu Association of Odisha (WAO) office in Bhubaneswar."
         currentPage="Contact Us"
-        backdropImage={ASSETS.associationPortrait}
+        backdropImage={ASSETS.districtTeam}
       />
 
       <section className="py-12 md:py-16">
@@ -162,10 +147,7 @@ export const ContactPage: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <span className="verified-pill">
-                    <Icon name="check" size={12} />
-                    Verified
-                  </span>
+                  <VerifyBadge />
                 </div>
 
                 <div className="space-y-2.5 text-sm text-[var(--muted)] pt-2 border-t border-[var(--line)]">
@@ -176,27 +158,35 @@ export const ContactPage: React.FC = () => {
                   <p className="flex items-center gap-2.5">
                     <Icon name="phone" size={16} className="text-[var(--gold-text)] shrink-0" />
                     <span>
-                      {CONTACT_DETAILS.waoPhones.map((phoneItem, index) => (
-                        <React.Fragment key={phoneItem.tel}>
-                          {index > 0 && " · "}
-                          <a
-                            href={`tel:${phoneItem.tel}`}
-                            className="hover:text-[var(--gold-text)] font-bold"
-                          >
-                            {phoneItem.display}
-                          </a>
-                        </React.Fragment>
-                      ))}
+                      {CONTACT_DETAILS.waoPhones.length > 0 ? (
+                        CONTACT_DETAILS.waoPhones.map((phoneItem, index) => (
+                          <React.Fragment key={phoneItem.tel}>
+                            {index > 0 && " · "}
+                            <a
+                              href={`tel:${phoneItem.tel}`}
+                              className="hover:text-[var(--gold-text)] font-bold"
+                            >
+                              {phoneItem.display}
+                            </a>
+                          </React.Fragment>
+                        ))
+                      ) : (
+                        <span>Contact details coming soon</span>
+                      )}
                     </span>
                   </p>
                   <p className="flex items-center gap-2.5">
                     <Icon name="mail" size={16} className="text-[var(--gold-text)] shrink-0" />
-                    <a
-                      href={`mailto:${CONTACT_DETAILS.waoEmail}`}
-                      className="hover:text-[var(--gold-text)] font-bold"
-                    >
-                      {CONTACT_DETAILS.waoEmail}
-                    </a>
+                    {CONTACT_DETAILS.waoEmail ? (
+                      <a
+                        href={`mailto:${CONTACT_DETAILS.waoEmail}`}
+                        className="hover:text-[var(--gold-text)] font-bold"
+                      >
+                        {CONTACT_DETAILS.waoEmail}
+                      </a>
+                    ) : (
+                      <span>Contact details coming soon</span>
+                    )}
                   </p>
                 </div>
 
@@ -254,10 +244,8 @@ export const ContactPage: React.FC = () => {
                       Thank you, {submittedMessage.name}. Your enquiry has been received.
                     </h3>
                     <p className="text-sm text-[var(--muted)] leading-relaxed">
-                      Your message has been logged with the SDWA Enquiry Desk. You may also forward
-                      a copy directly via email to our verified Rourkela technical desk (
-                      <strong>{CONTACT_DETAILS.enquiryRecipientEmail}</strong>) or WAO Bhubaneswar (
-                      <strong>{CONTACT_DETAILS.enquiryBackupEmail}</strong>).
+                      Your message has been logged with the SDWA Enquiry Desk. Please keep your
+                      Reference ID for follow-up.
                     </p>
                     <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 text-xs space-y-1">
                       <div>
@@ -280,10 +268,6 @@ export const ContactPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-3 pt-2">
-                      <a href={mailtoHref} className="btn-primary">
-                        <span>Send via Email Client</span>
-                        <Icon name="external" size={16} />
-                      </a>
                       <button
                         type="button"
                         onClick={() => {
