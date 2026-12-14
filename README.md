@@ -40,7 +40,7 @@ Official web platform and internal RBAC/CMS portal prototype for the **Sundargar
 │   ├── tests/                  # Backend automated tests (node --test)
 │   └── .env.example            # Backend environment template (never commit real .env)
 ├── public/                     # Static public files (favicon)
-├── .figma/                     # Figma Make metadata (reviewed in repository cleanup)
+├── docs/                       # CMS requirements & RBAC permission specifications
 ├── .gitattributes              # Git LFS tracking rules
 ├── .mise.toml                  # Expected Node.js (22) and pnpm (10.34.3) versions
 ├── index.html                  # HTML entrypoint
