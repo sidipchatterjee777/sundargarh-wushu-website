@@ -9,7 +9,7 @@ import {
   updateAdminUserRequest,
   type AdminRoleRecord,
   type AdminUserRecord,
-} from "../../lib/api";
+} from "../../services/adminService";
 import { Icon } from "../Icons";
 
 interface UserManagementPanelProps {

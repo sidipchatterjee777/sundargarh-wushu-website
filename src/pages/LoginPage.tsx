@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import emblem from "../assets/sdwa/emblem.png";
 import { Icon } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
-import { ApiError } from "../lib/api";
+import { ApiError } from "../services/authService";
 import { Link, useRouter } from "../router";
 
 export const LoginPage: React.FC = () => {

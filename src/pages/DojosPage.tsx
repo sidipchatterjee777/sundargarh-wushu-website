@@ -1,14 +1,34 @@
 import React, { useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import { ASSETS, DOJO_LOCALITIES, DOJO_PAGE_NOTES, DOJOS, type DojoBlock } from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, useRouter } from "../router";
+import { getDojosContent, type DojoBlock } from "../services/contentService";
 
 export const DojosPage: React.FC = () => {
   const { searchParams } = useRouter();
   const initialBlockParam = searchParams.get("block");
+  const { data, isLoading, error, retry } = useAsyncData(getDojosContent);
+
+  const [selectedBlock, setSelectedBlock] = useState<DojoBlock>("All");
+  const [prevBlockParam, setPrevBlockParam] = useState<string | null>(null);
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading Sundargarh dojos..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load dojos directory."} onRetry={retry} />;
+  }
+
+  const {
+    backdropImage,
+    dojoLocalities: DOJO_LOCALITIES,
+    dojoPageNotes: DOJO_PAGE_NOTES,
+    dojos: DOJOS,
+  } = data;
 
   const visibleDojos = DOJOS.filter((dojo) => !dojo.isHidden);
   const visibleFilterBlocks = DOJO_LOCALITIES.filter(
@@ -20,10 +40,6 @@ export const DojosPage: React.FC = () => {
   const isValidBlock = (val: string | null): val is DojoBlock =>
     !!val && blockFilters.includes(val as DojoBlock);
 
-  const [selectedBlock, setSelectedBlock] = useState<DojoBlock>(
-    isValidBlock(initialBlockParam) ? initialBlockParam : "All",
-  );
-  const [prevBlockParam, setPrevBlockParam] = useState<string | null>(initialBlockParam);
   if (initialBlockParam !== prevBlockParam) {
     setPrevBlockParam(initialBlockParam);
     if (isValidBlock(initialBlockParam)) {
@@ -44,7 +60,7 @@ export const DojosPage: React.FC = () => {
         accentWord="Dojos & Block Hubs"
         description="Locate SDWA-affiliated Wushu clubs in Rourkela and grassroots school/block training hubs across Rajgangpur, Panposh, and Talasara."
         currentPage="Explore Dojos"
-        backdropImage={ASSETS.dojoPumas}
+        backdropImage={backdropImage}
       />
 
       <section className="py-12 md:py-16">

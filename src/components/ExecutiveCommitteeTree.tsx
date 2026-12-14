@@ -1,5 +1,5 @@
 import React from "react";
-import type { MemberItem } from "../data/sdwaData";
+import type { MemberItem } from "../services/contentService";
 import { Icon } from "./Icons";
 import { VerifyBadge } from "./VerifyBadge";
 import { WebpImage } from "./WebpImage";

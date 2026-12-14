@@ -1,15 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import emblem from "../assets/sdwa/emblem.png";
 import { useAuth } from "../context/AuthContext";
-import {
-  CONTACT_DETAILS,
-  EVENTS,
-  FOOTER_INFO,
-  NEWS_ARTICLES,
-  NEWS_TICKER_CONFIG,
-  TOPBAR_INFO,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, NAV_ITEMS, useRouter } from "../router";
+import { getShellContent } from "../services/contentService";
 import { Icon } from "./Icons";
 import { VerifyBadge } from "./VerifyBadge";
 
@@ -33,25 +26,27 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
   const [shareStatus, setShareStatus] = useState("Share");
   const [tickerPaused, setTickerPaused] = useState(false);
   const [tickerDismissed, setTickerDismissed] = useState(false);
+  const { data: shellData } = useAsyncData(getShellContent);
 
   const tickerItems = useMemo<TickerEntry[]>(() => {
-    const newsItems: TickerEntry[] = NEWS_ARTICLES.filter((article) => !article.isHidden).map(
-      (article) => ({
+    if (!shellData) return [];
+    const newsItems: TickerEntry[] = shellData.newsArticles
+      .filter((article) => !article.isHidden)
+      .map((article) => ({
         id: `news-${article.id}`,
         tag: article.date,
         label: article.title,
         to: "/news",
-      }),
-    );
-    const eventItems: TickerEntry[] = EVENTS.filter((ev) => !ev.isHidden && ev.isFeatured).map(
-      (ev) => ({
+      }));
+    const eventItems: TickerEntry[] = shellData.events
+      .filter((ev) => !ev.isHidden && ev.isFeatured)
+      .map((ev) => ({
         id: `event-${ev.id}`,
         tag: ev.date,
         label: ev.title,
         to: "/events",
-      }),
-    );
-    const extraItems: TickerEntry[] = NEWS_TICKER_CONFIG.extraAnnouncements.map(
+      }));
+    const extraItems: TickerEntry[] = shellData.newsTickerConfig.extraAnnouncements.map(
       (announcement, idx) => ({
         id: `extra-${idx}`,
         tag: "Notice",
@@ -60,9 +55,10 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
       }),
     );
     return [...eventItems, ...newsItems, ...extraItems];
-  }, []);
+  }, [shellData]);
 
-  const showTicker = NEWS_TICKER_CONFIG.enabled && !tickerDismissed && tickerItems.length > 0;
+  const showTicker =
+    Boolean(shellData?.newsTickerConfig.enabled) && !tickerDismissed && tickerItems.length > 0;
 
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
@@ -81,8 +77,10 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
 
   const shareWebsite = async () => {
     const shareData = {
-      title: TOPBAR_INFO.shareTitle,
-      text: TOPBAR_INFO.shareText,
+      title: shellData?.topbarInfo.shareTitle ?? "Sundargarh District Wushu Association (SDWA)",
+      text:
+        shellData?.topbarInfo.shareText ??
+        "Explore Wushu training dojos, selection trials, achievements, and news across Sundargarh.",
       url: window.location.href,
     };
 
@@ -103,10 +101,10 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
   return (
     <div className="site-shell" data-theme={theme}>
       <div className="topbar-wrap">
-        {showTicker && (
+        {showTicker && shellData && (
           <div className="news-ticker-bar" role="region" aria-label="SDWA latest bulletins">
             <span className="shrink-0 rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#041126]">
-              {NEWS_TICKER_CONFIG.badge}
+              {shellData.newsTickerConfig.badge}
             </span>
 
             <div className="news-ticker-viewport">
@@ -160,13 +158,21 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
         )}
 
         <header className="topbar">
-          <Link className="brand" to="/" aria-label={TOPBAR_INFO.brandAriaLabel}>
-            <span className="brand-mark">
-              <img src={emblem} alt="SDWA Emblem" />
-            </span>
+          <Link
+            className="brand"
+            to="/"
+            aria-label={
+              shellData?.topbarInfo.brandAriaLabel ?? "Sundargarh District Wushu Association Home"
+            }
+          >
+            {shellData?.emblem && (
+              <span className="brand-mark">
+                <img src={shellData.emblem} alt="SDWA Emblem" />
+              </span>
+            )}
             <span className="brand-copy">
-              <strong>{TOPBAR_INFO.brandTitle}</strong>
-              <small>{TOPBAR_INFO.brandSubtitle}</small>
+              <strong>{shellData?.topbarInfo.brandTitle ?? "Sundargarh District"}</strong>
+              <small>{shellData?.topbarInfo.brandSubtitle ?? "Wushu Association"}</small>
             </span>
           </Link>
 
@@ -206,8 +212,8 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
               <Icon name="share" size={18} />
               <span>{shareStatus}</span>
             </button>
-            <Link className="nav-cta" to={TOPBAR_INFO.ctaPath}>
-              <span>{TOPBAR_INFO.ctaLabel}</span>
+            <Link className="nav-cta" to={shellData?.topbarInfo.ctaPath ?? "/dojos"}>
+              <span>{shellData?.topbarInfo.ctaLabel ?? "Join a Dojo"}</span>
               <Icon name="arrow" size={16} />
             </Link>
             <button
@@ -233,12 +239,14 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
           <aside className="mobile-drawer" aria-label="Mobile navigation drawer">
             <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
               <div className="brand">
-                <span className="brand-mark">
-                  <img src={emblem} alt="" />
-                </span>
+                {shellData?.emblem && (
+                  <span className="brand-mark">
+                    <img src={shellData.emblem} alt="" />
+                  </span>
+                )}
                 <span className="brand-copy">
-                  <strong>{TOPBAR_INFO.drawerBrandTitle}</strong>
-                  <small>{TOPBAR_INFO.drawerBrandSubtitle}</small>
+                  <strong>{shellData?.topbarInfo.drawerBrandTitle ?? "SDWA"}</strong>
+                  <small>{shellData?.topbarInfo.drawerBrandSubtitle ?? "Navigation"}</small>
                 </span>
               </div>
               <button
@@ -273,12 +281,20 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
             </nav>
 
             <div className="mt-auto pt-4 border-t border-[var(--line)] flex flex-col gap-3">
-              <Link className="btn-primary w-full" to={TOPBAR_INFO.drawerPrimaryCtaPath}>
-                <span>{TOPBAR_INFO.drawerPrimaryCtaLabel}</span>
+              <Link
+                className="btn-primary w-full"
+                to={shellData?.topbarInfo.drawerPrimaryCtaPath ?? "/events"}
+              >
+                <span>{shellData?.topbarInfo.drawerPrimaryCtaLabel ?? "District Trials 2027"}</span>
                 <Icon name="arrow" size={16} />
               </Link>
-              <Link className="btn-ghost w-full" to={TOPBAR_INFO.drawerSecondaryCtaPath}>
-                <span>{TOPBAR_INFO.drawerSecondaryCtaLabel}</span>
+              <Link
+                className="btn-ghost w-full"
+                to={shellData?.topbarInfo.drawerSecondaryCtaPath ?? "/contact"}
+              >
+                <span>
+                  {shellData?.topbarInfo.drawerSecondaryCtaLabel ?? "Contact Secretariat"}
+                </span>
               </Link>
             </div>
           </aside>
@@ -292,25 +308,29 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-4 space-y-4">
               <Link to="/" className="footer-brand">
-                <span className="brand-mark">
-                  <img src={emblem} alt={FOOTER_INFO.brandEmblemAlt} />
-                </span>
+                {shellData?.emblem && (
+                  <span className="brand-mark">
+                    <img src={shellData.emblem} alt={shellData.footerInfo.brandEmblemAlt} />
+                  </span>
+                )}
                 <div>
-                  <strong className="text-white">{FOOTER_INFO.brandTitle}</strong>
-                  <small>{FOOTER_INFO.brandSubtitle}</small>
+                  <strong className="text-white">
+                    {shellData?.footerInfo.brandTitle ?? "Sundargarh District"}
+                  </strong>
+                  <small>{shellData?.footerInfo.brandSubtitle ?? "Wushu Association"}</small>
                 </div>
               </Link>
               <p className="text-sm text-[#9ba8bb] leading-relaxed max-w-sm">
-                {FOOTER_INFO.description}
+                {shellData?.footerInfo.description ?? ""}
               </p>
               <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
-                {FOOTER_INFO.motto}
+                {shellData?.footerInfo.motto ?? ""}
               </p>
             </div>
 
             <div className="lg:col-span-4">
               <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)] mb-4">
-                {FOOTER_INFO.exploreHeading}
+                {shellData?.footerInfo.exploreHeading ?? "Explore SDWA"}
               </h3>
               <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm font-semibold text-[#cbd5e1]">
                 {NAV_ITEMS.map((item) => (
@@ -329,27 +349,32 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
 
             <div className="lg:col-span-4 space-y-4">
               <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
-                {FOOTER_INFO.governanceHeading}
+                {shellData?.footerInfo.governanceHeading ?? "Governance & Verification"}
               </h3>
               <div className="rounded-2xl border border-white/15 bg-white/5 p-4 space-y-2 text-xs text-[#cbd5e1]">
                 <div className="flex items-center justify-between gap-2">
-                  <strong className="text-white">{FOOTER_INFO.secretariatTitle}</strong>
+                  <strong className="text-white">
+                    {shellData?.footerInfo.secretariatTitle ?? "District Secretariat (Rourkela)"}
+                  </strong>
                   <VerifyBadge />
                 </div>
-                <p className="text-[#9ba8bb]">{FOOTER_INFO.secretariatNote}</p>
-                <p className="pt-1 border-t border-white/10">
-                  <strong className="text-white">{FOOTER_INFO.waoOfficeLabel}</strong>{" "}
-                  {[
-                    CONTACT_DETAILS.waoAddress,
-                    CONTACT_DETAILS.waoPhones[0]?.display,
-                    CONTACT_DETAILS.waoEmail,
-                    !CONTACT_DETAILS.waoPhones.length && !CONTACT_DETAILS.waoEmail
-                      ? "Contact details coming soon"
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
+                <p className="text-[#9ba8bb]">{shellData?.footerInfo.secretariatNote ?? ""}</p>
+                {shellData && (
+                  <p className="pt-1 border-t border-white/10">
+                    <strong className="text-white">{shellData.footerInfo.waoOfficeLabel}</strong>{" "}
+                    {[
+                      shellData.contactDetails.waoAddress,
+                      shellData.contactDetails.waoPhones[0]?.display,
+                      shellData.contactDetails.waoEmail,
+                      !shellData.contactDetails.waoPhones.length &&
+                      !shellData.contactDetails.waoEmail
+                        ? "Contact details coming soon"
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
                 <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                   <span className="text-[#9ba8bb]">ERP Governance Desk</span>
                   <Link
@@ -365,11 +390,11 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
           </div>
 
           <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs uppercase tracking-[0.1em] text-[#8594aa]">
-            <span>{FOOTER_INFO.affiliationsLine}</span>
-            <span>{FOOTER_INFO.locationLine}</span>
+            <span>{shellData?.footerInfo.affiliationsLine ?? ""}</span>
+            <span>{shellData?.footerInfo.locationLine ?? ""}</span>
           </div>
           <div className="mt-3 text-[11px] text-[#66758b]">
-            © {new Date().getFullYear()} {FOOTER_INFO.disclaimerText}
+            © {new Date().getFullYear()} {shellData?.footerInfo.disclaimerText ?? ""}
           </div>
         </div>
       </footer>

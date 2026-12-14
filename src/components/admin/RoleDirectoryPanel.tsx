@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ApiError, fetchAdminRoles, type AdminRoleRecord } from "../../lib/api";
+import { ApiError, fetchAdminRoles, type AdminRoleRecord } from "../../services/adminService";
 import { Icon } from "../Icons";
 
 export const RoleDirectoryPanel: React.FC = () => {

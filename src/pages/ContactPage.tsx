@@ -1,22 +1,48 @@
 import React, { useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
-import {
-  ASSETS,
-  CONTACT_DETAILS,
-  DOJO_LOCALITIES,
-  ENQUIRY_TOPICS,
-  LOCATION_MAP,
-  type ContactMessage,
-} from "../data/sdwaData";
-import { ApiError, submitContactMessageRequest } from "../lib/api";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { useRouter } from "../router";
+import {
+  ApiError,
+  getContactContent,
+  submitContactMessageRequest,
+  type ContactMessage,
+} from "../services/contactService";
 
 export const ContactPage: React.FC = () => {
   const { searchParams } = useRouter();
   const topicParam = searchParams.get("topic") ?? "";
   const blockParam = searchParams.get("block") ?? "";
+  const { data, isLoading, error, retry } = useAsyncData(getContactContent);
+
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [block, setBlock] = useState("");
+  const [topic, setTopic] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedMessage, setSubmittedMessage] = useState<ContactMessage | null>(null);
+  const [prevSyncKey, setPrevSyncKey] = useState("");
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading contact channels..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load contact details."} onRetry={retry} />;
+  }
+
+  const {
+    backdropImage,
+    contactDetails: CONTACT_DETAILS,
+    dojoLocalities: DOJO_LOCALITIES,
+    enquiryTopics: ENQUIRY_TOPICS,
+    locationMap: LOCATION_MAP,
+  } = data;
 
   const visibleLocalities = DOJO_LOCALITIES.filter((loc) => !loc.isHidden);
   const visibleTopics = ENQUIRY_TOPICS.filter((item) => !item.isHidden);
@@ -24,28 +50,25 @@ export const ContactPage: React.FC = () => {
   const defaultBlock = visibleLocalities[0]?.label ?? "Rourkela";
   const defaultTopic = visibleTopics[0]?.label ?? "Training & Dojo Admission";
 
-  const matchedBlock = visibleLocalities.find((loc) => loc.label === blockParam)?.label;
-  const matchedTopic = visibleTopics.find((item) => item.slug === topicParam)?.label;
-
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [block, setBlock] = useState(matchedBlock ?? defaultBlock);
-  const [topic, setTopic] = useState(matchedTopic ?? defaultTopic);
-  const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submittedMessage, setSubmittedMessage] = useState<ContactMessage | null>(null);
-
-  const queryKey = `${topicParam}|${blockParam}`;
-  const [prevQueryKey, setPrevQueryKey] = useState(queryKey);
-  if (queryKey !== prevQueryKey) {
-    setPrevQueryKey(queryKey);
+  const syncKey = `${topicParam}|${blockParam}|${visibleLocalities.length}|${visibleTopics.length}`;
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
     const nextTopic = visibleTopics.find((item) => item.slug === topicParam)?.label;
     const nextBlock = visibleLocalities.find((loc) => loc.label === blockParam)?.label;
-    if (nextTopic) setTopic(nextTopic);
-    if (nextBlock) setBlock(nextBlock);
+    if (nextTopic) {
+      setTopic(nextTopic);
+    } else if (!topic) {
+      setTopic(defaultTopic);
+    }
+    if (nextBlock) {
+      setBlock(nextBlock);
+    } else if (!block) {
+      setBlock(defaultBlock);
+    }
   }
+
+  const selectedBlock = block || defaultBlock;
+  const selectedTopic = topic || defaultTopic;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,8 +85,8 @@ export const ContactPage: React.FC = () => {
         name: name.trim(),
         phone: phone.trim(),
         email: email.trim(),
-        block,
-        topic,
+        block: selectedBlock,
+        topic: selectedTopic,
         message: message.trim(),
       });
       setSubmittedMessage(response.message);
@@ -86,7 +109,7 @@ export const ContactPage: React.FC = () => {
         accentWord="SDWA"
         description="Connect with Sundargarh District Wushu Association training hubs, confirm trial registration documents, or reach the Wushu Association of Odisha (WAO) office in Bhubaneswar."
         currentPage="Contact Us"
-        backdropImage={ASSETS.districtTeam}
+        backdropImage={backdropImage}
       />
 
       <section className="py-12 md:py-16">
@@ -344,7 +367,7 @@ export const ContactPage: React.FC = () => {
                       <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
                         <span>Sundargarh Block *</span>
                         <select
-                          value={block}
+                          value={selectedBlock}
                           onChange={(e) => setBlock(e.target.value)}
                           className="sdwa-input"
                         >
@@ -360,7 +383,7 @@ export const ContactPage: React.FC = () => {
                     <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
                       <span>Enquiry Topic *</span>
                       <select
-                        value={topic}
+                        value={selectedTopic}
                         onChange={(e) => setTopic(e.target.value)}
                         className="sdwa-input"
                       >

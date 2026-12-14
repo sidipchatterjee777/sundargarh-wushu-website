@@ -3,7 +3,7 @@ import { Icon, type IconName } from "../components/Icons";
 import { RoleDirectoryPanel } from "../components/admin/RoleDirectoryPanel";
 import { UserManagementPanel } from "../components/admin/UserManagementPanel";
 import { useAuth } from "../context/AuthContext";
-import { ApiError, changePasswordRequest } from "../lib/api";
+import { ApiError, changePasswordRequest } from "../services/authService";
 import { Link, useRouter } from "../router";
 
 type AdminTab = "overview" | "users" | "roles" | "account";

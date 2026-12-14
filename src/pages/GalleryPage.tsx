@@ -1,42 +1,50 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
+import { useAsyncData } from "../hooks/useAsyncData";
 import {
-  ASSETS,
-  GALLERY_ALBUMS,
-  GALLERY_CATEGORIES,
-  GALLERY_VIDEOS,
+  getGalleryContent,
   type GalleryAlbum,
   type GalleryCategory,
   type GalleryVideo,
-} from "../data/sdwaData";
+} from "../services/contentService";
 
 type GalleryMode = "photos" | "videos";
 
 export const GalleryPage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getGalleryContent);
   const [mode, setMode] = useState<GalleryMode>("photos");
   const [selectedCategory, setSelectedCategory] = useState<GalleryCategory>("All");
   const [activeAlbumId, setActiveAlbumId] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<GalleryVideo | null>(null);
 
-  const visibleAlbums: GalleryAlbum[] = GALLERY_ALBUMS.filter((album) => !album.isHidden).map(
-    (album) => ({
+  const visibleAlbums: GalleryAlbum[] = (data?.galleryAlbums ?? [])
+    .filter((album) => !album.isHidden)
+    .map((album) => ({
       ...album,
       photos: album.photos.filter((photo) => !photo.isHidden),
-    }),
+    }));
+
+  const visibleVideos: GalleryVideo[] = (data?.galleryVideos ?? []).filter(
+    (video) => !video.isHidden,
   );
 
-  const visibleVideos: GalleryVideo[] = GALLERY_VIDEOS.filter((video) => !video.isHidden);
+  const activeCategoryLabels = (data?.galleryCategories ?? [])
+    .filter((cat) => {
+      if (cat.isHidden) return false;
+      return mode === "photos"
+        ? visibleAlbums.some((a) => a.category === cat.label)
+        : visibleVideos.some((v) => v.category === cat.label);
+    })
+    .map((cat) => cat.label);
 
-  const activeCategoryLabels = GALLERY_CATEGORIES.filter((cat) => {
-    if (cat.isHidden) return false;
-    return mode === "photos"
-      ? visibleAlbums.some((a) => a.category === cat.label)
-      : visibleVideos.some((v) => v.category === cat.label);
-  }).map((cat) => cat.label);
+  const activeAlbum: GalleryAlbum | undefined = visibleAlbums.find(
+    (album) => album.id === activeAlbumId,
+  );
 
   const categoryTabs: GalleryCategory[] =
     (mode === "photos" ? visibleAlbums.length : visibleVideos.length) > 0
@@ -56,10 +64,6 @@ export const GalleryPage: React.FC = () => {
     effectiveCategory === "All"
       ? visibleVideos
       : visibleVideos.filter((video) => video.category === effectiveCategory);
-
-  const activeAlbum: GalleryAlbum | undefined = visibleAlbums.find(
-    (album) => album.id === activeAlbumId,
-  );
 
   useEffect(() => {
     if (lightboxIndex === null || !activeAlbum || activeAlbum.photos.length === 0) return;
@@ -90,6 +94,13 @@ export const GalleryPage: React.FC = () => {
   const currentPhoto =
     activeAlbum && lightboxIndex !== null ? activeAlbum.photos[lightboxIndex] : null;
 
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading gallery albums..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load media gallery."} onRetry={retry} />;
+  }
+
   return (
     <div>
       <PageHeader
@@ -98,7 +109,7 @@ export const GalleryPage: React.FC = () => {
         accentWord="Media Gallery"
         description="Browse official championship photo albums and highlight videos from the 38th National Games in Dehradun, the 30th Odisha State Championship in Rourkela, and District Coaching Camps."
         currentPage="Gallery"
-        backdropImage={ASSETS.podiumTeam}
+        backdropImage={data.backdropImage}
       />
 
       <section className="py-12 md:py-16">

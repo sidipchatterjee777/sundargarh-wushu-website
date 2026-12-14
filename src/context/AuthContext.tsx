@@ -5,7 +5,7 @@ import {
   loginRequest,
   logoutRequest,
   type AuthUser,
-} from "../lib/api";
+} from "../services/authService";
 
 interface AuthContextValue {
   user: AuthUser | null;

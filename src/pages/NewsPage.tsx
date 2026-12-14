@@ -1,18 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ASSETS,
-  NEWS_ARTICLES,
-  NEWS_CATEGORIES,
-  type NewsArticle,
-  type NewsCategory,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link } from "../router";
+import { getNewsContent, type NewsArticle, type NewsCategory } from "../services/contentService";
 
 export const NewsPage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getNewsContent);
   const [category, setCategory] = useState<NewsCategory>("All");
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
 
@@ -25,8 +22,17 @@ export const NewsPage: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedArticle]);
 
-  const visibleArticles = NEWS_ARTICLES.filter((item) => !item.isHidden);
-  const visibleCategories = NEWS_CATEGORIES.filter((cat) => !cat.isHidden).map((cat) => cat.label);
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading news and circulars..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load news updates."} onRetry={retry} />;
+  }
+
+  const visibleArticles = data.newsArticles.filter((item) => !item.isHidden);
+  const visibleCategories = data.newsCategories
+    .filter((cat) => !cat.isHidden)
+    .map((cat) => cat.label);
   const newsFilters: NewsCategory[] = ["All", ...visibleCategories];
 
   const effectiveCategory: NewsCategory = newsFilters.includes(category) ? category : "All";
@@ -44,7 +50,7 @@ export const NewsPage: React.FC = () => {
         accentWord="Official Circulars"
         description="Chronological updates from Sundargarh District Wushu Association, Odisha State Championships, National Games coverage, and WAO governance directives."
         currentPage="News"
-        backdropImage={ASSETS.riyaMedal}
+        backdropImage={data.backdropImage}
       />
 
       <section className="py-12 md:py-16">

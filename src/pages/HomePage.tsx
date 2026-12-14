@@ -1,27 +1,39 @@
 import React from "react";
 import { HeroFeaturedCarousel, type FeaturedHeroCard } from "../components/HeroFeaturedCarousel";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { SampleContentBanner } from "../components/SampleContentBanner";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ACHIEVEMENT_SPOTLIGHT,
-  ACHIEVEMENTS,
-  AFFILIATIONS,
-  CORPORATE_PARTNERS,
-  DOJOS,
-  EVENTS,
-  GALLERY_ALBUMS,
-  getAchievementStats,
-  HERO_BANNER,
-  HOME_DISCIPLINES,
-  HOME_DISPLAY_SETTINGS,
-  NEWS_ARTICLES,
-  TESTIMONIALS,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link } from "../router";
+import { getAchievementStats, getHomeContent } from "../services/contentService";
 
 export const HomePage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getHomeContent);
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading home highlights..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load home content."} onRetry={retry} />;
+  }
+
+  const {
+    heroBanner: HERO_BANNER,
+    homeDisciplines: HOME_DISCIPLINES,
+    homeDisplaySettings: HOME_DISPLAY_SETTINGS,
+    achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
+    achievements: ACHIEVEMENTS,
+    dojos: DOJOS,
+    newsArticles: NEWS_ARTICLES,
+    galleryAlbums: GALLERY_ALBUMS,
+    affiliations: AFFILIATIONS,
+    corporatePartners: CORPORATE_PARTNERS,
+    testimonials: TESTIMONIALS,
+    events: EVENTS,
+  } = data;
+
   const visibleAchievements = ACHIEVEMENTS.filter((item) => !item.isHidden);
   const visibleDojos = DOJOS.filter((dojo) => !dojo.isHidden);
   const visibleNews = NEWS_ARTICLES.filter((article) => !article.isHidden);

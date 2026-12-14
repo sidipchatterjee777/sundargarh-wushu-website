@@ -1,19 +1,12 @@
 import React, { useMemo, useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ASSETS,
-  EVENT_CATEGORIES,
-  EVENTS,
-  SANDA_WEIGHT_CLASSES,
-  TAOLU_EVENTS,
-  TRIAL_DOCUMENTS,
-  type EventCategory,
-  type EventItem,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, useRouter } from "../router";
+import { getEventsContent, type EventCategory, type EventItem } from "../services/contentService";
 
 type TrialTab = "taolu" | "sanda" | "docs";
 
@@ -47,6 +40,7 @@ const formatShortMonthLabel = (monthKey: string): string => {
 export const EventsPage: React.FC = () => {
   const { searchParams } = useRouter();
   const tabParam = searchParams.get("tab");
+  const { data, isLoading, error, retry } = useAsyncData(getEventsContent);
 
   const [activeTab, setActiveTab] = useState<TrialTab>(isValidTab(tabParam) ? tabParam : "taolu");
   const [selectedCategory, setSelectedCategory] = useState<EventCategory>("All");
@@ -59,17 +53,17 @@ export const EventsPage: React.FC = () => {
     }
   }
 
-  const visibleEvents = useMemo(() => EVENTS.filter((ev) => !ev.isHidden), []);
+  const visibleEvents = useMemo(() => (data?.events ?? []).filter((ev) => !ev.isHidden), [data]);
   const featuredEvent = visibleEvents.find((ev) => ev.isFeatured);
   const milestoneEvents = visibleEvents.filter((ev) => !ev.isFeatured);
 
-  const visibleTaoluEvents = TAOLU_EVENTS.filter(
+  const visibleTaoluEvents = (data?.taoluEvents ?? []).filter(
     (item) => !item.isHidden && (!featuredEvent || item.eventId === featuredEvent.id),
   );
-  const visibleSandaClasses = SANDA_WEIGHT_CLASSES.filter(
+  const visibleSandaClasses = (data?.sandaWeightClasses ?? []).filter(
     (item) => !item.isHidden && (!featuredEvent || item.eventId === featuredEvent.id),
   );
-  const visibleTrialDocs = TRIAL_DOCUMENTS.filter(
+  const visibleTrialDocs = (data?.trialDocuments ?? []).filter(
     (item) => !item.isHidden && (!featuredEvent || item.eventId === featuredEvent.id),
   );
 
@@ -89,10 +83,11 @@ export const EventsPage: React.FC = () => {
     return upcomingOrLatest ?? "2026-12";
   }, [eventMonthKeys]);
 
-  const [calendarMonthKey, setCalendarMonthKey] = useState<string>(defaultMonthKey);
+  const [calendarMonthKey, setCalendarMonthKey] = useState<string | null>(null);
   const [selectedDateISO, setSelectedDateISO] = useState<string | null>(null);
+  const activeMonthKey = calendarMonthKey ?? defaultMonthKey;
 
-  const { year: calYear, monthIndex: calMonthIndex } = parseYearMonth(`${calendarMonthKey}-01`);
+  const { year: calYear, monthIndex: calMonthIndex } = parseYearMonth(`${activeMonthKey}-01`);
 
   const daysInMonth = new Date(calYear, calMonthIndex + 1, 0).getDate();
   const firstDayOfWeek = new Date(calYear, calMonthIndex, 1).getDay();
@@ -115,8 +110,8 @@ export const EventsPage: React.FC = () => {
   }, [datedEvents]);
 
   const monthEvents = useMemo(
-    () => datedEvents.filter((ev) => ev.dateISO.startsWith(calendarMonthKey)),
-    [datedEvents, calendarMonthKey],
+    () => datedEvents.filter((ev) => ev.dateISO.startsWith(activeMonthKey)),
+    [datedEvents, activeMonthKey],
   );
 
   const displayedCalendarEvents = useMemo(() => {
@@ -125,6 +120,15 @@ export const EventsPage: React.FC = () => {
     }
     return monthEvents;
   }, [selectedDateISO, eventsByDate, monthEvents]);
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading events and selection trials..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load events."} onRetry={retry} />;
+  }
+
+  const EVENT_CATEGORIES = data.eventCategories;
 
   const shiftCalendarMonth = (delta: number) => {
     const nextDate = new Date(calYear, calMonthIndex + delta, 1);
@@ -157,7 +161,7 @@ export const EventsPage: React.FC = () => {
         accentWord="Selection Trials"
         description="Upcoming Sundargarh District Championship & Selection Trials at Sector-7 Community Centre, Rourkela, sub-event technical regulations, read-only season calendar, and recent milestones."
         currentPage="Events & Trials"
-        backdropImage={ASSETS.wushuAction}
+        backdropImage={data.backdropImage}
       />
 
       <section className="py-12 md:py-16">
@@ -254,7 +258,7 @@ export const EventsPage: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-2">
                 {eventMonthKeys.map((key) => {
-                  const active = key === calendarMonthKey;
+                  const active = key === activeMonthKey;
                   return (
                     <button
                       key={key}
@@ -309,7 +313,7 @@ export const EventsPage: React.FC = () => {
                     if (day === null) {
                       return <div key={`empty-${idx}`} className="h-10 sm:h-11" />;
                     }
-                    const iso = `${calendarMonthKey}-${String(day).padStart(2, "0")}`;
+                    const iso = `${activeMonthKey}-${String(day).padStart(2, "0")}`;
                     const dayEvents = eventsByDate.get(iso) ?? [];
                     const hasEvents = dayEvents.length > 0;
                     const isSelected = selectedDateISO === iso;

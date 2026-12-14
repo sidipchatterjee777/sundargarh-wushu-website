@@ -1,19 +1,18 @@
 import React, { useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { WebpImage } from "../components/WebpImage";
+import { useAsyncData } from "../hooks/useAsyncData";
+import { Link } from "../router";
 import {
-  ACHIEVEMENT_CATEGORIES,
-  ACHIEVEMENT_SPOTLIGHT,
-  ACHIEVEMENTS,
-  ASSETS,
+  getAchievementsContent,
   getAchievementStats,
   getMedalTallyByTier,
   type AchievementCategory,
   type AchievementRecord,
   type AchievementTier,
-} from "../data/sdwaData";
-import { Link } from "../router";
+} from "../services/contentService";
 
 const medalBadgeStyle = (medal: AchievementRecord["medal"]): string => {
   switch (medal) {
@@ -29,8 +28,23 @@ const medalBadgeStyle = (medal: AchievementRecord["medal"]): string => {
 };
 
 export const AchievementsPage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getAchievementsContent);
   const [filter, setFilter] = useState<AchievementCategory>("All");
   const [tierFilter, setTierFilter] = useState<"All" | AchievementTier>("All");
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading roll of honour..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load achievements."} onRetry={retry} />;
+  }
+
+  const {
+    backdropImage,
+    achievementCategories: ACHIEVEMENT_CATEGORIES,
+    achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
+    achievements: ACHIEVEMENTS,
+  } = data;
 
   const visibleAchievements = ACHIEVEMENTS.filter((item) => !item.isHidden);
   const stats = getAchievementStats(visibleAchievements);
@@ -66,7 +80,7 @@ export const AchievementsPage: React.FC = () => {
         accentWord="Achievements"
         description="Celebrating Sundargarh Wushu athletes who have represented Odisha and won medals at the National Games, National Championships, and Odisha State Championships."
         currentPage="Achievements"
-        backdropImage={ASSETS.nationalGamesTeam}
+        backdropImage={backdropImage}
       />
 
       <section className="py-12 md:py-16">

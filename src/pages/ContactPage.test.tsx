@@ -24,7 +24,7 @@ describe("ContactPage enquiry submission error handling", () => {
       </RouterProvider>,
     );
 
-    const nameInput = screen.getByLabelText(/Full Name/i);
+    const nameInput = await screen.findByLabelText(/Full Name/i);
     const messageInput = screen.getByLabelText(/Message \*/i);
 
     await user.type(nameInput, "Aarav Pradhan");
@@ -48,7 +48,7 @@ describe("ContactPage enquiry submission error handling", () => {
       </RouterProvider>,
     );
 
-    await user.type(screen.getByLabelText(/Full Name/i), "Meera Patel");
+    await user.type(await screen.findByLabelText(/Full Name/i), "Meera Patel");
     await user.type(screen.getByLabelText(/Message \*/i), "Interested in Taolu.");
     await user.click(screen.getByRole("button", { name: /Submit Enquiry/i }));
 

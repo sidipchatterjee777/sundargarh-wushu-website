@@ -1,20 +1,33 @@
 import React from "react";
 import { ExecutiveCommitteeTree } from "../components/ExecutiveCommitteeTree";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ABOUT_INTRO,
-  CORE_VALUES,
-  GOVERNANCE_PATHWAY,
-  MEMBERS,
-  TESTIMONIALS,
-  VISION_MISSION,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link } from "../router";
+import { getAboutContent } from "../services/contentService";
 
 export const AboutPage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getAboutContent);
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading association details..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load about content."} onRetry={retry} />;
+  }
+
+  const {
+    aboutIntro: ABOUT_INTRO,
+    visionMission: VISION_MISSION,
+    coreValues: CORE_VALUES,
+    governancePathway: GOVERNANCE_PATHWAY,
+    members: MEMBERS,
+    testimonials: TESTIMONIALS,
+  } = data;
+
   const coreValueList = [CORE_VALUES.discipline, CORE_VALUES.strength, CORE_VALUES.unity];
   const visiblePathway = GOVERNANCE_PATHWAY.filter((step) => !step.isHidden);
   const visibleMembers = MEMBERS.filter((member) => !member.isHidden);
