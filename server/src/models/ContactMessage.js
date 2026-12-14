@@ -47,11 +47,6 @@ const contactMessageSchema = new mongoose.Schema(
             trim: true,
             maxlength: [3000, 'Message cannot exceed 3000 characters'],
         },
-        status: {
-            type: String,
-            enum: ['new', 'reviewed', 'resolved'],
-            default: 'new',
-        },
     },
     {
         timestamps: true,

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import {
   ApiError,
   createAdminUserRequest,
@@ -22,6 +23,12 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
   currentUserId,
   onUsersOrRolesChanged,
 }) => {
+  const { hasPermission, isPlatformAdmin } = useAuth();
+  const canCreate = hasPermission("users.create");
+  const canEdit = hasPermission("users.edit");
+  const canHide = hasPermission("users.hide");
+  const canDelete = hasPermission("users.delete");
+
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [roles, setRoles] = useState<AdminRoleRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -217,17 +224,19 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
           >
             <span>Refresh</span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setShowCreateForm((prev) => !prev);
-              setErrorMessage(null);
-            }}
-            className="btn-primary"
-          >
-            <span>{showCreateForm ? "Cancel" : "Add Staff User"}</span>
-            <Icon name={showCreateForm ? "close" : "users"} size={16} />
-          </button>
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowCreateForm((prev) => !prev);
+                setErrorMessage(null);
+              }}
+              className="btn-primary"
+            >
+              <span>{showCreateForm ? "Cancel" : "Add Staff User"}</span>
+              <Icon name={showCreateForm ? "close" : "users"} size={16} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -339,11 +348,13 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
                 className="sdwa-input"
                 required
               >
-                {roles.map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.name} ({role.permissions.length} permissions)
-                  </option>
-                ))}
+                {roles
+                  .filter((role) => isPlatformAdmin || role.slug !== "platform-admin")
+                  .map((role) => (
+                    <option key={role.id} value={role.id}>
+                      {role.name} ({role.permissions.length} permissions)
+                    </option>
+                  ))}
               </select>
             </div>
           </div>
@@ -435,11 +446,13 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
                 disabled={editingUser.id === currentUserId}
                 className="sdwa-input disabled:opacity-60"
               >
-                {roles.map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.name}
-                  </option>
-                ))}
+                {roles
+                  .filter((role) => isPlatformAdmin || role.slug !== "platform-admin")
+                  .map((role) => (
+                    <option key={role.id} value={role.id}>
+                      {role.name}
+                    </option>
+                  ))}
               </select>
               {editingUser.id === currentUserId && (
                 <p className="text-[11px] text-[var(--muted)]">
@@ -505,6 +518,8 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
             {users.map((u) => {
               const isSelf = u.id === currentUserId;
               const isBusy = busyUserId === u.id;
+              const targetIsPlatformAdmin = u.role?.slug === "platform-admin";
+              const protectedFromCaller = targetIsPlatformAdmin && !isPlatformAdmin;
               return (
                 <div
                   key={u.id}
@@ -541,32 +556,55 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(u)}
-                      disabled={isBusy}
-                      className="btn-mini"
-                    >
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleActive(u)}
-                      disabled={isBusy || isSelf}
-                      title={isSelf ? "You cannot deactivate your own session" : undefined}
-                      className="btn-mini disabled:opacity-45 disabled:cursor-not-allowed"
-                    >
-                      <span>{u.isActive ? "Deactivate" : "Activate"}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteUser(u)}
-                      disabled={isBusy || isSelf}
-                      title={isSelf ? "You cannot delete your own account" : undefined}
-                      className="btn-mini hover:!bg-[#9d183f] hover:!text-white hover:!border-[#9d183f] disabled:opacity-45 disabled:cursor-not-allowed"
-                    >
-                      <span>Delete</span>
-                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(u)}
+                        disabled={isBusy || protectedFromCaller}
+                        title={
+                          protectedFromCaller
+                            ? "Platform Admin accounts can only be modified by a Platform Admin"
+                            : undefined
+                        }
+                        className="btn-mini disabled:opacity-45 disabled:cursor-not-allowed"
+                      >
+                        <span>Edit</span>
+                      </button>
+                    )}
+                    {canHide && (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleActive(u)}
+                        disabled={isBusy || isSelf || protectedFromCaller}
+                        title={
+                          isSelf
+                            ? "You cannot deactivate your own session"
+                            : protectedFromCaller
+                              ? "Platform Admin accounts cannot be disabled by other roles"
+                              : undefined
+                        }
+                        className="btn-mini disabled:opacity-45 disabled:cursor-not-allowed"
+                      >
+                        <span>{u.isActive ? "Deactivate" : "Activate"}</span>
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteUser(u)}
+                        disabled={isBusy || isSelf || protectedFromCaller}
+                        title={
+                          isSelf
+                            ? "You cannot delete your own account"
+                            : protectedFromCaller
+                              ? "Platform Admin accounts cannot be deleted by other roles"
+                              : undefined
+                        }
+                        className="btn-mini hover:!bg-[#9d183f] hover:!text-white hover:!border-[#9d183f] disabled:opacity-45 disabled:cursor-not-allowed"
+                      >
+                        <span>Delete</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               );

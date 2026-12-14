@@ -8,7 +8,6 @@ import ContactMessage from '../models/ContactMessage.js';
 const router = Router();
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const VALID_STATUSES = new Set(['new', 'reviewed', 'resolved']);
 
 const messageSubmitLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -30,7 +29,6 @@ function formatMessage(doc) {
         block: doc.block,
         topic: doc.topic,
         message: doc.message,
-        status: doc.status ?? 'new',
         createdAt: doc.createdAt,
         updatedAt: doc.updatedAt,
     };
@@ -68,7 +66,6 @@ router.post('/', messageSubmitLimiter, async (req, res, next) => {
             block,
             topic,
             message,
-            status: 'new',
         });
 
         return res.status(201).json({
@@ -87,60 +84,14 @@ router.post('/', messageSubmitLimiter, async (req, res, next) => {
     }
 });
 
-// Protected Enquiry Desk inbox list
+// Protected Enquiry Desk inbox list (view only; visitor messages are never edited)
 router.get('/', requireAuth, requirePermission('messages.view'), async (req, res, next) => {
     try {
-        const filter = {};
-        if (typeof req.query?.status === 'string' && VALID_STATUSES.has(req.query.status)) {
-            filter.status = req.query.status;
-        }
-
-        const messages = await ContactMessage.find(filter).sort({ createdAt: -1 }).lean();
+        const messages = await ContactMessage.find().sort({ createdAt: -1 }).lean();
 
         return res.status(200).json({
             status: 'ok',
             messages: messages.map(formatMessage),
-        });
-    } catch (err) {
-        return next(err);
-    }
-});
-
-// Protected triage status update (visitor content remains immutable)
-router.patch('/:id', requireAuth, requirePermission('messages.view'), async (req, res, next) => {
-    try {
-        const { id } = req.params;
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'Invalid message ID',
-            });
-        }
-
-        const nextStatus = typeof req.body?.status === 'string' ? req.body.status.trim() : '';
-        if (!VALID_STATUSES.has(nextStatus)) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'Status must be new, reviewed, or resolved',
-            });
-        }
-
-        const updated = await ContactMessage.findByIdAndUpdate(
-            id,
-            { $set: { status: nextStatus } },
-            { new: true }
-        ).lean();
-
-        if (!updated) {
-            return res.status(404).json({
-                status: 'error',
-                message: 'Message not found',
-            });
-        }
-
-        return res.status(200).json({
-            status: 'ok',
-            message: formatMessage(updated),
         });
     } catch (err) {
         return next(err);

@@ -126,4 +126,63 @@ router.get('/me', requireAuth, (req, res) => {
     });
 });
 
+router.post('/change-password', requireAuth, async (req, res, next) => {
+    try {
+        const currentPassword = req.body?.currentPassword;
+        const newPassword = req.body?.newPassword;
+
+        if (
+            typeof currentPassword !== 'string' ||
+            typeof newPassword !== 'string' ||
+            !currentPassword ||
+            !newPassword
+        ) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Current password and new password are required',
+            });
+        }
+
+        if (newPassword.length < 12) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'New password must be at least 12 characters long',
+            });
+        }
+
+        if (newPassword === currentPassword) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'New password must be different from your current password',
+            });
+        }
+
+        const user = await User.findById(req.user.id).select('+passwordHash');
+        if (!user || !user.isActive) {
+            return res.status(401).json({
+                status: 'error',
+                message: 'Authentication required',
+            });
+        }
+
+        const isValid = await user.comparePassword(currentPassword);
+        if (!isValid) {
+            return res.status(401).json({
+                status: 'error',
+                message: 'Current password is incorrect',
+            });
+        }
+
+        user.passwordHash = newPassword;
+        await user.save();
+
+        return res.status(200).json({
+            status: 'ok',
+            message: 'Password updated successfully',
+        });
+    } catch (err) {
+        return next(err);
+    }
+});
+
 export default router;

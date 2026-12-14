@@ -86,6 +86,45 @@ export function getCurrentUserRequest(): Promise<AuthResponse> {
   });
 }
 
+export function changePasswordRequest(
+  currentPassword: string,
+  newPassword: string,
+): Promise<{ status: "ok"; message: string }> {
+  return apiRequest<{ status: "ok"; message: string }>("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
+export interface SubmitContactMessageInput {
+  name: string;
+  phone?: string;
+  email?: string;
+  block: string;
+  topic: string;
+  message: string;
+}
+
+export interface SavedContactMessage {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  block: string;
+  topic: string;
+  message: string;
+  createdAt: string;
+}
+
+export function submitContactMessageRequest(
+  input: SubmitContactMessageInput,
+): Promise<{ status: "ok"; message: SavedContactMessage }> {
+  return apiRequest<{ status: "ok"; message: SavedContactMessage }>("/api/messages", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 /* -------------------------------------------------------------------------- */
 /* Platform Admin: Users & Roles                                              */
 /* -------------------------------------------------------------------------- */

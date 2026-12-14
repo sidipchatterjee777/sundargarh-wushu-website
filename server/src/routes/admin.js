@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { requireAuth } from '../middleware/requireAuth.js';
-import { requireRole } from '../middleware/requireRole.js';
+import { requirePermission } from '../middleware/requirePermission.js';
 import Role from '../models/Role.js';
 import User from '../models/User.js';
 
@@ -12,7 +12,11 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MIN_PASSWORD_LENGTH = 12;
 const PLATFORM_ONLY_PERMISSIONS = new Set(['look.edit', 'look.view', 'navbar.edit']);
 
-router.use(requireAuth, requireRole('platform-admin'));
+router.use(requireAuth);
+
+function isCallerPlatformAdmin(req) {
+    return req.user?.role?.slug === 'platform-admin';
+}
 
 function formatUserRecord(user) {
     return {
@@ -47,9 +51,9 @@ function formatRoleRecord(role, userCount = 0) {
     };
 }
 
-function sanitizePermissionsInput(rawPermissions) {
+function sanitizePermissionsInput(rawPermissions, callerUser) {
     if (!Array.isArray(rawPermissions)) {
-        return { error: 'Permissions must be an array of strings' };
+        return { error: 'Permissions must be an array of strings', status: 400 };
     }
 
     const cleaned = [
@@ -64,18 +68,52 @@ function sanitizePermissionsInput(rawPermissions) {
     const blocked = cleaned.filter((p) => PLATFORM_ONLY_PERMISSIONS.has(p));
     if (blocked.length > 0) {
         return {
+            status: 403,
             error: `Platform-only permissions (${blocked.join(', ')}) cannot be assigned to custom roles`,
         };
+    }
+
+    const callerIsPlatformAdmin = callerUser?.role?.slug === 'platform-admin';
+    if (!callerIsPlatformAdmin) {
+        const callerPermSet = new Set(callerUser?.permissions ?? []);
+        const unheld = cleaned.filter((p) => !callerPermSet.has(p));
+        if (unheld.length > 0) {
+            return {
+                status: 403,
+                error: `You cannot grant permissions you do not hold yourself (${unheld.join(', ')})`,
+            };
+        }
     }
 
     return { permissions: cleaned };
 }
 
+function checkUserPatchPermissions(req, res, next) {
+    const hasHideChange = req.body?.isActive !== undefined;
+    const hasFieldChange =
+        req.body?.fullName !== undefined ||
+        req.body?.email !== undefined ||
+        req.body?.roleId !== undefined ||
+        (typeof req.body?.password === 'string' && req.body.password.length > 0);
+
+    const required = [];
+    if (hasHideChange) required.push('users.hide');
+    if (hasFieldChange || !hasHideChange) required.push('users.edit');
+
+    let idx = 0;
+    const step = (err) => {
+        if (err) return next(err);
+        if (idx >= required.length) return next();
+        return requirePermission(required[idx++])(req, res, step);
+    };
+    return step();
+}
+
 /* -------------------------------------------------------------------------- */
-/* Roles Management                                                           */
+/* Roles Management (`roles.*`)                                               */
 /* -------------------------------------------------------------------------- */
 
-router.get('/roles', async (req, res, next) => {
+router.get('/roles', requirePermission('roles.view'), async (req, res, next) => {
     try {
         const [roles, userCounts] = await Promise.all([
             Role.find().sort({ isSystemRole: -1, name: 1 }).lean(),
@@ -99,7 +137,7 @@ router.get('/roles', async (req, res, next) => {
     }
 });
 
-router.post('/roles', async (req, res, next) => {
+router.post('/roles', requirePermission('roles.create'), async (req, res, next) => {
     try {
         const rawName = req.body?.name;
         const rawSlug = req.body?.slug;
@@ -128,9 +166,9 @@ router.post('/roles', async (req, res, next) => {
             });
         }
 
-        const permResult = sanitizePermissionsInput(rawPermissions);
+        const permResult = sanitizePermissionsInput(rawPermissions, req.user);
         if (permResult.error) {
-            return res.status(400).json({
+            return res.status(permResult.status || 400).json({
                 status: 'error',
                 message: permResult.error,
             });
@@ -167,7 +205,7 @@ router.post('/roles', async (req, res, next) => {
     }
 });
 
-router.patch('/roles/:id', async (req, res, next) => {
+router.patch('/roles/:id', requirePermission('roles.edit'), async (req, res, next) => {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -193,6 +231,13 @@ router.patch('/roles/:id', async (req, res, next) => {
             });
         }
 
+        if (role.isSystemRole && !isCallerPlatformAdmin(req)) {
+            return res.status(403).json({
+                status: 'error',
+                message: 'Only Platform Admin can modify system role descriptions',
+            });
+        }
+
         if (typeof req.body?.description === 'string') {
             role.description = req.body.description.trim();
         }
@@ -202,9 +247,9 @@ router.patch('/roles/:id', async (req, res, next) => {
                 role.name = req.body.name.trim();
             }
             if (req.body?.permissions !== undefined) {
-                const permResult = sanitizePermissionsInput(req.body.permissions);
+                const permResult = sanitizePermissionsInput(req.body.permissions, req.user);
                 if (permResult.error) {
-                    return res.status(400).json({
+                    return res.status(permResult.status || 400).json({
                         status: 'error',
                         message: permResult.error,
                     });
@@ -231,7 +276,7 @@ router.patch('/roles/:id', async (req, res, next) => {
     }
 });
 
-router.delete('/roles/:id', async (req, res, next) => {
+router.delete('/roles/:id', requirePermission('roles.delete'), async (req, res, next) => {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -275,10 +320,10 @@ router.delete('/roles/:id', async (req, res, next) => {
 });
 
 /* -------------------------------------------------------------------------- */
-/* Users Management                                                           */
+/* Users Management (`users.*`)                                               */
 /* -------------------------------------------------------------------------- */
 
-router.get('/users', async (req, res, next) => {
+router.get('/users', requirePermission('users.view'), async (req, res, next) => {
     try {
         const users = await User.find()
             .select('-passwordHash')
@@ -295,7 +340,7 @@ router.get('/users', async (req, res, next) => {
     }
 });
 
-router.post('/users', async (req, res, next) => {
+router.post('/users', requirePermission('users.create'), async (req, res, next) => {
     try {
         const rawFullName = req.body?.fullName;
         const rawEmail = req.body?.email;
@@ -344,6 +389,13 @@ router.post('/users', async (req, res, next) => {
             });
         }
 
+        if (roleDoc.slug === 'platform-admin' && !isCallerPlatformAdmin(req)) {
+            return res.status(403).json({
+                status: 'error',
+                message: 'Only Platform Admin can create or assign a Platform Admin account',
+            });
+        }
+
         if (existingEmail) {
             return res.status(409).json({
                 status: 'error',
@@ -377,7 +429,7 @@ router.post('/users', async (req, res, next) => {
     }
 });
 
-router.patch('/users/:id', async (req, res, next) => {
+router.patch('/users/:id', checkUserPatchPermissions, async (req, res, next) => {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -401,6 +453,13 @@ router.patch('/users/:id', async (req, res, next) => {
             user.role &&
             user.role._id.toString() === platformAdminRole._id.toString();
 
+        if (isTargetPlatformAdmin && !isCallerPlatformAdmin(req)) {
+            return res.status(403).json({
+                status: 'error',
+                message: 'Nobody other than a Platform Admin can modify or disable a Platform Admin account',
+            });
+        }
+
         const nextIsActive =
             req.body?.isActive !== undefined ? Boolean(req.body.isActive) : user.isActive;
 
@@ -420,6 +479,12 @@ router.patch('/users/:id', async (req, res, next) => {
                 return res.status(400).json({
                     status: 'error',
                     message: 'Selected role does not exist',
+                });
+            }
+            if (nextRoleDoc.slug === 'platform-admin' && !isCallerPlatformAdmin(req)) {
+                return res.status(403).json({
+                    status: 'error',
+                    message: 'Only Platform Admin can assign the Platform Admin role',
                 });
             }
             nextRoleId = nextRoleDoc._id.toString();
@@ -520,7 +585,7 @@ router.patch('/users/:id', async (req, res, next) => {
     }
 });
 
-router.delete('/users/:id', async (req, res, next) => {
+router.delete('/users/:id', requirePermission('users.delete'), async (req, res, next) => {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -535,6 +600,13 @@ router.delete('/users/:id', async (req, res, next) => {
             return res.status(404).json({
                 status: 'error',
                 message: 'User not found',
+            });
+        }
+
+        if (user.role?.slug === 'platform-admin' && !isCallerPlatformAdmin(req)) {
+            return res.status(403).json({
+                status: 'error',
+                message: 'Nobody other than a Platform Admin can delete a Platform Admin account',
             });
         }
 

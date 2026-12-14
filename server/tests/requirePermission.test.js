@@ -198,6 +198,16 @@ test('DEFAULT_ROLES match SDWA RBAC homework restrictions', () => {
     assert.equal(platform.permissions.includes('navbar.edit'), true);
     assert.equal(assoc.permissions.includes('navbar.view'), true);
 
+    // Specialist roles must not receive Platform Admin or user/role management privileges
+    for (const role of [tech, media, desk]) {
+        assert.equal(role.permissions.includes('users.view'), false);
+        assert.equal(role.permissions.includes('roles.view'), false);
+    }
+    assert.equal(platform.permissions.includes('users.view'), true);
+    assert.equal(platform.permissions.includes('roles.view'), true);
+    assert.equal(assoc.permissions.includes('users.view'), true);
+    assert.equal(assoc.permissions.includes('roles.view'), true);
+
     // Calendar read-only and visitor messages view/delete only across all roles
     for (const role of DEFAULT_ROLES) {
         assert.equal(role.permissions.includes('calendar.create'), false);

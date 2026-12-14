@@ -56,6 +56,8 @@
 | **District Location Map (`LOCATION_MAP`)** | One | `map.view`, `map.edit` | **Yes** | Updates primary trial venue coordinates (`22.2492° N, 84.8536° E`), Google Maps URL, and block pins. |
 | **Enquiry Topics (`ENQUIRY_TOPICS`)** | Many | `topics.view`, `create`, `edit`, `hide`, `delete` | **Yes** | Controls the `<select>` enquiry topics on the Contact page and deep-link `?topic=` slugs (`dojo`, `trials`, `media`). |
 | **Visitor Contact Messages (`ContactMessage`)** | Sent by visitors | `messages.view`, `messages.delete` | **Yes** | Inbound enquiries cannot be forged or edited by admins (`create`/`edit` excluded); admins only read (`view`) and clear spam/resolved (`delete`) submissions. |
+| **Users (`User`)** | Account | `users.view`, `create`, `edit`, `hide`, `delete` | **Yes (guarded)** | Manages staff/coordinator accounts (`users.hide` turns accounts off/on without deleting); Platform Admin accounts remain protected from non-Platform-Admin changes. |
+| **Roles (`Role`)** | Account | `roles.view`, `create`, `edit`, `delete` | **Yes (guarded)** | Views and manages custom RBAC roles; users cannot grant permissions they do not hold themselves (`look.*` & `navbar.edit` remain Platform Admin only). |
 
 ---
 

@@ -56,6 +56,11 @@ const ASSOCIATION_ADMIN_PERMISSIONS = [
     ...manyPermissions('topics'),
     'messages.view',
     'messages.delete',
+    ...manyPermissions('users'),
+    'roles.view',
+    'roles.create',
+    'roles.edit',
+    'roles.delete',
 ];
 
 const PLATFORM_ADMIN_PERMISSIONS = [
@@ -193,10 +198,11 @@ function diffPermissions(existingPermissions = [], expectedPermissions = []) {
     };
 }
 
-export async function seedDefaultRoles() {
+export async function seedDefaultRoles({ syncSystem = false } = {}) {
     const summary = {
         created: [],
         existing: [],
+        updated: [],
         conflicts: [],
         errors: [],
     };
@@ -237,6 +243,22 @@ export async function seedDefaultRoles() {
 
             const diff = diffPermissions(existingBySlug.permissions, roleDef.permissions);
             if (!diff.matches) {
+                if (syncSystem) {
+                    const merged = Array.from(
+                        new Set([...existingBySlug.permissions, ...roleDef.permissions])
+                    );
+                    await Role.updateOne(
+                        { _id: existingBySlug._id },
+                        { $set: { permissions: merged } }
+                    );
+                    summary.updated.push({
+                        slug: existingBySlug.slug,
+                        name: existingBySlug.name,
+                        addedPermissions: diff.missing,
+                        permissionsCount: merged.length,
+                    });
+                    continue;
+                }
                 summary.conflicts.push({
                     slug: existingBySlug.slug,
                     name: existingBySlug.name,
@@ -289,6 +311,15 @@ function printSummary(summary) {
         }
     }
 
+    if (summary.updated?.length) {
+        console.log(`\nSystem Roles Synced (${summary.updated.length}):`);
+        for (const role of summary.updated) {
+            console.log(
+                `  ~ ${role.name} [${role.slug}] (+${role.addedPermissions.length} added -> ${role.permissionsCount} total)`
+            );
+        }
+    }
+
     console.log(`\nConflicts (${summary.conflicts.length}):`);
     if (summary.conflicts.length === 0) {
         console.log('  - None');
@@ -319,7 +350,8 @@ function printSummary(summary) {
 async function run() {
     try {
         await connectDB(process.env.MONGODB_URI);
-        const summary = await seedDefaultRoles();
+        const syncSystem = process.argv.includes('--sync-system');
+        const summary = await seedDefaultRoles({ syncSystem });
         printSummary(summary);
 
         if (summary.errors.length > 0) {

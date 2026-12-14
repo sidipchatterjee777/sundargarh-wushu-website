@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import emblem from "../assets/sdwa/emblem.png";
 import { useAuth } from "../context/AuthContext";
 import {
+  CONTACT_DETAILS,
   EVENTS,
   FOOTER_INFO,
   NEWS_ARTICLES,
@@ -337,7 +338,13 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
                 <p className="text-[#9ba8bb]">{FOOTER_INFO.secretariatNote}</p>
                 <p className="pt-1 border-t border-white/10">
                   <strong className="text-white">{FOOTER_INFO.waoOfficeLabel}</strong>{" "}
-                  {FOOTER_INFO.waoOfficeDetails}
+                  {[
+                    CONTACT_DETAILS.waoAddress,
+                    CONTACT_DETAILS.waoPhones[0]?.display,
+                    CONTACT_DETAILS.waoEmail,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
                 <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                   <span className="text-[#9ba8bb]">ERP Governance Desk</span>
