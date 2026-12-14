@@ -48,12 +48,9 @@ export const CommitteeMemberCard: React.FC<{
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-5 top-0 h-[2px] rounded-full"
-        style={{
-          background: isPresident
-            ? "linear-gradient(90deg, transparent, #9d183f 15%, #ffbf2f 50%, #9d183f 85%, transparent)"
-            : "linear-gradient(90deg, transparent, rgba(157, 24, 63, 0.75) 25%, rgba(255, 191, 47, 0.75) 50%, rgba(157, 24, 63, 0.75) 75%, transparent)",
-        }}
+        className={`pointer-events-none absolute inset-x-5 top-0 h-[2px] rounded-full ${
+          isPresident ? "sdwa-accent-rule" : "sdwa-accent-rule-subtle"
+        }`}
       />
 
       <div className="space-y-3">

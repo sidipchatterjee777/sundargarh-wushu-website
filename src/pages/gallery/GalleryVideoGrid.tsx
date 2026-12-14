@@ -38,14 +38,14 @@ export const GalleryVideoGrid: React.FC<GalleryVideoGridProps> = ({ videos, onSe
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-            <span className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-[#ffbf2f] text-[#041126] grid place-items-center shadow-lg transition-transform group-hover:scale-110">
+            <span className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-[var(--gold)] text-[var(--on-gold)] grid place-items-center shadow-lg transition-transform group-hover:scale-110">
               <Icon name="play" size={20} />
             </span>
             <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
               <span className="rounded-full bg-black/75 border border-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
                 {video.date}
               </span>
-              <span className="rounded-full bg-[#ffbf2f] px-2.5 py-0.5 text-[10px] font-extrabold text-[#041126]">
+              <span className="rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--on-gold)]">
                 {video.duration}
               </span>
             </div>

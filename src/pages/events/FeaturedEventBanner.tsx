@@ -10,9 +10,9 @@ interface FeaturedEventBannerProps {
 
 export const FeaturedEventBanner: React.FC<FeaturedEventBannerProps> = ({ featuredEvent }) => (
   <div className="sdwa-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-    <div className="lg:col-span-3 p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#ffd45f] to-[#f3aa16] text-[#041126]">
+    <div className="lg:col-span-3 p-6 sm:p-8 flex flex-col justify-between sdwa-event-gold-panel">
       <div>
-        <span className="inline-block rounded-full bg-[#041126]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]">
+        <span className="inline-block rounded-full bg-[var(--on-gold)]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]">
           {featuredEvent.tag}
         </span>
         <div className="mt-6">
@@ -24,9 +24,7 @@ export const FeaturedEventBanner: React.FC<FeaturedEventBannerProps> = ({ featur
           </span>
         </div>
       </div>
-      <p className="mt-6 text-xs font-bold leading-relaxed text-[#041126]/85">
-        {featuredEvent.highlight}
-      </p>
+      <p className="mt-6 text-xs font-bold leading-relaxed opacity-85">{featuredEvent.highlight}</p>
     </div>
 
     <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-center space-y-4">

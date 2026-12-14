@@ -5,7 +5,28 @@ export interface ClubDeskContact {
   contactLine: string;
 }
 
+export interface ContactFormMessages {
+  missingRequiredFields: string;
+  genericSubmitError: string;
+  savedBadge: string;
+  savedHeadingPrefix: string;
+  savedHeadingSuffix: string;
+  savedBody: string;
+  resetButtonLabel: string;
+  submitButtonLabel: string;
+  submittingButtonLabel: string;
+}
+
+export interface ContactPageHeaderCopy {
+  kicker: string;
+  title: string;
+  accentWord: string;
+  description: string;
+  currentPage: string;
+}
+
 export interface ContactDetailsInfo {
+  pageHeader: ContactPageHeaderCopy;
   secretariatTitle: string;
   secretariatLocation: string;
   secretariatAddressStatus: string;
@@ -24,6 +45,7 @@ export interface ContactDetailsInfo {
   clubDesks: ClubDeskContact[];
   formTitle: string;
   formSubtitle: string;
+  formMessages: ContactFormMessages;
 }
 
 export interface LocationMapPin {

@@ -1,6 +1,14 @@
 import type { ContactDetailsInfo, EnquiryTopicOption, LocationMapInfo } from "../types/sdwa";
 
 export const CONTACT_DETAILS: ContactDetailsInfo = {
+  pageHeader: {
+    kicker: "District Secretariat · WAO Verification Desk",
+    title: "Contact",
+    accentWord: "SDWA",
+    description:
+      "Connect with Sundargarh District Wushu Association training hubs, confirm trial registration documents, or reach the Wushu Association of Odisha (WAO) office in Bhubaneswar.",
+    currentPage: "Contact Us",
+  },
   secretariatTitle: "SDWA District Secretariat",
   secretariatLocation: "Rourkela, Sundargarh",
   secretariatAddressStatus: "Secretariat Street Address: Pending confirmation",
@@ -32,6 +40,18 @@ export const CONTACT_DETAILS: ContactDetailsInfo = {
   ],
   formTitle: "Block & Topic Enquiry Form",
   formSubtitle: "Route your enquiry directly by Sundargarh block and subject.",
+  formMessages: {
+    missingRequiredFields: "Please fill in your full name and message.",
+    genericSubmitError: "Unable to submit your enquiry right now. Please try again.",
+    savedBadge: "Enquiry Saved",
+    savedHeadingPrefix: "Thank you,",
+    savedHeadingSuffix: ". Your enquiry has been received.",
+    savedBody:
+      "Your message has been logged with the SDWA Enquiry Desk. Please keep your Reference ID for follow-up.",
+    resetButtonLabel: "Submit Another Enquiry",
+    submitButtonLabel: "Submit Enquiry",
+    submittingButtonLabel: "Sending Enquiry...",
+  },
 };
 
 export const LOCATION_MAP: LocationMapInfo = {

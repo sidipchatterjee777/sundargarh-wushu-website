@@ -103,7 +103,7 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
       <div className="topbar-wrap">
         {showTicker && shellData && (
           <div className="news-ticker-bar" role="region" aria-label="SDWA latest bulletins">
-            <span className="shrink-0 rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#041126]">
+            <span className="shrink-0 rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--on-gold)]">
               {shellData.newsTickerConfig.badge}
             </span>
 
@@ -268,7 +268,7 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
                     to={item.path}
                     className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                       isActive
-                        ? "bg-[var(--gold)] text-[#041126]"
+                        ? "bg-[var(--gold)] text-[var(--on-gold)]"
                         : "text-[var(--text-main)] hover:bg-white/10"
                     }`}
                     aria-current={isActive ? "page" : undefined}

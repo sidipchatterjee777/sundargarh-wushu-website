@@ -68,15 +68,15 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
         <div className="flex items-center gap-3">
           <span className="verified-pill">
             <Icon name="check" size={13} />
-            Enquiry Saved
+            {contactDetails.formMessages.savedBadge}
           </span>
         </div>
         <h3 className="text-xl font-extrabold">
-          Thank you, {submittedMessage.name}. Your enquiry has been received.
+          {contactDetails.formMessages.savedHeadingPrefix} {submittedMessage.name}
+          {contactDetails.formMessages.savedHeadingSuffix}
         </h3>
         <p className="text-sm text-[var(--muted)] leading-relaxed">
-          Your message has been logged with the SDWA Enquiry Desk. Please keep your Reference ID for
-          follow-up.
+          {contactDetails.formMessages.savedBody}
         </p>
         <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 text-xs space-y-1">
           <div>
@@ -100,7 +100,7 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
         </div>
         <div className="flex flex-wrap gap-3 pt-2">
           <button type="button" onClick={onResetSubmitted} className="btn-ghost">
-            <span>Submit Another Enquiry</span>
+            <span>{contactDetails.formMessages.resetButtonLabel}</span>
           </button>
         </div>
       </div>
@@ -109,7 +109,7 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
         {submitError && (
           <div
             role="alert"
-            className="rounded-xl border border-[#9d183f]/60 bg-[#9d183f]/15 px-4 py-3 text-xs sm:text-sm font-semibold text-[#fecdd3]"
+            className="sdwa-alert-error rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold"
           >
             {submitError}
           </div>
@@ -203,7 +203,11 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
           disabled={isSubmitting}
           className="btn-primary w-full disabled:opacity-60"
         >
-          <span>{isSubmitting ? "Sending Enquiry..." : "Submit Enquiry"}</span>
+          <span>
+            {isSubmitting
+              ? contactDetails.formMessages.submittingButtonLabel
+              : contactDetails.formMessages.submitButtonLabel}
+          </span>
           <Icon name="arrow" size={16} />
         </button>
       </form>

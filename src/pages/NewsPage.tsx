@@ -99,7 +99,7 @@ export const NewsPage: React.FC = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                   <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#ffbf2f] px-3 py-1 text-[11px] font-extrabold text-[#041126]">
+                    <span className="rounded-full bg-[var(--gold)] px-3 py-1 text-[11px] font-extrabold text-[var(--on-gold)]">
                       {article.date}
                     </span>
                     <span className="rounded-full bg-black/70 border border-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
@@ -172,7 +172,7 @@ export const NewsPage: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label={selectedArticle.title}
-            className="relative z-10 w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[#07162f] text-white overflow-hidden shadow-2xl my-auto"
+            className="relative z-10 w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[var(--surface-deep-2)] text-white overflow-hidden shadow-2xl my-auto"
           >
             <div className="aspect-[16/9] w-full relative overflow-hidden">
               <WebpImage
@@ -181,17 +181,17 @@ export const NewsPage: React.FC = () => {
                 priority
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07162f] via-black/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--surface-deep-2)] via-black/35 to-transparent" />
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] grid place-items-center cursor-pointer transition-colors"
                 aria-label="Close article"
               >
                 <Icon name="close" size={18} />
               </button>
               <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#ffbf2f] px-3 py-1 text-xs font-extrabold text-[#041126]">
+                <span className="rounded-full bg-[var(--gold)] px-3 py-1 text-xs font-extrabold text-[var(--on-gold)]">
                   {selectedArticle.date}
                 </span>
                 <span className="rounded-full bg-black/70 border border-white/25 px-3 py-1 text-xs font-bold text-white">
@@ -202,21 +202,23 @@ export const NewsPage: React.FC = () => {
             </div>
 
             <div className="p-6 sm:p-8 space-y-4">
-              <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#ffbf2f]">
+              <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
                 {selectedArticle.tag}
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">
                 {selectedArticle.title}
               </h2>
 
-              <div className="space-y-3 text-sm text-[#cbd5e1] leading-relaxed">
+              <div className="space-y-3 text-sm text-[var(--on-dark-soft)] leading-relaxed">
                 {selectedArticle.body.map((paragraph, i) => (
                   <p key={i}>{paragraph}</p>
                 ))}
               </div>
 
               <div className="pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span className="text-xs text-[#9ba8bb]">{selectedArticle.sourceNote}</span>
+                <span className="text-xs text-[var(--on-dark-muted)]">
+                  {selectedArticle.sourceNote}
+                </span>
                 <button
                   type="button"
                   onClick={() => setSelectedArticle(null)}

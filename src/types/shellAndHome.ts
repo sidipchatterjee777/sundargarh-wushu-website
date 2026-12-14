@@ -91,6 +91,44 @@ export interface HomeDisciplinesOverview {
   cards: [HomeDisciplineCard, HomeDisciplineCard];
 }
 
+export interface HomeSectionsCopy {
+  spotlight: {
+    kicker: string;
+    headingPrefix: string;
+    headingAccent: string;
+    primaryCtaLabel: string;
+    secondaryCtaLabel: string;
+    statNationalGamesLabel: string;
+    statNationalsLabel: string;
+    statStatePrefix: string;
+    newsCtaLabel: string;
+  };
+  dojos: {
+    kicker: string;
+    headingPrefix: string;
+    headingAccent: string;
+    viewAllCtaPrefix: string;
+    viewAllCtaSuffix: string;
+    cardCtaLabel: string;
+    contactComingSoonLabel: string;
+  };
+  testimonials: {
+    kicker: string;
+    headingPrefix: string;
+    headingAccent: string;
+    ctaLabel: string;
+    confirmedLabel: string;
+  };
+  affiliations: {
+    kicker: string;
+    headingPrefix: string;
+    headingAccent: string;
+    subtitleWithPartners: string;
+    subtitleStandalone: string;
+    partnerEnquiryLabel: string;
+  };
+}
+
 export interface AchievementSpotlightInfo {
   featuredAchievementId: string;
   kicker: string;

@@ -28,7 +28,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData, has
               <small>{shellData?.footerInfo.brandSubtitle ?? "Wushu Association"}</small>
             </div>
           </Link>
-          <p className="text-sm text-[#9ba8bb] leading-relaxed max-w-sm">
+          <p className="text-sm text-[var(--on-dark-muted)] leading-relaxed max-w-sm">
             {shellData?.footerInfo.description ?? ""}
           </p>
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
@@ -40,7 +40,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData, has
           <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)] mb-4">
             {shellData?.footerInfo.exploreHeading ?? "Explore SDWA"}
           </h3>
-          <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm font-semibold text-[#cbd5e1]">
+          <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm font-semibold text-[var(--on-dark-soft)]">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.path}
@@ -59,14 +59,16 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData, has
           <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
             {shellData?.footerInfo.governanceHeading ?? "Governance & Verification"}
           </h3>
-          <div className="rounded-2xl border border-white/15 bg-white/5 p-4 space-y-2 text-xs text-[#cbd5e1]">
+          <div className="rounded-2xl border border-white/15 bg-white/5 p-4 space-y-2 text-xs text-[var(--on-dark-soft)]">
             <div className="flex items-center justify-between gap-2">
               <strong className="text-white">
                 {shellData?.footerInfo.secretariatTitle ?? "District Secretariat (Rourkela)"}
               </strong>
               <VerifyBadge />
             </div>
-            <p className="text-[#9ba8bb]">{shellData?.footerInfo.secretariatNote ?? ""}</p>
+            <p className="text-[var(--on-dark-muted)]">
+              {shellData?.footerInfo.secretariatNote ?? ""}
+            </p>
             {shellData && (
               <p className="pt-1 border-t border-white/10">
                 <strong className="text-white">{shellData.footerInfo.waoOfficeLabel}</strong>{" "}
@@ -83,7 +85,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData, has
               </p>
             )}
             <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-              <span className="text-[#9ba8bb]">ERP Governance Desk</span>
+              <span className="text-[var(--on-dark-muted)]">ERP Governance Desk</span>
               <Link
                 to={hasSignedInUser ? "/admin" : "/login"}
                 className="inline-flex items-center gap-1.5 font-extrabold text-[var(--gold)] hover:underline"
@@ -96,11 +98,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData, has
         </div>
       </div>
 
-      <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs uppercase tracking-[0.1em] text-[#8594aa]">
+      <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs uppercase tracking-[0.1em] text-[var(--on-dark-subtle)]">
         <span>{shellData?.footerInfo.affiliationsLine ?? ""}</span>
         <span>{shellData?.footerInfo.locationLine ?? ""}</span>
       </div>
-      <div className="mt-3 text-[11px] text-[#66758b]">
+      <div className="mt-3 text-[11px] text-[var(--on-dark-faint)]">
         © {new Date().getFullYear()} {shellData?.footerInfo.disclaimerText ?? ""}
       </div>
     </div>

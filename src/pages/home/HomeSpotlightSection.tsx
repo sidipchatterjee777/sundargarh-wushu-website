@@ -7,11 +7,13 @@ import type {
   AchievementRecord,
   AchievementSpotlightInfo,
   AchievementStats,
+  HomeSectionsCopy,
   NewsArticle,
 } from "../../services/contentService";
 
 interface HomeSpotlightSectionProps {
   spotlight: AchievementSpotlightInfo;
+  copy: HomeSectionsCopy["spotlight"];
   featuredAchievement?: AchievementRecord;
   achievementStats: AchievementStats;
   latestNews: NewsArticle[];
@@ -19,6 +21,7 @@ interface HomeSpotlightSectionProps {
 
 export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
   spotlight,
+  copy,
   featuredAchievement,
   achievementStats,
   latestNews,
@@ -28,19 +31,19 @@ export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <div className="section-kicker mb-3">
-            <span>Podium Honours &amp; Updates</span>
+            <span>{copy.kicker}</span>
           </div>
           <h2 className="display-heading text-3xl sm:text-4xl lg:text-5xl">
-            Achievement &amp; <em>News Spotlights</em>
+            {copy.headingPrefix} <em>{copy.headingAccent}</em>
           </h2>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link to="/achievements" className="btn-ghost">
-            <span>Full Roll of Honour</span>
+            <span>{copy.primaryCtaLabel}</span>
             <Icon name="trophy" size={18} />
           </Link>
           <Link to="/news" className="btn-mini">
-            <span>All News &amp; Circulars</span>
+            <span>{copy.secondaryCtaLabel}</span>
           </Link>
         </div>
       </div>
@@ -57,7 +60,7 @@ export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
-                <div className="rounded-xl bg-[#ffbf2f] text-[#041126] px-4 py-2.5 shadow-lg">
+                <div className="rounded-xl bg-[var(--gold)] text-[var(--on-gold)] px-4 py-2.5 shadow-lg">
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider">
                     {spotlight.eventBadge}
                   </span>
@@ -92,7 +95,7 @@ export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
             <div className="grid grid-cols-3 gap-3 pt-2">
               <div className="sdwa-subcard p-3.5 text-center">
                 <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                  National Games
+                  {copy.statNationalGamesLabel}
                 </span>
                 <strong className="mt-1 block text-2xl font-extrabold">
                   {achievementStats.nationalGamesSummary}
@@ -100,7 +103,7 @@ export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
               </div>
               <div className="sdwa-subcard p-3.5 text-center">
                 <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                  National Champs
+                  {copy.statNationalsLabel}
                 </span>
                 <strong className="mt-1 block text-2xl font-extrabold">
                   {achievementStats.nationalsSummary}
@@ -108,7 +111,7 @@ export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
               </div>
               <div className="sdwa-subcard p-3.5 text-center">
                 <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                  State {achievementStats.stateYearRange}
+                  {copy.statStatePrefix} {achievementStats.stateYearRange}
                 </span>
                 <strong className="mt-1 block text-2xl font-extrabold">
                   {achievementStats.stateMedalsSummary}
@@ -131,7 +134,7 @@ export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 rounded-full bg-black/70 border border-[#ffbf2f]/40 px-3 py-1 text-[11px] font-bold text-[#ffbf2f]">
+                <span className="absolute bottom-3 left-3 rounded-full bg-black/70 border border-[var(--gold)]/40 px-3 py-1 text-[11px] font-bold text-[var(--gold)]">
                   {item.date}
                 </span>
               </div>
@@ -147,7 +150,7 @@ export const HomeSpotlightSection: React.FC<HomeSpotlightSectionProps> = ({
               </p>
               <div className="mt-4 pt-3 border-t border-[var(--line)]">
                 <Link to="/news" className="btn-mini w-full justify-between">
-                  <span>Read Full Notice</span>
+                  <span>{copy.newsCtaLabel}</span>
                   <Icon name="arrow" size={15} />
                 </Link>
               </div>

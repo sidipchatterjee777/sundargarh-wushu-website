@@ -24,15 +24,9 @@ export const HomeDisciplinesSection: React.FC<{ disciplines: HomeDisciplinesOver
         {disciplines.cards.map((card) => (
           <article
             key={card.id}
-            className="sdwa-card relative overflow-hidden p-8 sm:p-10 flex flex-col justify-between min-h-[340px]"
-            style={
-              card.id === "sanda"
-                ? {
-                    background:
-                      "linear-gradient(145deg, rgba(157, 24, 63, 0.24), rgba(255, 255, 255, 0.03))",
-                  }
-                : undefined
-            }
+            className={`sdwa-card relative overflow-hidden p-8 sm:p-10 flex flex-col justify-between min-h-[340px]${
+              card.id === "sanda" ? " sdwa-card-sanda" : ""
+            }`}
           >
             <span
               aria-hidden="true"

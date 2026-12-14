@@ -33,12 +33,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
               priority
               className="h-full w-full object-cover opacity-25"
             />
-            <div
-              className="absolute inset-0"
-              style={{
-                background: "linear-gradient(180deg, transparent 0%, var(--ink) 100%)",
-              }}
-            />
+            <div className="absolute inset-0 sdwa-pageheader-fade" />
           </div>
         )}
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

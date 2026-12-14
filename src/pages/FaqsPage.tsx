@@ -85,7 +85,7 @@ export const FaqsPage: React.FC = () => {
                     <span
                       className={`w-9 h-9 rounded-full border border-[var(--line)] grid place-items-center shrink-0 transition-transform duration-200 ${
                         isOpen
-                          ? "rotate-180 bg-[var(--gold)] text-[#041126] border-[var(--gold)]"
+                          ? "rotate-180 bg-[var(--gold)] text-[var(--on-gold)] border-[var(--gold)]"
                           : ""
                       }`}
                     >

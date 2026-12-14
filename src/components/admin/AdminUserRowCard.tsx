@@ -101,7 +101,7 @@ export const AdminUserRowCard: React.FC<AdminUserRowCardProps> = ({
                 ? "Platform Admin accounts cannot be deleted by other roles"
                 : undefined
           }
-          className="btn-mini hover:!bg-[#9d183f] hover:!text-white hover:!border-[#9d183f] disabled:opacity-45 disabled:cursor-not-allowed"
+          className="btn-mini hover:!bg-[var(--red)] hover:!text-white hover:!border-[var(--red)] disabled:opacity-45 disabled:cursor-not-allowed"
         >
           <span>Delete</span>
         </button>

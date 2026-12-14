@@ -27,35 +27,35 @@ export const SundargarhMapCard: React.FC<{ locationMap: LocationMapInfo }> = ({ 
       </a>
     </div>
 
-    <div className="relative rounded-2xl border border-[var(--line)] overflow-hidden p-5 sm:p-6 bg-[#07162f] text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-25"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 62% 54%, rgba(255,191,47,0.45) 0, transparent 28%), radial-gradient(circle at 26% 35%, rgba(38,112,225,0.45) 0, transparent 34%), linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
-          backgroundSize: "100% 100%, 100% 100%, 32px 32px, 32px 32px",
-        }}
-      />
+    <div className="relative rounded-2xl border border-[var(--line)] overflow-hidden p-5 sm:p-6 bg-[var(--surface-deep-2)] text-white">
+      <div aria-hidden="true" className="absolute inset-0 opacity-25 sdwa-map-grid" />
       <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {locationMap.pins.map((pin) => (
           <div
             key={pin.id}
             className={`rounded-xl p-3.5 ${
               pin.isPrimary
-                ? "border border-[#ffbf2f]/50 bg-[#041126]/85"
-                : "border border-white/15 bg-[#041126]/75"
+                ? "border border-[var(--gold)]/50 bg-[var(--on-gold)]/85"
+                : "border border-white/15 bg-[var(--on-gold)]/75"
             }`}
           >
             <div
               className={`flex items-center gap-2 text-xs font-extrabold ${
-                pin.isPrimary ? "text-[#ffbf2f]" : "text-white"
+                pin.isPrimary ? "text-[var(--gold)]" : "text-white"
               }`}
             >
-              <Icon name="pin" size={15} className={pin.isPrimary ? undefined : "text-[#ffbf2f]"} />
+              <Icon
+                name="pin"
+                size={15}
+                className={pin.isPrimary ? undefined : "text-[var(--gold)]"}
+              />
               <span>{pin.title}</span>
             </div>
-            <p className={`mt-1 text-xs ${pin.isPrimary ? "text-[#cbd5e1]" : "text-[#9ba8bb]"}`}>
+            <p
+              className={`mt-1 text-xs ${
+                pin.isPrimary ? "text-[var(--on-dark-soft)]" : "text-[var(--on-dark-muted)]"
+              }`}
+            >
               {pin.description}
             </p>
           </div>

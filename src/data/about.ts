@@ -17,6 +17,7 @@ export const ABOUT_INTRO: AboutIntroInfo = {
   storyKicker: "Our Story & Mission",
   storyHeadingPrefix: "From steel-city mats to",
   storyHeadingAccent: "National Games",
+  storyHeadingSuffix: "honours",
   storyParagraph:
     "The Sundargarh District Wushu Association (SDWA) serves as the official district-level unit of the Wushu Association of Odisha (WAO, established in 1992). From pioneering Taolu breakthroughs by Sempai Sujan Kumar Rath to hosting the 23rd and 30th Odisha State Wushu Championships in Rourkela and celebrating Riya Thakur's Women's Gunshu Bronze at the 38th National Games in Dehradun (2025), Sundargarh stands among Odisha's most resilient Wushu hubs.",
   image: ASSETS.districtTeam,
@@ -37,6 +38,9 @@ export const ABOUT_INTRO: AboutIntroInfo = {
   technicalKicker: "Technical Leadership & Coaching Faculty",
   technicalHeadingPrefix: "Technical",
   technicalHeadingAccent: "Coaches & Referees",
+  testimonialsKicker: "Community Endorsements",
+  testimonialsHeadingPrefix: "Athletes, Parents &",
+  testimonialsHeadingAccent: "Coaches",
 };
 
 export const VISION_MISSION: VisionMissionInfo = {

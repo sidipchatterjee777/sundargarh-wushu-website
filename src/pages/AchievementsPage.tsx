@@ -17,13 +17,13 @@ import {
 const medalBadgeStyle = (medal: AchievementRecord["medal"]): string => {
   switch (medal) {
     case "Gold":
-      return "bg-[#ffbf2f] text-[#041126]";
+      return "sdwa-medal-gold";
     case "Silver":
-      return "bg-[#e2e8f0] text-[#0f172a]";
+      return "sdwa-medal-silver";
     case "Bronze":
-      return "bg-[#b45309] text-white";
+      return "sdwa-medal-bronze";
     case "Pioneer":
-      return "bg-[#9d183f] text-white";
+      return "sdwa-medal-pioneer";
   }
 };
 
@@ -100,7 +100,7 @@ export const AchievementsPage: React.FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                   <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#ffbf2f]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
                         {featuredRecord.event} · {featuredRecord.year}
                       </span>
                       <p className="text-sm font-extrabold text-white">
@@ -234,19 +234,25 @@ export const AchievementsPage: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-4 gap-2 text-center text-xs">
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#ffbf2f]">Gold</span>
+                          <span className="block text-[10px] font-bold text-[var(--gold-text)]">
+                            Gold
+                          </span>
                           <strong className="text-base font-extrabold">{tally.gold}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#cbd5e1]">Silver</span>
+                          <span className="block text-[10px] font-bold text-[var(--medal-silver-text)]">
+                            Silver
+                          </span>
                           <strong className="text-base font-extrabold">{tally.silver}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#f59e0b]">Bronze</span>
+                          <span className="block text-[10px] font-bold text-[var(--medal-bronze-text)]">
+                            Bronze
+                          </span>
                           <strong className="text-base font-extrabold">{tally.bronze}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#f472b6]">
+                          <span className="block text-[10px] font-bold text-[var(--medal-pioneer-text)]">
                             Pioneer
                           </span>
                           <strong className="text-base font-extrabold">{tally.pioneer}</strong>

@@ -120,7 +120,7 @@ export const DojosPage: React.FC = () => {
                         Confirmed
                       </span>
                     ) : (
-                      <span className="rounded-full bg-[#ffbf2f] px-2.5 py-0.5 text-[10px] font-extrabold text-[#041126] uppercase">
+                      <span className="rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--on-gold)] uppercase">
                         [VERIFY]
                       </span>
                     )}

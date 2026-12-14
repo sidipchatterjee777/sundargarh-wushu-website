@@ -54,7 +54,8 @@ export const AboutPage: React.FC = () => {
               <span>{ABOUT_INTRO.storyKicker}</span>
             </div>
             <h2 className="display-heading text-3xl sm:text-4xl">
-              {ABOUT_INTRO.storyHeadingPrefix} <em>{ABOUT_INTRO.storyHeadingAccent}</em> honours
+              {ABOUT_INTRO.storyHeadingPrefix} <em>{ABOUT_INTRO.storyHeadingAccent}</em>{" "}
+              {ABOUT_INTRO.storyHeadingSuffix}
             </h2>
             <p className="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
               {ABOUT_INTRO.storyParagraph}
@@ -92,7 +93,7 @@ export const AboutPage: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#ffbf2f]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
                       {ABOUT_INTRO.imageKicker}
                     </span>
                     <p className="text-sm sm:text-base font-bold text-white">
@@ -291,10 +292,11 @@ export const AboutPage: React.FC = () => {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <div className="section-kicker justify-center mb-3">
-                <span>Community Endorsements</span>
+                <span>{ABOUT_INTRO.testimonialsKicker}</span>
               </div>
               <h2 className="display-heading text-3xl sm:text-4xl">
-                Athletes, Parents &amp; <em>Coaches</em>
+                {ABOUT_INTRO.testimonialsHeadingPrefix}{" "}
+                <em>{ABOUT_INTRO.testimonialsHeadingAccent}</em>
               </h2>
             </div>
 

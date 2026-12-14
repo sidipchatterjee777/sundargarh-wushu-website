@@ -145,7 +145,7 @@ export const CreateUserForm: React.FC<CreateUserFormProps> = ({
           type="checkbox"
           checked={isActive}
           onChange={(e) => onIsActiveChange(e.target.checked)}
-          className="accent-[#ffbf2f] w-4 h-4"
+          className="accent-[var(--gold)] w-4 h-4"
         />
         <span>Account active immediately</span>
       </label>

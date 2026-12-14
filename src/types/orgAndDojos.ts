@@ -9,6 +9,7 @@ export interface AboutIntroInfo {
   storyKicker: string;
   storyHeadingPrefix: string;
   storyHeadingAccent: string;
+  storyHeadingSuffix: string;
   storyParagraph: string;
   image: string;
   imageAlt: string;
@@ -26,6 +27,9 @@ export interface AboutIntroInfo {
   technicalKicker: string;
   technicalHeadingPrefix: string;
   technicalHeadingAccent: string;
+  testimonialsKicker: string;
+  testimonialsHeadingPrefix: string;
+  testimonialsHeadingAccent: string;
 }
 
 export interface VisionMissionInfo {

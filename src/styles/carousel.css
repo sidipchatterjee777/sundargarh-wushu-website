@@ -157,3 +157,38 @@
 .sdwa-hero-modal-panel.is-closing {
   animation: sdwa-modal-panel-out 200ms ease-in forwards;
 }
+
+.sdwa-carousel-aura {
+  background: radial-gradient(
+    circle,
+    rgba(255, 191, 47, 0.22) 0%,
+    rgba(157, 24, 63, 0.24) 55%,
+    transparent 100%
+  );
+}
+
+.sdwa-carousel-overlay-active {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 17, 38, 0.06) 0%,
+    rgba(4, 17, 38, 0.32) 55%,
+    rgba(4, 17, 38, 0.88) 100%
+  );
+}
+
+.sdwa-carousel-overlay-idle {
+  background: linear-gradient(180deg, rgba(4, 17, 38, 0.22) 0%, rgba(4, 17, 38, 0.82) 100%);
+}
+
+.sdwa-modal-accent-bar {
+  background: linear-gradient(90deg, var(--red) 0%, var(--gold) 50%, var(--red) 100%);
+}
+
+.sdwa-modal-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 17, 38, 0.22) 0%,
+    rgba(6, 20, 43, 0.18) 45%,
+    var(--surface-deep) 100%
+  );
+}

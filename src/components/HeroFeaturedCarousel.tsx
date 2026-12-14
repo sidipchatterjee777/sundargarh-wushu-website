@@ -230,11 +230,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
         {/* Subtle Championship Ambient Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-1/4 top-1/2 -translate-y-1/2 h-44 rounded-full blur-3xl opacity-45"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(255,191,47,0.22) 0%, rgba(157,24,63,0.24) 55%, transparent 100%)",
-          }}
+          className="pointer-events-none absolute inset-x-1/4 top-1/2 -translate-y-1/2 h-44 rounded-full blur-3xl opacity-45 sdwa-carousel-aura"
         />
 
         {cards.map((card, index) => {
@@ -269,7 +265,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
               type="button"
               onClick={goPrev}
               aria-label="Previous featured highlight"
-              className="sdwa-carousel-arrow absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#ffbf2f]/40 bg-[#041126]/85 text-white hover:bg-[#ffbf2f] hover:text-[#041126] hover:border-[#ffbf2f] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
+              className="sdwa-carousel-arrow absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--gold)]/40 bg-[var(--on-gold)]/85 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] hover:border-[var(--gold)] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
             >
               <Icon name="chevronLeft" size={20} />
             </button>
@@ -277,7 +273,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
               type="button"
               onClick={goNext}
               aria-label="Next featured highlight"
-              className="sdwa-carousel-arrow absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#ffbf2f]/40 bg-[#041126]/85 text-white hover:bg-[#ffbf2f] hover:text-[#041126] hover:border-[#ffbf2f] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
+              className="sdwa-carousel-arrow absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--gold)]/40 bg-[var(--on-gold)]/85 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] hover:border-[var(--gold)] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
             >
               <Icon name="chevronRight" size={20} />
             </button>
@@ -304,7 +300,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
                 onClick={() => goToIndex(index)}
                 className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                   selected
-                    ? "w-8 bg-[#ffbf2f] shadow-[0_0_12px_rgba(255,191,47,0.55)]"
+                    ? "w-8 bg-[var(--gold)] shadow-[0_0_12px_rgba(255,191,47,0.55)]"
                     : "w-2.5 bg-white/25 hover:bg-white/50"
                 }`}
               />

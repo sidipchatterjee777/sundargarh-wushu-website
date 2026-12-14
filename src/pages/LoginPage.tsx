@@ -55,15 +55,11 @@ export const LoginPage: React.FC = () => {
         <div className="sdwa-card relative overflow-hidden p-6 sm:p-8 space-y-6">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent, #9d183f 20%, #ffbf2f 50%, #9d183f 80%, transparent)",
-            }}
+            className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full sdwa-accent-rule"
           />
 
           <div className="text-center space-y-3">
-            <div className="mx-auto w-14 h-14 rounded-full border-2 border-[#9a2444] bg-[#f0e6d5] overflow-hidden shadow-[0_0_0_4px_rgba(255,191,47,0.28)]">
+            <div className="mx-auto w-14 h-14 rounded-full border-2 border-[var(--red-ring)] bg-[var(--surface-emblem-well)] overflow-hidden shadow-[0_0_0_4px_rgba(255,191,47,0.28)]">
               <img src={emblem} alt="SDWA Emblem" className="w-full h-full object-cover" />
             </div>
             <div className="section-kicker justify-center">
@@ -80,9 +76,9 @@ export const LoginPage: React.FC = () => {
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-xl border border-[#9d183f]/60 bg-[#9d183f]/15 px-4 py-3 text-xs sm:text-sm font-semibold text-[#fecdd3] flex items-start gap-2.5"
+              className="sdwa-alert-error rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
             >
-              <Icon name="info" size={16} className="shrink-0 mt-0.5 text-[#fda4af]" />
+              <Icon name="info" size={16} className="shrink-0 mt-0.5 sdwa-alert-error-icon" />
               <span>{errorMessage}</span>
             </div>
           )}

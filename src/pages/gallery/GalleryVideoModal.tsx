@@ -22,7 +22,7 @@ export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVi
       role="dialog"
       aria-modal="true"
       aria-label={selectedVideo.title}
-      className="relative z-10 w-full max-w-2xl rounded-2xl border border-white/20 bg-[#06142b] text-white overflow-hidden shadow-2xl"
+      className="relative z-10 w-full max-w-2xl rounded-2xl border border-white/20 bg-[var(--surface-deep)] text-white overflow-hidden shadow-2xl"
     >
       <div className="aspect-[16/9] w-full relative overflow-hidden">
         <WebpImage
@@ -31,17 +31,17 @@ export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVi
           priority
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06142b] via-black/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--surface-deep)] via-black/45 to-transparent" />
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
+          className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] grid place-items-center cursor-pointer transition-colors"
           aria-label="Close video preview"
         >
           <Icon name="close" size={18} />
         </button>
         <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[#ffbf2f] px-3 py-1 text-xs font-extrabold text-[#041126]">
+          <span className="rounded-full bg-[var(--gold)] px-3 py-1 text-xs font-extrabold text-[var(--on-gold)]">
             {selectedVideo.duration}
           </span>
           <span className="rounded-full bg-black/70 border border-white/25 px-3 py-1 text-xs font-bold text-white">
@@ -53,7 +53,9 @@ export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVi
 
       <div className="p-6 space-y-4">
         <h3 className="text-xl sm:text-2xl font-extrabold leading-tight">{selectedVideo.title}</h3>
-        <p className="text-sm text-[#cbd5e1] leading-relaxed">{selectedVideo.description}</p>
+        <p className="text-sm text-[var(--on-dark-soft)] leading-relaxed">
+          {selectedVideo.description}
+        </p>
         <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
           <a href={selectedVideo.videoUrl} target="_blank" rel="noreferrer" className="btn-primary">
             <span>Open Official Archive</span>

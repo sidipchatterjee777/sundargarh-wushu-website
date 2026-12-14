@@ -283,3 +283,111 @@
   filter: contrast(1.03) saturate(1.04);
   backface-visibility: hidden;
 }
+
+/* Shared Accent Rules, Hero & Sanda Card Gradients */
+.sdwa-accent-rule {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--red) 18%,
+    var(--gold) 50%,
+    var(--red) 82%,
+    transparent
+  );
+}
+
+.sdwa-accent-rule-subtle {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(157, 24, 63, 0.75) 25%,
+    rgba(255, 191, 47, 0.75) 50%,
+    rgba(157, 24, 63, 0.75) 75%,
+    transparent
+  );
+}
+
+.sdwa-hero-backdrop-fade {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 10, 24, 0.46) 0%,
+    rgba(5, 18, 39, 0.62) 60%,
+    var(--on-gold) 100%
+  );
+}
+
+.sdwa-hero-ambient-aura {
+  background:
+    radial-gradient(circle at 16% 65%, rgba(38, 112, 225, 0.34), transparent 32%),
+    radial-gradient(circle at 58% 85%, rgba(145, 21, 75, 0.3), transparent 28%),
+    radial-gradient(circle at 91% 15%, rgba(255, 189, 39, 0.22), transparent 26%);
+}
+
+.sdwa-pageheader-fade {
+  background: linear-gradient(180deg, transparent 0%, var(--ink) 100%);
+}
+
+.sdwa-card-sanda {
+  background: linear-gradient(145deg, rgba(157, 24, 63, 0.24), rgba(255, 255, 255, 0.03));
+}
+
+[data-theme="light"] .sdwa-card-sanda {
+  background: linear-gradient(145deg, rgba(157, 24, 63, 0.08), rgba(255, 255, 255, 0.85));
+}
+
+/* Map Card Grid Surface */
+.sdwa-map-grid {
+  background-image:
+    radial-gradient(circle at 62% 54%, rgba(255, 191, 47, 0.45) 0, transparent 28%),
+    radial-gradient(circle at 26% 35%, rgba(38, 112, 225, 0.45) 0, transparent 34%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    32px 32px,
+    32px 32px;
+}
+
+/* Event Highlight Banner */
+.sdwa-event-gold-panel {
+  background: linear-gradient(135deg, var(--gold-panel-start), var(--gold-deep));
+  color: var(--on-gold);
+}
+
+/* Semantic Alerts & Medal Badges */
+.sdwa-alert-error {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.sdwa-alert-error-icon {
+  color: var(--danger-icon);
+}
+
+.sdwa-alert-success {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.sdwa-medal-gold {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.sdwa-medal-silver {
+  background: var(--medal-silver-bg);
+  color: var(--medal-silver-ink);
+}
+
+.sdwa-medal-bronze {
+  background: var(--medal-bronze-bg);
+  color: var(--on-dark);
+}
+
+.sdwa-medal-pioneer {
+  background: var(--red);
+  color: var(--on-dark);
+}

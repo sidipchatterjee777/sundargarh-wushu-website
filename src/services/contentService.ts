@@ -25,6 +25,7 @@ import {
   HERO_BANNER,
   HOME_DISCIPLINES,
   HOME_DISPLAY_SETTINGS,
+  HOME_SECTIONS_COPY,
   TESTIMONIALS,
 } from "../data/home";
 import { NEWS_ARTICLES, NEWS_CATEGORIES } from "../data/news";
@@ -57,6 +58,7 @@ import type {
   HeroBannerInfo,
   HomeDisciplinesOverview,
   HomeDisplaySettings,
+  HomeSectionsCopy,
   LocalityOption,
   MemberItem,
   NewsArticle,
@@ -102,6 +104,7 @@ export type {
   HeroBannerInfo,
   HomeDisciplinesOverview,
   HomeDisplaySettings,
+  HomeSectionsCopy,
   LocalityOption,
   MemberItem,
   NewsArticle,
@@ -143,6 +146,7 @@ export interface HomeContentData {
   heroBanner: HeroBannerInfo;
   homeDisciplines: HomeDisciplinesOverview;
   homeDisplaySettings: HomeDisplaySettings;
+  homeSections: HomeSectionsCopy;
   achievementSpotlight: AchievementSpotlightInfo;
   achievements: AchievementRecord[];
   dojos: DojoItem[];
@@ -159,6 +163,7 @@ export async function getHomeContent(): Promise<HomeContentData> {
     heroBanner: HERO_BANNER,
     homeDisciplines: HOME_DISCIPLINES,
     homeDisplaySettings: HOME_DISPLAY_SETTINGS,
+    homeSections: HOME_SECTIONS_COPY,
     achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
     achievements: ACHIEVEMENTS,
     dojos: DOJOS,

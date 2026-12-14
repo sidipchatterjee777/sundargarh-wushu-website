@@ -212,7 +212,7 @@ export const GalleryPage: React.FC = () => {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                          <span className="rounded-full bg-[#ffbf2f] px-3 py-1 text-[11px] font-extrabold text-[#041126]">
+                          <span className="rounded-full bg-[var(--gold)] px-3 py-1 text-[11px] font-extrabold text-[var(--on-gold)]">
                             {album.year}
                           </span>
                           <span className="rounded-full bg-black/70 border border-white/25 px-3 py-1 text-[11px] font-bold text-white">
@@ -298,10 +298,10 @@ export const GalleryPage: React.FC = () => {
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                        <span className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/70 border border-white/25 text-white grid place-items-center opacity-85 group-hover:opacity-100 group-hover:bg-[#ffbf2f] group-hover:text-[#041126] transition-colors">
+                        <span className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/70 border border-white/25 text-white grid place-items-center opacity-85 group-hover:opacity-100 group-hover:bg-[var(--gold)] group-hover:text-[var(--on-gold)] transition-colors">
                           <Icon name="zoom" size={16} />
                         </span>
-                        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/70 px-2.5 py-0.5 text-[10px] font-bold text-[#ffbf2f]">
+                        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/70 px-2.5 py-0.5 text-[10px] font-bold text-[var(--gold)]">
                           {photo.date}
                         </span>
                       </div>

@@ -75,7 +75,7 @@ export const ContactPage: React.FC = () => {
     e.preventDefault();
     if (isSubmitting) return;
     if (!name.trim() || !message.trim()) {
-      setSubmitError("Please fill in your full name and message.");
+      setSubmitError(CONTACT_DETAILS.formMessages.missingRequiredFields);
       return;
     }
 
@@ -93,9 +93,7 @@ export const ContactPage: React.FC = () => {
       setSubmittedMessage(response.message);
     } catch (err) {
       setSubmitError(
-        err instanceof ApiError
-          ? err.message
-          : "Unable to submit your enquiry right now. Please try again.",
+        err instanceof ApiError ? err.message : CONTACT_DETAILS.formMessages.genericSubmitError,
       );
     } finally {
       setIsSubmitting(false);
@@ -105,11 +103,11 @@ export const ContactPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        kicker="District Secretariat · WAO Verification Desk"
-        title="Contact"
-        accentWord="SDWA"
-        description="Connect with Sundargarh District Wushu Association training hubs, confirm trial registration documents, or reach the Wushu Association of Odisha (WAO) office in Bhubaneswar."
-        currentPage="Contact Us"
+        kicker={CONTACT_DETAILS.pageHeader.kicker}
+        title={CONTACT_DETAILS.pageHeader.title}
+        accentWord={CONTACT_DETAILS.pageHeader.accentWord}
+        description={CONTACT_DETAILS.pageHeader.description}
+        currentPage={CONTACT_DETAILS.pageHeader.currentPage}
         backdropImage={backdropImage}
       />
 

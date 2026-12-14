@@ -5,6 +5,7 @@ import type {
   HeroBannerInfo,
   HomeDisciplinesOverview,
   HomeDisplaySettings,
+  HomeSectionsCopy,
   TestimonialItem,
 } from "../types/sdwa";
 import { ASSETS } from "./assets";
@@ -128,3 +129,42 @@ export const TESTIMONIALS: TestimonialItem[] = [
     verified: false,
   },
 ];
+
+export const HOME_SECTIONS_COPY: HomeSectionsCopy = {
+  spotlight: {
+    kicker: "Podium Honours & Updates",
+    headingPrefix: "Achievement &",
+    headingAccent: "News Spotlights",
+    primaryCtaLabel: "Full Roll of Honour",
+    secondaryCtaLabel: "All News & Circulars",
+    statNationalGamesLabel: "National Games",
+    statNationalsLabel: "National Champs",
+    statStatePrefix: "State",
+    newsCtaLabel: "Read Full Notice",
+  },
+  dojos: {
+    kicker: "Train Across Sundargarh",
+    headingPrefix: "Dojo",
+    headingAccent: "Quick-Links",
+    viewAllCtaPrefix: "View All",
+    viewAllCtaSuffix: "Dojos & Block Hubs",
+    cardCtaLabel: "Details",
+    contactComingSoonLabel: "Contact details coming soon",
+  },
+  testimonials: {
+    kicker: "Voices From The Mat",
+    headingPrefix: "Athlete & Coach",
+    headingAccent: "Testimonials",
+    ctaLabel: "Meet SDWA Faculty",
+    confirmedLabel: "Confirmed",
+  },
+  affiliations: {
+    kicker: "Recognised Sporting Governance",
+    headingPrefix: "Recognised",
+    headingAccent: "Affiliations",
+    subtitleWithPartners:
+      "Operating within India's official Olympic and Wushu governance pyramid alongside Odisha's premier public-sector sports supporters.",
+    subtitleStandalone: "Operating within India's official Olympic and Wushu governance pyramid.",
+    partnerEnquiryLabel: "Partnership Enquiry",
+  },
+};

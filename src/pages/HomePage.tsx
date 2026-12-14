@@ -22,6 +22,7 @@ export const HomePage: React.FC = () => {
     heroBanner,
     homeDisciplines,
     homeDisplaySettings,
+    homeSections,
     achievementSpotlight,
     achievements,
     dojos,
@@ -130,11 +131,13 @@ export const HomePage: React.FC = () => {
       <HomeDisciplinesSection disciplines={homeDisciplines} />
       <HomeSpotlightSection
         spotlight={achievementSpotlight}
+        copy={homeSections.spotlight}
         featuredAchievement={featuredAchievement}
         achievementStats={achievementStats}
         latestNews={latestNews}
       />
       <HomeCommunitySection
+        copy={homeSections}
         totalDojosCount={visibleDojos.length}
         spotlightDojos={spotlightDojos}
         featuredTestimonials={featuredTestimonials}

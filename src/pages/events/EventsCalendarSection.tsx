@@ -175,7 +175,7 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
                   }
                   className={`h-10 sm:h-11 rounded-xl text-xs font-bold flex flex-col items-center justify-center relative transition-all ${
                     isSelected
-                      ? "bg-[var(--gold)] text-[#041126] font-extrabold shadow-md cursor-pointer"
+                      ? "bg-[var(--gold)] text-[var(--on-gold)] font-extrabold shadow-md cursor-pointer"
                       : hasEvents
                         ? "border border-[var(--gold)]/60 bg-[var(--gold)]/15 text-[var(--text-main)] hover:bg-[var(--gold)]/25 cursor-pointer"
                         : "border border-transparent text-[var(--muted)] opacity-60 cursor-default"
@@ -185,7 +185,7 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
                   {hasEvents && (
                     <span
                       className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                        isSelected ? "bg-[#041126]" : "bg-[var(--gold)]"
+                        isSelected ? "bg-[var(--on-gold)]" : "bg-[var(--gold)]"
                       }`}
                     />
                   )}

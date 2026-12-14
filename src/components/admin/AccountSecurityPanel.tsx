@@ -67,7 +67,7 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
         {passwordError && (
           <div
             role="alert"
-            className="rounded-xl border border-[#9d183f]/60 bg-[#9d183f]/15 px-4 py-3 text-xs sm:text-sm font-semibold text-[#fecdd3]"
+            className="sdwa-alert-error rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold"
           >
             {passwordError}
           </div>
@@ -76,7 +76,7 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
         {passwordSuccess && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-200"
+            className="sdwa-alert-success rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold"
           >
             {passwordSuccess}
           </div>

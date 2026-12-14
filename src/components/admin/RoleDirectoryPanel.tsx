@@ -77,9 +77,9 @@ export const RoleDirectoryPanel: React.FC = () => {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-[#9d183f]/60 bg-[#9d183f]/15 px-4 py-3 text-xs sm:text-sm font-semibold text-[#fecdd3] flex items-start gap-2.5"
+          className="sdwa-alert-error rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
         >
-          <Icon name="info" size={16} className="shrink-0 mt-0.5 text-[#fda4af]" />
+          <Icon name="info" size={16} className="shrink-0 mt-0.5 sdwa-alert-error-icon" />
           <span>{errorMessage}</span>
         </div>
       )}

@@ -55,11 +55,7 @@ export const AdminPage: React.FC = () => {
         <div className="sdwa-card relative overflow-hidden p-6 sm:p-8">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent, #9d183f 15%, #ffbf2f 50%, #9d183f 85%, transparent)",
-            }}
+            className="pointer-events-none absolute inset-x-6 top-0 h-[2px] rounded-full sdwa-accent-rule"
           />
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
