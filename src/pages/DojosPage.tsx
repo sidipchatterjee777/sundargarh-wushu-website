@@ -206,7 +206,7 @@ export const DojosPage: React.FC = () => {
                       <a
                         href={dojo.mapUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="font-extrabold text-[var(--gold-text)] hover:underline inline-flex items-center gap-1"
                       >
                         <Icon name="map" size={13} />

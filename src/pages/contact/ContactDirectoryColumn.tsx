@@ -109,7 +109,7 @@ export const ContactDirectoryColumn: React.FC<{ contactDetails: ContactDetailsIn
       <a
         href={contactDetails.waoWebsiteUrl}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="btn-mini w-full justify-center"
       >
         <span>{contactDetails.waoWebsiteLabel}</span>

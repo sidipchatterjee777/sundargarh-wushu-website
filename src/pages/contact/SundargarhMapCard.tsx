@@ -19,7 +19,7 @@ export const SundargarhMapCard: React.FC<{ locationMap: LocationMapInfo }> = ({ 
       <a
         href={locationMap.googleMapsUrl}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="btn-mini shrink-0"
       >
         <span>{locationMap.ctaLabel}</span>

@@ -77,7 +77,7 @@ export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVi
             <a
               href={selectedVideo.videoUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="btn-primary"
             >
               <span>Open Official Archive</span>
