@@ -7,7 +7,9 @@ import { connectDB } from './config/db.js';
 import { apiNotFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import adminRouter from './routes/admin.js';
 import authRouter from './routes/auth.js';
+import cmsRouter from './routes/cms.js';
 import healthRouter from './routes/health.js';
+import messagesRouter from './routes/messages.js';
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -38,6 +40,8 @@ app.use(cookieParser());
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/cms', cmsRouter);
+app.use('/api/messages', messagesRouter);
 
 app.use('/api', apiNotFoundHandler);
 app.use(errorHandler);
