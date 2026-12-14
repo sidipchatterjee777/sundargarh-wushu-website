@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Icon } from "../components/Icons";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
@@ -37,12 +37,15 @@ export const ContactPage: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedMessage, setSubmittedMessage] = useState<ContactMessage | null>(null);
 
-  useEffect(() => {
+  const queryKey = `${topicParam}|${blockParam}`;
+  const [prevQueryKey, setPrevQueryKey] = useState(queryKey);
+  if (queryKey !== prevQueryKey) {
+    setPrevQueryKey(queryKey);
     const nextTopic = visibleTopics.find((item) => item.slug === topicParam)?.label;
     const nextBlock = visibleLocalities.find((loc) => loc.label === blockParam)?.label;
     if (nextTopic) setTopic(nextTopic);
     if (nextBlock) setBlock(nextBlock);
-  }, [topicParam, blockParam]);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,7 +112,11 @@ export const ContactPage: React.FC = () => {
 
                 <div className="space-y-2.5 text-sm text-[var(--muted)] pt-2 border-t border-[var(--line)]">
                   <div className="flex items-start gap-2.5">
-                    <Icon name="pin" size={16} className="text-[var(--gold-text)] mt-0.5 shrink-0" />
+                    <Icon
+                      name="pin"
+                      size={16}
+                      className="text-[var(--gold-text)] mt-0.5 shrink-0"
+                    />
                     <span>
                       {CONTACT_DETAILS.secretariatAddressStatus}{" "}
                       {!CONTACT_DETAILS.secretariatVerified && <VerifyBadge label="[VERIFY]" />}
@@ -152,7 +159,11 @@ export const ContactPage: React.FC = () => {
 
                 <div className="space-y-2.5 text-sm text-[var(--muted)] pt-2 border-t border-[var(--line)]">
                   <p className="flex items-start gap-2.5">
-                    <Icon name="pin" size={16} className="text-[var(--gold-text)] mt-0.5 shrink-0" />
+                    <Icon
+                      name="pin"
+                      size={16}
+                      className="text-[var(--gold-text)] mt-0.5 shrink-0"
+                    />
                     <span>{CONTACT_DETAILS.waoAddress}</span>
                   </p>
                   <p className="flex items-center gap-2.5">

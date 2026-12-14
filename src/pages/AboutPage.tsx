@@ -103,14 +103,15 @@ export const AboutPage: React.FC = () => {
             <h2 className="display-heading text-3xl sm:text-4xl">
               {ABOUT_INTRO.pathwayHeadingPrefix} <em>{ABOUT_INTRO.pathwayHeadingAccent}</em>
             </h2>
-            <p className="mt-3 text-sm text-[var(--muted)]">
-              {ABOUT_INTRO.pathwayDescription}
-            </p>
+            <p className="mt-3 text-sm text-[var(--muted)]">{ABOUT_INTRO.pathwayDescription}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {visiblePathway.map((step, idx) => (
-              <article key={step.abbr} className="sdwa-card p-6 relative flex flex-col justify-between">
+              <article
+                key={step.abbr}
+                className="sdwa-card p-6 relative flex flex-col justify-between"
+              >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-5">
                     <div className="icon-box-md font-extrabold text-sm">{step.stage}</div>
@@ -158,9 +159,7 @@ export const AboutPage: React.FC = () => {
                 <Icon name="info" size={24} />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold">
-                  {ABOUT_INTRO.executiveNoticeTitle}
-                </h3>
+                <h3 className="text-sm font-extrabold">{ABOUT_INTRO.executiveNoticeTitle}</h3>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
                   {ABOUT_INTRO.executiveNoticeBody}
                 </p>
@@ -231,9 +230,7 @@ export const AboutPage: React.FC = () => {
                   {profile.reportsTo && (
                     <p className="text-[11px] font-semibold text-[var(--muted)]">
                       Reports to:{" "}
-                      <span className="text-[var(--gold-text)] font-bold">
-                        {profile.reportsTo}
-                      </span>
+                      <span className="text-[var(--gold-text)] font-bold">{profile.reportsTo}</span>
                     </p>
                   )}
                   <div className="pt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[var(--muted)]">
@@ -290,7 +287,10 @@ export const AboutPage: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {visibleTestimonials.map((item) => (
-                <article key={item.id} className="sdwa-card p-6 flex flex-col justify-between gap-4">
+                <article
+                  key={item.id}
+                  className="sdwa-card p-6 flex flex-col justify-between gap-4"
+                >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">

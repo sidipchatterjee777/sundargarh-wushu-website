@@ -145,9 +145,13 @@ Visit `http://localhost:8443/`.
 | `pnpm dev` | `vite` | Start Vite dev server on port `8443` with `/api` proxy |
 | `pnpm build` | `vite build` | Build production static bundle to `dist/` |
 | `pnpm preview` | `vite preview` | Preview built `dist/` bundle locally on port `8443` |
-| `pnpm format` | `oxfmt` | Format repository files with `oxfmt` |
-
-*(Planned in Stage 4 CI setup: `typecheck`, `lint`, `test`, `format:check`, `check:size`, and `ci` scripts + `.github/workflows/ci.yml`.)*
+| `pnpm format` | `oxfmt src` | Format frontend files in `src/` with `oxfmt` |
+| `pnpm format:check` | `oxfmt --check src` | Verify `src/` formatting without writing changes |
+| `pnpm lint` | `eslint src` | Run ESLint (TypeScript, React Hooks, JSX a11y rules) |
+| `pnpm typecheck` | `tsc --noEmit` | Run strict TypeScript type checks |
+| `pnpm test` | `vitest run` | Run frontend unit & React Testing Library tests |
+| `pnpm check:size` | `node scripts/check-size.mjs` | Fail if any code file under `src/` exceeds 400 lines |
+| `pnpm run ci` | `format:check` -> `lint` -> `typecheck` -> `test` -> `check:size` -> `build` | Full automated quality & build pipeline |
 
 ### Backend (`server/`)
 
@@ -174,10 +178,19 @@ Visit `http://localhost:8443/`.
 
 ## Testing & Building
 
-### TypeScript Check & Production Build
+### Frontend Unit & Component Tests
 
 ```bash
-pnpm exec tsc --noEmit
+pnpm run test
+```
+
+### TypeScript Check, Lint, Format & Production Build
+
+```bash
+pnpm run format:check
+pnpm run lint
+pnpm run typecheck
+pnpm run check:size
 pnpm run build
 ```
 

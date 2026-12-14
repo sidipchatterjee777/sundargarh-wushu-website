@@ -67,14 +67,10 @@ export const GalleryPage: React.FC = () => {
       if (e.key === "Escape") {
         setLightboxIndex(null);
       } else if (e.key === "ArrowRight") {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % activeAlbum.photos.length,
-        );
+        setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % activeAlbum.photos.length));
       } else if (e.key === "ArrowLeft") {
         setLightboxIndex((prev) =>
-          prev === null
-            ? null
-            : (prev - 1 + activeAlbum.photos.length) % activeAlbum.photos.length,
+          prev === null ? null : (prev - 1 + activeAlbum.photos.length) % activeAlbum.photos.length,
         );
       }
     };
@@ -110,7 +106,11 @@ export const GalleryPage: React.FC = () => {
           {/* Photo Albums / Video Gallery Switcher + Category Filters */}
           {!activeAlbum && (
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Gallery media type">
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="tablist"
+                aria-label="Gallery media type"
+              >
                 <button
                   type="button"
                   role="tab"
@@ -378,16 +378,19 @@ export const GalleryPage: React.FC = () => {
 
       {/* Lightbox Modal */}
       {currentPhoto && activeAlbum && lightboxIndex !== null && (
-        <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={currentPhoto.caption}
-          onClick={() => setLightboxIndex(null)}
-        >
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close lightbox"
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 bg-transparent cursor-default"
+          />
           <div
-            className="relative w-full max-w-4xl rounded-2xl border border-white/20 bg-[#06142b] text-white overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={currentPhoto.caption}
+            className="relative z-10 w-full max-w-4xl rounded-2xl border border-white/20 bg-[#06142b] text-white overflow-hidden shadow-2xl"
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/15">
               <div className="text-xs font-bold text-[#ffbf2f]">
@@ -419,8 +422,7 @@ export const GalleryPage: React.FC = () => {
                     type="button"
                     onClick={() =>
                       setLightboxIndex(
-                        (lightboxIndex - 1 + activeAlbum.photos.length) %
-                          activeAlbum.photos.length,
+                        (lightboxIndex - 1 + activeAlbum.photos.length) % activeAlbum.photos.length,
                       )
                     }
                     className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
@@ -454,16 +456,19 @@ export const GalleryPage: React.FC = () => {
 
       {/* Video Detail Modal */}
       {selectedVideo && (
-        <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedVideo.title}
-          onClick={() => setSelectedVideo(null)}
-        >
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close video preview"
+            onClick={() => setSelectedVideo(null)}
+            className="fixed inset-0 bg-transparent cursor-default"
+          />
           <div
-            className="relative w-full max-w-2xl rounded-2xl border border-white/20 bg-[#06142b] text-white overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedVideo.title}
+            className="relative z-10 w-full max-w-2xl rounded-2xl border border-white/20 bg-[#06142b] text-white overflow-hidden shadow-2xl"
           >
             <div className="aspect-[16/9] w-full relative overflow-hidden">
               <WebpImage

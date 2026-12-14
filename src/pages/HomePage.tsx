@@ -1,8 +1,5 @@
 import React from "react";
-import {
-  HeroFeaturedCarousel,
-  type FeaturedHeroCard,
-} from "../components/HeroFeaturedCarousel";
+import { HeroFeaturedCarousel, type FeaturedHeroCard } from "../components/HeroFeaturedCarousel";
 import { Icon } from "../components/Icons";
 import { SampleContentBanner } from "../components/SampleContentBanner";
 import { VerifyBadge } from "../components/VerifyBadge";
@@ -47,8 +44,7 @@ export const HomePage: React.FC = () => {
   );
 
   const squadAlbum =
-    visibleAlbums.find((album) => album.cover === HERO_BANNER.galleryCardImage) ??
-    visibleAlbums[0];
+    visibleAlbums.find((album) => album.cover === HERO_BANNER.galleryCardImage) ?? visibleAlbums[0];
   const featuredEvent =
     EVENTS.find((ev) => !ev.isHidden && ev.isFeatured) ?? EVENTS.find((ev) => !ev.isHidden);
 
@@ -472,7 +468,10 @@ export const HomePage: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {featuredTestimonials.map((item) => (
-                <article key={item.id} className="sdwa-card p-6 flex flex-col justify-between gap-4">
+                <article
+                  key={item.id}
+                  className="sdwa-card p-6 flex flex-col justify-between gap-4"
+                >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="icon-box-sm">

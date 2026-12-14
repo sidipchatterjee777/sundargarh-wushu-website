@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Icon } from "../components/Icons";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
@@ -48,21 +48,18 @@ export const EventsPage: React.FC = () => {
   const { searchParams } = useRouter();
   const tabParam = searchParams.get("tab");
 
-  const [activeTab, setActiveTab] = useState<TrialTab>(
-    isValidTab(tabParam) ? tabParam : "taolu",
-  );
+  const [activeTab, setActiveTab] = useState<TrialTab>(isValidTab(tabParam) ? tabParam : "taolu");
   const [selectedCategory, setSelectedCategory] = useState<EventCategory>("All");
+  const [prevTabParam, setPrevTabParam] = useState<string | null>(tabParam);
 
-  useEffect(() => {
+  if (tabParam !== prevTabParam) {
+    setPrevTabParam(tabParam);
     if (isValidTab(tabParam)) {
       setActiveTab(tabParam);
     }
-  }, [tabParam]);
+  }
 
-  const visibleEvents = useMemo(
-    () => EVENTS.filter((ev) => !ev.isHidden),
-    [],
-  );
+  const visibleEvents = useMemo(() => EVENTS.filter((ev) => !ev.isHidden), []);
   const featuredEvent = visibleEvents.find((ev) => ev.isFeatured);
   const milestoneEvents = visibleEvents.filter((ev) => !ev.isFeatured);
 
@@ -322,13 +319,9 @@ export const EventsPage: React.FC = () => {
                         key={iso}
                         type="button"
                         disabled={!hasEvents}
-                        onClick={() =>
-                          setSelectedDateISO((prev) => (prev === iso ? null : iso))
-                        }
+                        onClick={() => setSelectedDateISO((prev) => (prev === iso ? null : iso))}
                         aria-label={
-                          hasEvents
-                            ? `${iso}: ${dayEvents.map((e) => e.title).join(", ")}`
-                            : iso
+                          hasEvents ? `${iso}: ${dayEvents.map((e) => e.title).join(", ")}` : iso
                         }
                         className={`h-10 sm:h-11 rounded-xl text-xs font-bold flex flex-col items-center justify-center relative transition-all ${
                           isSelected
@@ -462,7 +455,11 @@ export const EventsPage: React.FC = () => {
                     <ul className="space-y-1.5 text-sm font-semibold">
                       {group.events.map((ev) => (
                         <li key={ev} className="flex items-center gap-2">
-                          <Icon name="check" size={15} className="text-[var(--gold-text)] shrink-0" />
+                          <Icon
+                            name="check"
+                            size={15}
+                            className="text-[var(--gold-text)] shrink-0"
+                          />
                           <span>{ev}</span>
                         </li>
                       ))}

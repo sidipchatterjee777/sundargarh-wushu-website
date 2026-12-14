@@ -50,7 +50,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     );
   }
 
-  let payload: { status?: string; message?: string } | null = null;
+  let payload: { status?: string; message?: string } | null;
   try {
     payload = (await response.json()) as { status?: string; message?: string };
   } catch {
@@ -58,10 +58,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   }
 
   if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      payload?.message || `Request failed (${response.status})`,
-    );
+    throw new ApiError(response.status, payload?.message || `Request failed (${response.status})`);
   }
 
   return payload as T;
@@ -225,9 +222,7 @@ export function updateAdminUserRequest(
   });
 }
 
-export function deleteAdminUserRequest(
-  userId: string,
-): Promise<{ status: "ok"; message: string }> {
+export function deleteAdminUserRequest(userId: string): Promise<{ status: "ok"; message: string }> {
   return apiRequest<{ status: "ok"; message: string }>(`/api/admin/users/${userId}`, {
     method: "DELETE",
   });

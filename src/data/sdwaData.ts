@@ -490,8 +490,7 @@ export const GOVERNANCE_PATHWAY: GovernanceStep[] = [
     stage: "02",
     abbr: "WAO",
     title: "Wushu Association of Odisha (Est. 1992)",
-    description:
-      "State Championships, state camps, and official squad selection for Odisha.",
+    description: "State Championships, state camps, and official squad selection for Odisha.",
   },
   {
     stage: "03",
@@ -733,8 +732,7 @@ export const DOJOS: DojoItem[] = [
     description:
       "Multi-branch Wushu academy operating across Chhend, Basanty Nagar, and Sector-14 in Rourkela under Sempai Sujan Kumar Rath, mentoring sub-junior, junior, and senior athletes.",
     image: dojoPumas,
-    mapUrl:
-      "https://www.google.com/maps/search/?api=1&query=Chhend+Colony+Rourkela+Odisha",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Chhend+Colony+Rourkela+Odisha",
     coordinates: { lat: 22.2389, lng: 84.8195 },
   },
   {
@@ -751,8 +749,7 @@ export const DOJOS: DojoItem[] = [
     description:
       "Guided by National Referee & Judge Sarat Kumar Das, preparing athletes across Sector-7 and Jhartarang with strict adherence to IWUF/WAI scoring and combat regulations.",
     image: dojoSurabhi,
-    mapUrl:
-      "https://www.google.com/maps/search/?api=1&query=Sector+7+Rourkela+Sundargarh+Odisha",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Sector+7+Rourkela+Sundargarh+Odisha",
     coordinates: { lat: 22.2492, lng: 84.8536 },
   },
   {
@@ -784,8 +781,7 @@ export const DOJOS: DojoItem[] = [
     description:
       "Rajgangpur school-linked Wushu training hub nurturing Sub-Junior and Junior student athletes for District Selection Trials and SGFI pathways.",
     image: stateTeam,
-    mapUrl:
-      "https://www.google.com/maps/search/?api=1&query=Dalmia+Vidya+Mandir+Rajgangpur+Odisha",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Dalmia+Vidya+Mandir+Rajgangpur+Odisha",
     coordinates: { lat: 22.1772, lng: 84.5818 },
   },
   {
@@ -918,8 +914,7 @@ export const EVENTS: EventItem[] = [
     yearBadge: "2027",
     seasonLabel: "Season Trials · [VERIFY]",
     noticeBadgeLabel: "[VERIFY] Date Pending Circular",
-    scheduleSummary:
-      "Morning Weigh-In: 07:00 AM · Reporting & Document Check: 08:00 AM",
+    scheduleSummary: "Morning Weigh-In: 07:00 AM · Reporting & Document Check: 08:00 AM",
     ctaTitle: "Register Athlete Interest",
     ctaDescription:
       "Submit athlete block, age group, and Taolu/Sanda preference ahead of weigh-in.",
@@ -1012,13 +1007,8 @@ export const TAOLU_EVENTS: TaoluEventGroup[] = [
     id: "taolu-barehand",
     eventId: "district-trials-2027",
     category: "Barehand Routines",
-    events: [
-      "Changquan (Long Fist)",
-      "Nanquan (Southern Fist)",
-      "Taijiquan (42 / 24 / Optional)",
-    ],
-    notes:
-      "Judged on quality of movement, difficulty (Nandu), and overall routine performance.",
+    events: ["Changquan (Long Fist)", "Nanquan (Southern Fist)", "Taijiquan (42 / 24 / Optional)"],
+    notes: "Judged on quality of movement, difficulty (Nandu), and overall routine performance.",
   },
   {
     id: "taolu-short-weapons",
@@ -1030,31 +1020,21 @@ export const TAOLU_EVENTS: TaoluEventGroup[] = [
       "Nandao (Southern Broadsword)",
       "Taijijian (Taiji Sword)",
     ],
-    notes:
-      "Athletes must bring WAI-compliant competition weapons checked at equipment inspection.",
+    notes: "Athletes must bring WAI-compliant competition weapons checked at equipment inspection.",
   },
   {
     id: "taolu-long-weapons",
     eventId: "district-trials-2027",
     category: "Long Weapons",
-    events: [
-      "Gunshu (Cudgel / Staff)",
-      "Qiangshu (Spear)",
-      "Nangun (Southern Staff)",
-    ],
-    notes:
-      "Sundargarh's flagship National Games bronze discipline (Women's Gunshu — Riya Thakur).",
+    events: ["Gunshu (Cudgel / Staff)", "Qiangshu (Spear)", "Nangun (Southern Staff)"],
+    notes: "Sundargarh's flagship National Games bronze discipline (Women's Gunshu — Riya Thakur).",
   },
   {
     id: "taolu-traditional-duilian",
     eventId: "district-trials-2027",
     category: "Traditional & Duilian",
-    events: [
-      "Traditional Barehand & Weapons",
-      "Duilian (Choreographed Sparring Set)",
-    ],
-    notes:
-      "Conducted subject to district entry count and WAO circular schedule.",
+    events: ["Traditional Barehand & Weapons", "Duilian (Choreographed Sparring Set)"],
+    notes: "Conducted subject to district entry count and WAO circular schedule.",
   },
 ];
 
@@ -1072,10 +1052,8 @@ export const SANDA_WEIGHT_CLASSES: SandaWeightClass[] = [
     id: "sanda-sub-junior",
     eventId: "district-trials-2027",
     division: "Sub-Junior (Boys & Girls)",
-    weights:
-      "Under 24 kg · 28 kg · 32 kg · 36 kg · 40 kg · 44 kg · 48 kg · 52 kg · +52 kg",
-    gear:
-      "Headgear, chest protector, groin guard, shin/instep guards, mouthguard, and 8oz/10oz gloves.",
+    weights: "Under 24 kg · 28 kg · 32 kg · 36 kg · 40 kg · 44 kg · 48 kg · 52 kg · +52 kg",
+    gear: "Headgear, chest protector, groin guard, shin/instep guards, mouthguard, and 8oz/10oz gloves.",
   },
   {
     id: "sanda-junior",
@@ -1083,8 +1061,7 @@ export const SANDA_WEIGHT_CLASSES: SandaWeightClass[] = [
     division: "Junior (Boys & Girls)",
     weights:
       "48 kg · 52 kg · 56 kg · 60 kg · 65 kg · 70 kg · 75 kg · 80 kg (Boys) / 48–60 kg (Girls)",
-    gear:
-      "Full WAI-approved protective kit mandatory; two 2-minute rounds (best of 3).",
+    gear: "Full WAI-approved protective kit mandatory; two 2-minute rounds (best of 3).",
   },
   {
     id: "sanda-senior",
@@ -1092,8 +1069,7 @@ export const SANDA_WEIGHT_CLASSES: SandaWeightClass[] = [
     division: "Senior (Men & Women)",
     weights:
       "48 kg · 52 kg · 56 kg · 60 kg · 65 kg · 70 kg · 75 kg · 80 kg · 85 kg · 90 kg · +90 kg",
-    gear:
-      "Standard IWUF/WAI Sanda ring/mat rules; platform push-out, takedown, and clean strike scoring.",
+    gear: "Standard IWUF/WAI Sanda ring/mat rules; platform push-out, takedown, and clean strike scoring.",
   },
 ];
 
@@ -1145,11 +1121,7 @@ export const TRIAL_DOCUMENTS: TrialDocumentItem[] = [
 /* MANY: Gallery Albums (photos.*), Videos (videos.*), & Categories           */
 /* -------------------------------------------------------------------------- */
 
-export type GalleryCategory =
-  | "All"
-  | "National Games"
-  | "State Championships"
-  | "Coaching Camps";
+export type GalleryCategory = "All" | "National Games" | "State Championships" | "Coaching Camps";
 
 export interface GalleryCategoryOption {
   id: string;
@@ -1200,16 +1172,14 @@ export const GALLERY_ALBUMS: GalleryAlbum[] = [
       {
         id: "ng-1",
         src: nationalGamesTeam,
-        caption:
-          "Odisha & Sundargarh Wushu contingent at the 38th National Games, Dehradun",
+        caption: "Odisha & Sundargarh Wushu contingent at the 38th National Games, Dehradun",
         credit: "38th National Games Squad",
         date: "Feb 2025",
       },
       {
         id: "ng-2",
         src: riyaMedal,
-        caption:
-          "Riya Thakur displaying her Women's Gunshu Bronze medal at the National Games",
+        caption: "Riya Thakur displaying her Women's Gunshu Bronze medal at the National Games",
         credit: "Original Power Club · Rourkela",
         date: "2025",
       },
@@ -1243,8 +1213,7 @@ export const GALLERY_ALBUMS: GalleryAlbum[] = [
       {
         id: "st-1",
         src: stateTeam,
-        caption:
-          "Sundargarh District contingent at the 30th Odisha State Wushu Championship",
+        caption: "Sundargarh District contingent at the 30th Odisha State Wushu Championship",
         credit: "Rourkela Host Committee",
         date: "Jul 2024",
       },
@@ -1373,11 +1342,7 @@ export const GALLERY_VIDEOS: GalleryVideo[] = [
 /* MANY: Achievements, Tier Medal Tally & Dynamic Stats                       */
 /* -------------------------------------------------------------------------- */
 
-export type AchievementCategory =
-  | "All"
-  | "National Games"
-  | "Nationals"
-  | "State & District";
+export type AchievementCategory = "All" | "National Games" | "Nationals" | "State & District";
 
 export type AchievementTier = "International" | "National" | "State";
 
@@ -1591,8 +1556,7 @@ export const getAchievementStats = (records: AchievementRecord[]): AchievementSt
   if (stateYears.length > 0) {
     const minYear = Math.min(...stateYears);
     const maxYear = Math.max(...stateYears);
-    stateYearRange =
-      minYear === maxYear ? `${minYear}` : `${minYear}–${String(maxYear).slice(-2)}`;
+    stateYearRange = minYear === maxYear ? `${minYear}` : `${minYear}–${String(maxYear).slice(-2)}`;
   }
 
   const stateCount = stateRecords.length;
@@ -1642,11 +1606,7 @@ export const getMedalTallyByTier = (records: AchievementRecord[]): TierMedalTall
 /* MANY: News & Categories (news.*, newscategories.*)                         */
 /* -------------------------------------------------------------------------- */
 
-export type NewsCategory =
-  | "All"
-  | "Medals & Results"
-  | "Championships"
-  | "Official Circulars";
+export type NewsCategory = "All" | "Medals & Results" | "Championships" | "Official Circulars";
 
 export interface NewsCategoryOption {
   id: string;
@@ -1697,8 +1657,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: "2026",
     category: "Medals & Results",
     tag: "32nd State Championship",
-    title:
-      "Deebyanshu Shekhar Dhal wins Gold & Bronze at 32nd Odisha State Championship",
+    title: "Deebyanshu Shekhar Dhal wins Gold & Bronze at 32nd Odisha State Championship",
     excerpt:
       "More than 400 athletes competed in Jharsuguda under WAO's online registration system, with Sundargarh clinching top podium spots.",
     body: [
@@ -1732,8 +1691,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: "11 Jul 2025",
     category: "Medals & Results",
     tag: "National Games Honour",
-    title:
-      "Rourkela's Riya Thakur wins Women's Gunshu Bronze at 38th National Games",
+    title: "Rourkela's Riya Thakur wins Women's Gunshu Bronze at 38th National Games",
     excerpt:
       "Training at Original Power Club under Coach Suranjan, Riya Thakur secured Odisha's Gunshu bronze at the 38th National Games in Dehradun.",
     body: [

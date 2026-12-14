@@ -77,8 +77,33 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let cancelled = false;
+    Promise.all([fetchAdminUsers(), fetchAdminRoles()])
+      .then(([usersRes, rolesRes]) => {
+        if (cancelled) return;
+        setUsers(usersRes.users);
+        setRoles(rolesRes.roles);
+        setNewRoleId((prev) => {
+          if (prev && rolesRes.roles.some((r) => r.id === prev)) return prev;
+          const defaultRole =
+            rolesRes.roles.find((r) => r.slug === "association-admin") ?? rolesRes.roles[0];
+          return defaultRole?.id ?? "";
+        });
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setErrorMessage(
+            err instanceof ApiError ? err.message : "Failed to load users and roles.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleCreateUser = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -379,10 +404,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
       )}
 
       {editingUser && (
-        <form
-          onSubmit={handleSaveEdit}
-          className="sdwa-card p-6 space-y-5 border-[var(--gold)]/45"
-        >
+        <form onSubmit={handleSaveEdit} className="sdwa-card p-6 space-y-5 border-[var(--gold)]/45">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
             <h3 className="text-base font-extrabold">
               Edit User: <span className="text-[var(--gold-text)]">{editingUser.fullName}</span>
@@ -510,9 +532,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
             Loading SDWA user directory...
           </div>
         ) : users.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[var(--muted)]">
-            No user accounts found.
-          </div>
+          <div className="p-8 text-center text-sm text-[var(--muted)]">No user accounts found.</div>
         ) : (
           <div className="divide-y divide-[var(--line)]">
             {users.map((u) => {

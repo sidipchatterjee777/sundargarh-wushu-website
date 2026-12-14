@@ -1,15 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Icon } from "../components/Icons";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ASSETS,
-  DOJO_LOCALITIES,
-  DOJO_PAGE_NOTES,
-  DOJOS,
-  type DojoBlock,
-} from "../data/sdwaData";
+import { ASSETS, DOJO_LOCALITIES, DOJO_PAGE_NOTES, DOJOS, type DojoBlock } from "../data/sdwaData";
 import { Link, useRouter } from "../router";
 
 export const DojosPage: React.FC = () => {
@@ -29,12 +23,13 @@ export const DojosPage: React.FC = () => {
   const [selectedBlock, setSelectedBlock] = useState<DojoBlock>(
     isValidBlock(initialBlockParam) ? initialBlockParam : "All",
   );
-
-  useEffect(() => {
+  const [prevBlockParam, setPrevBlockParam] = useState<string | null>(initialBlockParam);
+  if (initialBlockParam !== prevBlockParam) {
+    setPrevBlockParam(initialBlockParam);
     if (isValidBlock(initialBlockParam)) {
       setSelectedBlock(initialBlockParam);
     }
-  }, [initialBlockParam]);
+  }
 
   const filteredDojos =
     selectedBlock === "All"
@@ -155,9 +150,7 @@ export const DojosPage: React.FC = () => {
                   </div>
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-[var(--muted)] font-semibold">Disciplines</span>
-                    <span className="font-semibold text-right">
-                      {dojo.disciplines.join(" · ")}
-                    </span>
+                    <span className="font-semibold text-right">{dojo.disciplines.join(" · ")}</span>
                   </div>
                   {dojo.phone && (
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">

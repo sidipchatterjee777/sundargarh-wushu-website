@@ -28,15 +28,60 @@ export interface NavItem {
  * so Association Admins cannot alter site routes or primary navbar taxonomy.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { path: "/", label: "Home", shortLabel: "Home", title: "Sundargarh District Wushu Association (SDWA)" },
-  { path: "/about", label: "About Us", shortLabel: "About", title: "About Us · Sundargarh District Wushu Association" },
-  { path: "/dojos", label: "Explore Dojos", shortLabel: "Dojos", title: "Explore Dojos · Sundargarh District Wushu Association" },
-  { path: "/events", label: "Events & Trials", shortLabel: "Events", title: "Events & Trials · Sundargarh District Wushu Association" },
-  { path: "/gallery", label: "Gallery", shortLabel: "Gallery", title: "Gallery · Sundargarh District Wushu Association" },
-  { path: "/achievements", label: "Achievements", shortLabel: "Achievements", title: "Achievements · Sundargarh District Wushu Association" },
-  { path: "/news", label: "News", shortLabel: "News", title: "News & Circulars · Sundargarh District Wushu Association" },
-  { path: "/faqs", label: "FAQs", shortLabel: "FAQs", title: "FAQs · Sundargarh District Wushu Association" },
-  { path: "/contact", label: "Contact Us", shortLabel: "Contact", title: "Contact Us · Sundargarh District Wushu Association" },
+  {
+    path: "/",
+    label: "Home",
+    shortLabel: "Home",
+    title: "Sundargarh District Wushu Association (SDWA)",
+  },
+  {
+    path: "/about",
+    label: "About Us",
+    shortLabel: "About",
+    title: "About Us · Sundargarh District Wushu Association",
+  },
+  {
+    path: "/dojos",
+    label: "Explore Dojos",
+    shortLabel: "Dojos",
+    title: "Explore Dojos · Sundargarh District Wushu Association",
+  },
+  {
+    path: "/events",
+    label: "Events & Trials",
+    shortLabel: "Events",
+    title: "Events & Trials · Sundargarh District Wushu Association",
+  },
+  {
+    path: "/gallery",
+    label: "Gallery",
+    shortLabel: "Gallery",
+    title: "Gallery · Sundargarh District Wushu Association",
+  },
+  {
+    path: "/achievements",
+    label: "Achievements",
+    shortLabel: "Achievements",
+    title: "Achievements · Sundargarh District Wushu Association",
+  },
+  {
+    path: "/news",
+    label: "News",
+    shortLabel: "News",
+    title: "News & Circulars · Sundargarh District Wushu Association",
+  },
+  {
+    path: "/faqs",
+    label: "FAQs",
+    shortLabel: "FAQs",
+    title: "FAQs · Sundargarh District Wushu Association",
+  },
+  {
+    path: "/contact",
+    label: "Contact Us",
+    shortLabel: "Contact",
+    title: "Contact Us · Sundargarh District Wushu Association",
+  },
 ];
 
 const INTERNAL_ROUTE_TITLES: Record<InternalRoute, string> = {
@@ -112,27 +157,27 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return `${base}${to}`;
   }, []);
 
-  const navigate = useCallback(
-    (to: string) => {
-      const [rawPath, rawSearch] = to.split("?");
-      const nextPath = normalizeRoutePath(rawPath || "/");
-      const nextSearch = rawSearch ? `?${rawSearch}` : "";
-      const targetUrl = `${getBasePath()}${nextPath}${nextSearch}`;
+  const navigate = useCallback((to: string) => {
+    const [rawPath, rawSearch] = to.split("?");
+    const nextPath = normalizeRoutePath(rawPath || "/");
+    const nextSearch = rawSearch ? `?${rawSearch}` : "";
+    const targetUrl = `${getBasePath()}${nextPath}${nextSearch}`;
 
-      if (window.location.pathname + window.location.search !== targetUrl) {
-        window.history.pushState(null, "", targetUrl);
-      }
+    if (window.location.pathname + window.location.search !== targetUrl) {
+      window.history.pushState(null, "", targetUrl);
+    }
 
-      setLocationState({
-        pathname: nextPath,
-        search: nextSearch,
-      });
-      window.scrollTo({ top: 0, behavior: "auto" });
-    },
-    [],
+    setLocationState({
+      pathname: nextPath,
+      search: nextSearch,
+    });
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const searchParams = useMemo(
+    () => new URLSearchParams(locationState.search),
+    [locationState.search],
   );
-
-  const searchParams = useMemo(() => new URLSearchParams(locationState.search), [locationState.search]);
 
   const value = useMemo<RouterContextValue>(
     () => ({

@@ -62,12 +62,13 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
     return [...eventItems, ...newsItems, ...extraItems];
   }, []);
 
-  const showTicker =
-    NEWS_TICKER_CONFIG.enabled && !tickerDismissed && tickerItems.length > 0;
+  const showTicker = NEWS_TICKER_CONFIG.enabled && !tickerDismissed && tickerItems.length > 0;
 
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!menuOpen) return;

@@ -26,9 +26,7 @@ export const NewsPage: React.FC = () => {
   }, [selectedArticle]);
 
   const visibleArticles = NEWS_ARTICLES.filter((item) => !item.isHidden);
-  const visibleCategories = NEWS_CATEGORIES.filter((cat) => !cat.isHidden).map(
-    (cat) => cat.label,
-  );
+  const visibleCategories = NEWS_CATEGORIES.filter((cat) => !cat.isHidden).map((cat) => cat.label);
   const newsFilters: NewsCategory[] = ["All", ...visibleCategories];
 
   const effectiveCategory: NewsCategory = newsFilters.includes(category) ? category : "All";
@@ -156,16 +154,19 @@ export const NewsPage: React.FC = () => {
 
       {/* Article Detail Modal */}
       {selectedArticle && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedArticle.title}
-          onClick={() => setSelectedArticle(null)}
-        >
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close article"
+            onClick={() => setSelectedArticle(null)}
+            className="fixed inset-0 bg-transparent cursor-default"
+          />
           <article
-            className="relative w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[#07162f] text-white overflow-hidden shadow-2xl my-auto"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedArticle.title}
+            className="relative z-10 w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[#07162f] text-white overflow-hidden shadow-2xl my-auto"
           >
             <div className="aspect-[16/9] w-full relative overflow-hidden">
               <WebpImage

@@ -43,21 +43,18 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
     cards.length > 0 ? Math.min(Math.max(initialIndex, 0), cards.length - 1) : 0;
 
   const [activeIndex, setActiveIndex] = useState<number>(safeInitialIndex);
+  const resolvedActiveIndex = cards.length > 0 ? activeIndex % cards.length : 0;
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [modalCard, setModalCard] = useState<FeaturedHeroCard | null>(null);
   const [isModalClosing, setIsModalClosing] = useState<boolean>(false);
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const suppressClickRef = useRef<boolean>(false);
   const closeTimerRef = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (cards.length === 0) return;
-    setActiveIndex((prev) => (prev >= cards.length ? 0 : prev));
-  }, [cards.length]);
 
   const goNext = useCallback(() => {
     if (cards.length <= 1) return;
@@ -73,12 +70,12 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
 
   const goToIndex = useCallback(
     (targetIndex: number) => {
-      if (cards.length <= 1 || targetIndex === activeIndex) return;
-      const offset = getRelativeOffset(targetIndex, activeIndex, cards.length);
+      if (cards.length <= 1 || targetIndex === resolvedActiveIndex) return;
+      const offset = getRelativeOffset(targetIndex, resolvedActiveIndex, cards.length);
       setDirection(offset >= 0 ? "next" : "prev");
       setActiveIndex(targetIndex);
     },
-    [activeIndex, cards.length],
+    [resolvedActiveIndex, cards.length],
   );
 
   // Single active auto-rotation timer (pauses on hover, open popup, or reduced motion)
@@ -189,25 +186,37 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
     }
   };
 
-  const handleStageKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (modalCard) return;
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      goNext();
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      goPrev();
-    }
-  };
+  useEffect(() => {
+    if (cards.length <= 1 || modalCard) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const stageEl = stageRef.current;
+      if (!stageEl || !document.activeElement || !stageEl.contains(document.activeElement)) {
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [cards.length, goNext, goPrev, modalCard]);
 
   if (cards.length === 0) return null;
 
   return (
     <div
+      ref={stageRef}
       className="mt-10 w-full max-w-5xl mx-auto select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onKeyDown={handleStageKeyDown}
       role="region"
       aria-roledescription="carousel"
       aria-label="Featured Sundargarh Wushu highlights"
@@ -229,7 +238,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
         />
 
         {cards.map((card, index) => {
-          const offset = getRelativeOffset(index, activeIndex, cards.length);
+          const offset = getRelativeOffset(index, resolvedActiveIndex, cards.length);
           const pos: "center" | "left" | "right" =
             offset === 0 ? "center" : offset < 0 ? "left" : "right";
           const isActive = pos === "center";
@@ -360,7 +369,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
           aria-label="Select featured highlight"
         >
           {cards.map((card, index) => {
-            const selected = index === activeIndex;
+            const selected = index === resolvedActiveIndex;
             return (
               <button
                 key={card.id}
@@ -388,24 +397,28 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
             className={`sdwa-hero-modal-backdrop fixed inset-0 z-[60] bg-[#020917]/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 ${
               isModalClosing ? "is-closing" : "is-open"
             }`}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sdwa-hero-modal-title"
-            onClick={closeModal}
           >
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label="Close highlight preview"
+              onClick={closeModal}
+              className="fixed inset-0 bg-transparent cursor-default"
+            />
             <div
-              className={`sdwa-hero-modal-panel relative w-full max-w-2xl rounded-2xl border border-[#ffbf2f]/40 bg-[#06142b] text-white overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.78)] ${
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="sdwa-hero-modal-title"
+              className={`sdwa-hero-modal-panel relative z-10 w-full max-w-2xl rounded-2xl border border-[#ffbf2f]/40 bg-[#06142b] text-white overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.78)] ${
                 isModalClosing ? "is-closing" : "is-open"
               }`}
-              onClick={(event) => event.stopPropagation()}
             >
               {/* Martial arts top accent rule */}
               <div
                 aria-hidden="true"
                 className="h-[3px] w-full"
                 style={{
-                  background:
-                    "linear-gradient(90deg, #9d183f 0%, #ffbf2f 50%, #9d183f 100%)",
+                  background: "linear-gradient(90deg, #9d183f 0%, #ffbf2f 50%, #9d183f 100%)",
                 }}
               />
 

@@ -113,8 +113,7 @@ const CommitteeMemberCard: React.FC<{
 
       {card.reportsTo && (
         <div className="pt-3 border-t border-[var(--line)] text-[11px] font-semibold text-[var(--muted)] leading-relaxed">
-          Reports to:{" "}
-          <span className="text-[var(--gold-text)] font-bold">{card.reportsTo}</span>
+          Reports to: <span className="text-[var(--gold-text)] font-bold">{card.reportsTo}</span>
         </div>
       )}
     </article>
@@ -318,14 +317,8 @@ export const ExecutiveCommitteeTree: React.FC<ExecutiveCommitteeTreeProps> = ({ 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-0 items-stretch">
               {seniorCards.map((card) => (
-                <div
-                  key={card.id}
-                  className="relative md:px-6 lg:px-10 flex flex-col items-center"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="hidden md:block sdwa-org-vstem h-8 -mt-8"
-                  />
+                <div key={card.id} className="relative md:px-6 lg:px-10 flex flex-col items-center">
+                  <div aria-hidden="true" className="hidden md:block sdwa-org-vstem h-8 -mt-8" />
                   <span
                     aria-hidden="true"
                     className="hidden md:block sdwa-org-node relative -mt-1.5 -mb-1.5 z-20"
@@ -372,10 +365,7 @@ export const ExecutiveCommitteeTree: React.FC<ExecutiveCommitteeTreeProps> = ({ 
               <div className="relative md:px-3 lg:px-4 flex flex-col items-center order-2 md:order-1">
                 {adminCards.treasurer && (
                   <>
-                    <div
-                      aria-hidden="true"
-                      className="hidden md:block sdwa-org-vstem h-8 -mt-8"
-                    />
+                    <div aria-hidden="true" className="hidden md:block sdwa-org-vstem h-8 -mt-8" />
                     <span
                       aria-hidden="true"
                       className="hidden md:block sdwa-org-node relative -mt-1.5 -mb-1.5 z-20"
@@ -389,10 +379,7 @@ export const ExecutiveCommitteeTree: React.FC<ExecutiveCommitteeTreeProps> = ({ 
               <div className="relative md:px-3 lg:px-4 flex flex-col items-center order-1 md:order-2">
                 {adminCards.generalSecretary && (
                   <>
-                    <div
-                      aria-hidden="true"
-                      className="hidden md:block sdwa-org-vstem h-8 -mt-8"
-                    />
+                    <div aria-hidden="true" className="hidden md:block sdwa-org-vstem h-8 -mt-8" />
                     <span
                       aria-hidden="true"
                       className="hidden md:block sdwa-org-node relative -mt-1.5 -mb-1.5 z-20"
@@ -480,10 +467,7 @@ export const ExecutiveCommitteeTree: React.FC<ExecutiveCommitteeTreeProps> = ({ 
                   className="relative md:px-2.5 lg:px-3 flex flex-col items-center"
                 >
                   {/* Desktop 4-col vertical drop stems */}
-                  <div
-                    aria-hidden="true"
-                    className="hidden lg:block sdwa-org-vstem h-8 -mt-8"
-                  />
+                  <div aria-hidden="true" className="hidden lg:block sdwa-org-vstem h-8 -mt-8" />
                   <span
                     aria-hidden="true"
                     className="hidden lg:block sdwa-org-node relative -mt-1.5 -mb-1.5 z-20"

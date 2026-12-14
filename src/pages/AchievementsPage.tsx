@@ -46,9 +46,7 @@ export const AchievementsPage: React.FC = () => {
   const achievementFilters: AchievementCategory[] =
     visibleAchievements.length > 0 ? ["All", ...activeCategoryLabels] : [];
 
-  const effectiveFilter: AchievementCategory = achievementFilters.includes(filter)
-    ? filter
-    : "All";
+  const effectiveFilter: AchievementCategory = achievementFilters.includes(filter) ? filter : "All";
 
   const activeTiers = tierTallies.map((t) => t.tier);
   const effectiveTierFilter: "All" | AchievementTier =
@@ -167,9 +165,7 @@ export const AchievementsPage: React.FC = () => {
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
                     Roll of Honour
                   </span>
-                  <strong className="mt-1 block text-2xl font-extrabold">
-                    {stats.totalCount}
-                  </strong>
+                  <strong className="mt-1 block text-2xl font-extrabold">{stats.totalCount}</strong>
                   <span className="text-[11px] text-[var(--muted)]">Taolu &amp; Sanda Combat</span>
                 </div>
               </div>
@@ -236,7 +232,9 @@ export const AchievementsPage: React.FC = () => {
                           <strong className="text-base font-extrabold">{tally.bronze}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#f472b6]">Pioneer</span>
+                          <span className="block text-[10px] font-bold text-[#f472b6]">
+                            Pioneer
+                          </span>
                           <strong className="text-base font-extrabold">{tally.pioneer}</strong>
                         </div>
                       </div>
@@ -276,8 +274,7 @@ export const AchievementsPage: React.FC = () => {
                 })}
               </div>
               <span className="text-xs font-bold text-[var(--muted)]">
-                Showing {filtered.length}{" "}
-                {filtered.length === 1 ? "honour" : "honours"}
+                Showing {filtered.length} {filtered.length === 1 ? "honour" : "honours"}
                 {effectiveTierFilter !== "All" ? ` · ${effectiveTierFilter} Tier` : ""}
               </span>
             </div>

@@ -13,9 +13,7 @@ export const FaqsPage: React.FC = () => {
   );
 
   const toggleItem = (id: string) => {
-    setOpenIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+    setOpenIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
   const allExpanded = visibleFaqs.length > 0 && openIds.length === visibleFaqs.length;
@@ -78,7 +76,9 @@ export const FaqsPage: React.FC = () => {
 
                     <span
                       className={`w-9 h-9 rounded-full border border-[var(--line)] grid place-items-center shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 bg-[var(--gold)] text-[#041126] border-[var(--gold)]" : ""
+                        isOpen
+                          ? "rotate-180 bg-[var(--gold)] text-[#041126] border-[var(--gold)]"
+                          : ""
                       }`}
                     >
                       <Icon name="chevron" size={18} />
