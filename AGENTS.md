@@ -1,43 +1,121 @@
-# figma-make-app
+# Sundargarh District Wushu Association (SDWA) — Project Rules (`AGENTS.md`)
 
-React + Vite + Tailwind CSS project running inside Figma Make.
+> Authoritative development guide for all contributors and AI coding agents working on `sundargarh-wushu-website`. `CLAUDE.md` points directly to this file (`@AGENTS.md`).
 
-## Development Server
+---
 
-A Vite development server is **already running** on `$PORT` (default 8443). You don't need to start it manually.
+## 1. Project Architecture
 
-- Preview URL: The user can access the running app through the preview panel
-- Hot reload: Changes to source files are reflected immediately
+- **Frontend (`src/`)**: React 19 + TypeScript + Vite 8 + Tailwind CSS v4 single-page application using a custom History API router ([src/router.tsx](src/router.tsx)) with 9 public visitor routes (`/`, `/about`, `/dojos`, `/events`, `/gallery`, `/achievements`, `/news`, `/faqs`, `/contact`), dark/light theme persistence (`sdwa-theme` in `localStorage`), and a lazy-loaded internal RBAC admin portal (`/login`, `/admin`).
+- **Backend (`server/`)**: Express 5 + MongoDB/Mongoose ES Module API (`PORT=4000` by default) providing health checks (`/api/health`), `httpOnly` JWT cookie authentication (`/api/auth/*`), RBAC role/user management (`/api/admin/*`), CMS content routes (`/api/cms/*`), and public enquiry persistence (`POST /api/messages`).
+- **Frontend ↔ Backend Integration**: During development, Vite proxies `/api` requests from `http://localhost:8443` to `http://localhost:4000` (`VITE_API_PROXY_TARGET`). Production builds read `VITE_API_BASE_URL` cleanly inside [src/lib/api.ts](src/lib/api.ts).
+- **Development Server**: Do **not** change the configured dev port (`8443`), Vite proxy, or stop/restart the user's running server unnecessarily.
 
-## Project Structure
+---
 
-This is the canonical project structure. Start with task-relevant files below. Only follow imports or inspect other files when required, when a documented path is missing, or when the repository contradicts this guide.
+## 2. Folder Structure
 
-- `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts `src/App.tsx` into the `#root` element
-- `src/App.tsx` - Primary application component and the usual starting point for UI work
-- `src/index.css` - Global CSS entrypoint and Tailwind CSS v4 import
-- `index.html` - Vite HTML shell containing the `#root` element and loading `src/main.tsx`
-- `package.json` - Project dependencies and the Vite build, development, preview, and formatting scripts
-- `vite.config.ts` - Vite configuration with React, Tailwind CSS v4, and Figma Make plugins plus the `@` alias for `src`
-- `.mise.toml` - Toolchain versions for Node.js and pnpm
+```text
+.
+├── src/
+│   ├── assets/          # WebP, PNG, SVG imagery (large binary images tracked with Git LFS)
+│   ├── components/      # Reusable UI components & admin panels
+│   ├── context/         # AuthContext (authentication state)
+│   ├── data/            # Public & editorial data files (structured per section)
+│   ├── hooks/           # Reusable hooks (e.g., useAsyncData)
+│   ├── lib/             # Low-level API client (apiRequest, ApiError only)
+│   ├── pages/           # Route-level page components (9 public pages + Login, Admin, NotFound)
+│   ├── services/        # Async service layer (contentService, contactService, adminService)
+│   ├── types/           # Shared TypeScript interfaces
+│   ├── utils/           # Pure helper functions (medal tallies, stats, formatting)
+│   ├── App.tsx          # Route switcher + theme provider
+│   ├── main.tsx         # React entrypoint
+│   └── router.tsx       # Custom History API router + metadata sync
+├── server/              # Express 5 + Mongoose RBAC/CMS API (ES Modules)
+├── public/              # Static assets (favicon, etc.)
+├── docs/                # CMS & RBAC specifications (planned / project docs)
+├── index.html           # Base HTML shell & font/meta configuration
+├── package.json         # Frontend scripts & dependencies (pnpm)
+└── vite.config.ts       # Vite configuration
+```
 
-## Dependencies
+---
 
-- Runtime: React 19 and React DOM 19
-- Styling: Tailwind CSS v4 with the `@tailwindcss/vite` plugin
-- Build tooling: Vite 8, TypeScript 5.7, and `@vitejs/plugin-react`
-- Formatting: oxfmt
+## 3. Non-Negotiable Content & Privacy Rules
 
-## Styling
+1. **No Unconfirmed Personal Details**: Never publish personal mobile numbers or personal email addresses on the public site. When an official contact is unavailable, display `"Contact details coming soon"`.
+2. **Protect Minors**: Never publish sub-junior or junior athlete names (or unconfirmed individual portraits) without confirmed written parental consent. Display competition results without child names when consent is absent.
+3. **Never Invent Facts or `"Verified"` Claims**: Never fabricate people, titles, dates, testimonials, corporate partners, video URLs, or quotes. Never add `"Verified"` or `"Official"` labels to unconfirmed records—retain `[VERIFY]` badges until confirmed in writing by SDWA / WAO.
+4. **Honest Placeholders**: Use the neutral portrait placeholder ([src/assets/sdwa/portrait-placeholder.svg](src/assets/sdwa/portrait-placeholder.svg)) whenever an individual portrait is unavailable or unconfirmed. Never substitute dojo venue photos or unrelated photos as personal portraits.
+5. **Sample Notice**: Keep `<SampleContentBanner />` visible across all 9 visitor pages until official association confirmation replaces prototype content.
 
-This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin configured in `vite.config.ts`. `src/index.css` imports Tailwind with `@import 'tailwindcss';`. Use Tailwind utility classes directly in JSX and put global CSS or Tailwind v4 theme customization in `src/index.css`. This scaffold does not need a Tailwind config file or PostCSS config.
+---
 
-`src/main.tsx` imports `src/index.css`, so global font wiring belongs in `src/index.css`. Keep CSS `@import` statements first, then add any `@font-face` rules and font-family defaults there.
+## 4. Export & TypeScript Rules
 
-Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascade layer overrides every layer regardless of specificity. Put global element styles, such as resets and defaults for `body`, headings, `button`, or `input`, inside `@layer base { ... }` so utility classes on those elements still apply. Tailwind's Preflight already applies `box-sizing: border-box`, removes default margins, and sets `font: inherit` on form controls, so do not repeat those rules.
+- **Named Exports Only**: Export all components, pages, hooks, services, data modules, types, and utilities as **named exports** (e.g., `export const AboutPage: React.FC = ...`). The only default export exception is `src/main.tsx` mounting `export default function App()` from `src/App.tsx`.
+- **Strict TypeScript**: `tsconfig.json` enforces `"strict": true` and `"noEmit": true`. Do not use `any`, type assertions that bypass safety (`as any`), or `@ts-ignore` / `@ts-expect-error` to silence errors.
+- **Explicit Domain Interfaces**: Keep shared interfaces cleanly typed in `src/types/` (or exported data contracts) and run `pnpm run typecheck` (`tsc --noEmit`). *(Remember: `vite build` strips types and does NOT perform type checking.)*
 
-## Code quality
+---
 
-- Use double quotes for strings containing apostrophes (`"We're here to help"`), or escape them in single-quoted strings. An unescaped apostrophe in a single-quoted string breaks the build.
-- Ensure JSX tags are closed and braces are balanced.
-- Export components as default exports.
+## 5. Component, Styling & File Size Rules
+
+- **400-Line Hard Limit**: Keep **every source file under `src/` below 400 lines**. Split large data modules by domain, large CSS into theme/base/component stylesheets, oversized pages into section & popup components, and repeated card builders into reusable helpers.
+- **Data-Driven Copy & Headings**: Store all visitor page text, headings, labels, empty/success states, and links in data modules under `src/data/`—never hardcode editorial copy or contact values directly in JSX components.
+- **Theme CSS Variables (Dark & Light)**: Support both `[data-theme="dark"]` (`:root`) and `[data-theme="light"]`. Never hardcode raw `#xxxxxx` hex color codes or repeated inline `style={{ background: "linear-gradient(...)" }}` inside page or component files; use CSS custom properties (`var(--ink)`, `var(--gold)`, `var(--gold-text)`, `var(--panel)`, `var(--line)`, `var(--text-main)`, `var(--text-soft)`, `var(--muted)`, `var(--red)`) and named CSS utility classes instead.
+- **Tailwind CSS v4 Cascade**: Global CSS resets/element styles belong inside `@layer base { ... }` so Tailwind utility classes continue to work predictably.
+
+---
+
+## 6. Services Layer & Async Data Rules
+
+- **Strict Layer Separation**:
+  - `src/lib/api.ts` contains **only** the low-level transport helper (`apiRequest`) and `ApiError`.
+  - `src/services/` (`contentService.ts`, `contactService.ts`, `adminService.ts`) owns all data fetching and mutation calls.
+  - `src/hooks/useAsyncData.ts` manages async state (`{ data, isLoading, error, retry }`).
+- **No Direct Data or Network Access in UI**: Page and UI components under `src/pages/` and `src/components/` must **never** import content directly from `src/data/` or call `apiRequest()` directly—they call services via `useAsyncData()` (or service functions for mutations) and must always render:
+  1. Loading state
+  2. Error state with a functional `"Try again"` (`retry`) button
+  3. Normal content state
+
+---
+
+## 7. Routing, Admin Separation & SEO Rules
+
+- **Keep Admin Separate from Visitor Bundle**: Do **not** link `/login`, `Staff Sign-In`, or `Admin Portal` in public navigation or the public footer.
+- **Lazy Loading & 404 Handling**: Lazy-load `LoginPage` and `AdminPage` using `React.lazy()` wrapped in `Suspense`, and render a dedicated `NotFoundPage` for any unknown route rather than silently redirecting to `/`.
+- **Metadata**: Keep accurate `<title>` and `<meta name="description">` in `index.html`, and update both `document.title` and meta description on route changes in [src/router.tsx](src/router.tsx).
+
+---
+
+## 8. Accessibility & Security Requirements
+
+### Accessibility
+- **Popups / Modals**: Move keyboard focus into the modal on open, trap `Tab` / `Shift+Tab` inside the dialog while open, close on `Escape` and outside backdrop click, lock background scroll while open, and return focus to the triggering element on close.
+- **Timers & Listeners**: Always clear `setTimeout` / `setInterval` timers and remove `window`/`document` event listeners in `useEffect` cleanup functions.
+- **Keyboard, Lists & Media**: Preserve `:focus-visible` outlines, respect `prefers-reduced-motion`, use stable list `key` values (avoid bare array index keys for dynamic text/items), name all `useEffect` dependencies explicitly, and load Google Fonts via `<link rel="preconnect">` + `<link rel="stylesheet">` in `index.html` rather than CSS `@import`.
+- **URL Safety**: Always encode dynamic values placed into URLs with `encodeURIComponent()`.
+
+### Security
+- **No Secrets in Code or Git**: Never commit `.env` files, `JWT_SECRET`, `MONGODB_URI`, passwords, or tokens. Client auth relies exclusively on the `httpOnly` `sdwa_auth` cookie (never `localStorage`).
+- **Safe Rendering & External Links**: Never use `dangerouslySetInnerHTML`, `innerHTML`, or `eval()`. Every `target="_blank"` external link must include `rel="noopener noreferrer"`.
+- **RBAC Boundaries**: Do not weaken `ProtectedRoute`, `requireAuth`, or `requirePermission`, and never relax or bypass backend role checks or `.env` configuration.
+
+---
+
+## 9. Formatting, Linting & Testing Standards
+
+- **Formatter**: `oxfmt` (`pnpm run format` / `pnpm run format:check`).
+- **Linter**: ESLint with `typescript-eslint`, `react-hooks`, and `jsx-a11y` rules (`pnpm run lint`). Zero warnings/errors allowed without fixing root causes—never disable checks to pass CI.
+- **Tests**: Vitest + React Testing Library (`jsdom`) for pure logic, hooks (`useAsyncData`), and critical error UI flows; Node built-in test runner (`npm test` in `server/`) for backend middleware/RBAC tests.
+
+---
+
+## 10. Git Branch, PR & Verification Workflow
+
+- **Never push or commit directly to `main`**. Always create a dedicated branch (e.g., `fix/repo-review-14-dec`, `feat/<topic>`, `fix/<topic>`) from the latest `main`.
+- **Small, Focused Commits**: Make one clear commit per fix or cohesive task with descriptive messages (`fix: ...`, `feat: ...`, `docs: ...`, `chore: ...`).
+- **Pull Requests & Protection**: Open a Pull Request on GitHub for review and CI verification before merging into protected `main`. Never force-push (`--force`).
+- **Git LFS**: Binary image/media assets are stored with Git LFS (`.gitattributes`). Always ensure `git lfs install` and `git lfs pull` are active when cloning or deploying.
+- **Verify Before Reporting**: Never mark any task or check complete unless actually executed cleanly after the final edit.
