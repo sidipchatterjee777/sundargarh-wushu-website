@@ -1,19 +1,22 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Layout } from "./components/Layout";
+import { PageLoadingState } from "./components/PageAsyncState";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { AboutPage } from "./pages/AboutPage";
 import { AchievementsPage } from "./pages/AchievementsPage";
-import { AdminPage } from "./pages/AdminPage";
 import { ContactPage } from "./pages/ContactPage";
 import { DojosPage } from "./pages/DojosPage";
 import { EventsPage } from "./pages/EventsPage";
 import { FaqsPage } from "./pages/FaqsPage";
 import { GalleryPage } from "./pages/GalleryPage";
 import { HomePage } from "./pages/HomePage";
-import { LoginPage } from "./pages/LoginPage";
 import { NewsPage } from "./pages/NewsPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { RouterProvider, useRouter } from "./router";
+
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
 
 const AppContent = () => {
   const { pathname } = useRouter();
@@ -52,15 +55,21 @@ const AppContent = () => {
       case "/contact":
         return <ContactPage />;
       case "/login":
-        return <LoginPage />;
+        return (
+          <Suspense fallback={<PageLoadingState label="Loading staff sign-in..." />}>
+            <LoginPage />
+          </Suspense>
+        );
       case "/admin":
         return (
-          <ProtectedRoute>
-            <AdminPage />
-          </ProtectedRoute>
+          <Suspense fallback={<PageLoadingState label="Loading admin workspace..." />}>
+            <ProtectedRoute>
+              <AdminPage />
+            </ProtectedRoute>
+          </Suspense>
         );
       default:
-        return <HomePage />;
+        return <NotFoundPage />;
     }
   };
 

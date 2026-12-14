@@ -89,6 +89,8 @@ const INTERNAL_ROUTE_TITLES: Record<InternalRoute, string> = {
   "/admin": "Admin Portal · Sundargarh District Wushu Association",
 };
 
+const NOT_FOUND_TITLE = "Page Not Found · Sundargarh District Wushu Association";
+
 const VALID_ROUTES = new Set<string>([
   ...NAV_ITEMS.map((item) => item.path),
   ...Object.keys(INTERNAL_ROUTE_TITLES),
@@ -100,7 +102,7 @@ const getBasePath = (): string => {
   return base.endsWith("/") ? base.slice(0, -1) : base;
 };
 
-export const normalizeRoutePath = (rawPathname: string): AppRoute => {
+export const normalizeRoutePath = (rawPathname: string): string => {
   const base = getBasePath();
   let path = rawPathname;
   if (base && path.startsWith(base)) {
@@ -109,14 +111,11 @@ export const normalizeRoutePath = (rawPathname: string): AppRoute => {
   if (path.length > 1 && path.endsWith("/")) {
     path = path.slice(0, -1);
   }
-  if (VALID_ROUTES.has(path)) {
-    return path as AppRoute;
-  }
-  return "/";
+  return path || "/";
 };
 
 interface RouterContextValue {
-  pathname: AppRoute;
+  pathname: string;
   search: string;
   searchParams: URLSearchParams;
   navigate: (to: string) => void;
@@ -148,7 +147,11 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       locationState.pathname in INTERNAL_ROUTE_TITLES
         ? INTERNAL_ROUTE_TITLES[locationState.pathname as InternalRoute]
         : undefined;
-    document.title = current?.title ?? internalTitle ?? "Sundargarh District Wushu Association";
+    const isKnownRoute = VALID_ROUTES.has(locationState.pathname);
+    document.title =
+      current?.title ??
+      internalTitle ??
+      (isKnownRoute ? "Sundargarh District Wushu Association" : NOT_FOUND_TITLE);
   }, [locationState.pathname]);
 
   const buildHref = useCallback((to: string) => {

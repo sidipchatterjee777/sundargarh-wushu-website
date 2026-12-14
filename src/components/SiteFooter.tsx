@@ -1,16 +1,14 @@
 import React from "react";
 import { Link, NAV_ITEMS } from "../router";
 import type { ShellContentData } from "../services/contentService";
-import { Icon } from "./Icons";
 import { VerifyBadge } from "./VerifyBadge";
 
 interface SiteFooterProps {
   pathname: string;
   shellData: ShellContentData | null;
-  hasSignedInUser: boolean;
 }
 
-export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData, hasSignedInUser }) => (
+export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData }) => (
   <footer className="sdwa-footer">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
@@ -84,16 +82,6 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData, has
                   .join(" · ")}
               </p>
             )}
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-              <span className="text-[var(--on-dark-muted)]">ERP Governance Desk</span>
-              <Link
-                to={hasSignedInUser ? "/admin" : "/login"}
-                className="inline-flex items-center gap-1.5 font-extrabold text-[var(--gold)] hover:underline"
-              >
-                <Icon name="shield" size={13} />
-                <span>{hasSignedInUser ? "Admin Portal" : "Staff Sign-In"}</span>
-              </Link>
-            </div>
           </div>
         </div>
       </div>

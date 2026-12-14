@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useAuth } from "../context/AuthContext";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, NAV_ITEMS, useRouter } from "../router";
 import { getShellContent } from "../services/contentService";
@@ -21,7 +20,6 @@ interface TickerEntry {
 
 export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }) => {
   const { pathname } = useRouter();
-  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState("Share");
   const [tickerPaused, setTickerPaused] = useState(false);
@@ -303,7 +301,7 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
 
       <main className="page-main sdwa-atmosphere">{children}</main>
 
-      <SiteFooter pathname={pathname} shellData={shellData} hasSignedInUser={Boolean(user)} />
+      <SiteFooter pathname={pathname} shellData={shellData} />
     </div>
   );
 };
