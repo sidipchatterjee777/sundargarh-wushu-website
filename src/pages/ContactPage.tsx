@@ -10,6 +10,7 @@ import {
   LOCATION_MAP,
   type ContactMessage,
 } from "../data/sdwaData";
+import { ApiError, submitContactMessageRequest } from "../lib/api";
 import { useRouter } from "../router";
 
 export const ContactPage: React.FC = () => {
@@ -32,6 +33,8 @@ export const ContactPage: React.FC = () => {
   const [block, setBlock] = useState(matchedBlock ?? defaultBlock);
   const [topic, setTopic] = useState(matchedTopic ?? defaultTopic);
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedMessage, setSubmittedMessage] = useState<ContactMessage | null>(null);
 
   useEffect(() => {
@@ -41,22 +44,35 @@ export const ContactPage: React.FC = () => {
     if (nextBlock) setBlock(nextBlock);
   }, [topicParam, blockParam]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) return;
+    if (isSubmitting) return;
+    if (!name.trim() || !message.trim()) {
+      setSubmitError("Please fill in your full name and message.");
+      return;
+    }
 
-    const preparedMessage: ContactMessage = {
-      id: `msg-${Date.now()}`,
-      name: name.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      block,
-      topic,
-      message: message.trim(),
-      createdAt: new Date().toISOString(),
-    };
-    console.info("[SDWA ContactMessage]", preparedMessage);
-    setSubmittedMessage(preparedMessage);
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      const response = await submitContactMessageRequest({
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        block,
+        topic,
+        message: message.trim(),
+      });
+      setSubmittedMessage(response.message);
+    } catch (err) {
+      setSubmitError(
+        err instanceof ApiError
+          ? err.message
+          : "Unable to submit your enquiry right now. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const mailtoPayload = submittedMessage ?? {
@@ -231,18 +247,17 @@ export const ContactPage: React.FC = () => {
                     <div className="flex items-center gap-3">
                       <span className="verified-pill">
                         <Icon name="check" size={13} />
-                        Enquiry Prepared
+                        Enquiry Saved
                       </span>
                     </div>
                     <h3 className="text-xl font-extrabold">
-                      Thank you, {submittedMessage.name}. Your enquiry summary is ready.
+                      Thank you, {submittedMessage.name}. Your enquiry has been received.
                     </h3>
                     <p className="text-sm text-[var(--muted)] leading-relaxed">
-                      Because the official SDWA district secretariat email is pending confirmation{" "}
-                      <VerifyBadge />, you can dispatch this enquiry directly to our verified
-                      Rourkela technical desk (
-                      <strong>{CONTACT_DETAILS.enquiryRecipientEmail}</strong>) or contact WAO
-                      Bhubaneswar (<strong>{CONTACT_DETAILS.enquiryBackupEmail}</strong>).
+                      Your message has been logged with the SDWA Enquiry Desk. You may also forward
+                      a copy directly via email to our verified Rourkela technical desk (
+                      <strong>{CONTACT_DETAILS.enquiryRecipientEmail}</strong>) or WAO Bhubaneswar (
+                      <strong>{CONTACT_DETAILS.enquiryBackupEmail}</strong>).
                     </p>
                     <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 text-xs space-y-1">
                       <div>
@@ -283,12 +298,21 @@ export const ContactPage: React.FC = () => {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    {submitError && (
+                      <div
+                        role="alert"
+                        className="rounded-xl border border-[#9d183f]/60 bg-[#9d183f]/15 px-4 py-3 text-xs sm:text-sm font-semibold text-[#fecdd3]"
+                      >
+                        {submitError}
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
                         <span>Full Name *</span>
                         <input
                           type="text"
                           required
+                          maxLength={120}
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Athlete or parent name"
@@ -300,6 +324,7 @@ export const ContactPage: React.FC = () => {
                         <span>Phone / WhatsApp</span>
                         <input
                           type="tel"
+                          maxLength={40}
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="+91-XXXXXXXXXX"
@@ -313,6 +338,7 @@ export const ContactPage: React.FC = () => {
                         <span>Email Address</span>
                         <input
                           type="email"
+                          maxLength={160}
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="athlete@example.com"
@@ -356,6 +382,7 @@ export const ContactPage: React.FC = () => {
                       <textarea
                         rows={5}
                         required
+                        maxLength={3000}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder="Share athlete age group, preferred discipline (Taolu / Sanda), or enquiry details..."
@@ -363,8 +390,12 @@ export const ContactPage: React.FC = () => {
                       />
                     </label>
 
-                    <button type="submit" className="btn-primary w-full">
-                      <span>Submit Enquiry</span>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="btn-primary w-full disabled:opacity-60"
+                    >
+                      <span>{isSubmitting ? "Sending Enquiry..." : "Submit Enquiry"}</span>
                       <Icon name="arrow" size={16} />
                     </button>
                   </form>

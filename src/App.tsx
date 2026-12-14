@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { Layout } from "./components/Layout";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AuthProvider } from "./context/AuthContext";
 import { AboutPage } from "./pages/AboutPage";
 import { AchievementsPage } from "./pages/AchievementsPage";
+import { AdminPage } from "./pages/AdminPage";
 import { ContactPage } from "./pages/ContactPage";
 import { DojosPage } from "./pages/DojosPage";
 import { EventsPage } from "./pages/EventsPage";
 import { FaqsPage } from "./pages/FaqsPage";
 import { GalleryPage } from "./pages/GalleryPage";
 import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
 import { NewsPage } from "./pages/NewsPage";
 import { RouterProvider, useRouter } from "./router";
 
@@ -47,6 +51,14 @@ const AppContent = () => {
         return <FaqsPage />;
       case "/contact":
         return <ContactPage />;
+      case "/login":
+        return <LoginPage />;
+      case "/admin":
+        return (
+          <ProtectedRoute>
+            <AdminPage />
+          </ProtectedRoute>
+        );
       default:
         return <HomePage />;
     }
@@ -62,7 +74,9 @@ const AppContent = () => {
 export default function App() {
   return (
     <RouterProvider>
-      <AppContent />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </RouterProvider>
   );
 }

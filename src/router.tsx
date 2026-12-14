@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-export type AppRoute =
+export type PublicRoute =
   | "/"
   | "/about"
   | "/dojos"
@@ -11,8 +11,12 @@ export type AppRoute =
   | "/faqs"
   | "/contact";
 
+export type InternalRoute = "/login" | "/admin";
+
+export type AppRoute = PublicRoute | InternalRoute;
+
 export interface NavItem {
-  path: AppRoute;
+  path: PublicRoute;
   label: string;
   shortLabel: string;
   title: string;
@@ -35,7 +39,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: "/contact", label: "Contact Us", shortLabel: "Contact", title: "Contact Us · Sundargarh District Wushu Association" },
 ];
 
-const VALID_ROUTES = new Set<string>(NAV_ITEMS.map((item) => item.path));
+const INTERNAL_ROUTE_TITLES: Record<InternalRoute, string> = {
+  "/login": "Staff Sign-In · Sundargarh District Wushu Association",
+  "/admin": "Admin Portal · Sundargarh District Wushu Association",
+};
+
+const VALID_ROUTES = new Set<string>([
+  ...NAV_ITEMS.map((item) => item.path),
+  ...Object.keys(INTERNAL_ROUTE_TITLES),
+]);
 
 const getBasePath = (): string => {
   const base = import.meta.env.BASE_URL || "/";
@@ -87,7 +99,11 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     const current = NAV_ITEMS.find((item) => item.path === locationState.pathname);
-    document.title = current?.title ?? "Sundargarh District Wushu Association";
+    const internalTitle =
+      locationState.pathname in INTERNAL_ROUTE_TITLES
+        ? INTERNAL_ROUTE_TITLES[locationState.pathname as InternalRoute]
+        : undefined;
+    document.title = current?.title ?? internalTitle ?? "Sundargarh District Wushu Association";
   }, [locationState.pathname]);
 
   const buildHref = useCallback((to: string) => {
