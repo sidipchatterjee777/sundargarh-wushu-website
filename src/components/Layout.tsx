@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import emblem from "../assets/sdwa/emblem.png";
+import { useAuth } from "../context/AuthContext";
 import {
   EVENTS,
   FOOTER_INFO,
@@ -26,6 +27,7 @@ interface TickerEntry {
 
 export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }) => {
   const { pathname } = useRouter();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState("Share");
   const [tickerPaused, setTickerPaused] = useState(false);
@@ -337,6 +339,16 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
                   <strong className="text-white">{FOOTER_INFO.waoOfficeLabel}</strong>{" "}
                   {FOOTER_INFO.waoOfficeDetails}
                 </p>
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                  <span className="text-[#9ba8bb]">ERP Governance Desk</span>
+                  <Link
+                    to={user ? "/admin" : "/login"}
+                    className="inline-flex items-center gap-1.5 font-extrabold text-[var(--gold)] hover:underline"
+                  >
+                    <Icon name="shield" size={13} />
+                    <span>{user ? "Admin Portal" : "Staff Sign-In"}</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

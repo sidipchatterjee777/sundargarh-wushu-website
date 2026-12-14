@@ -5,6 +5,7 @@ import express from 'express';
 import { getJwtSecret } from './config/auth.js';
 import { connectDB } from './config/db.js';
 import { apiNotFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import adminRouter from './routes/admin.js';
 import authRouter from './routes/auth.js';
 import healthRouter from './routes/health.js';
 
@@ -36,6 +37,7 @@ app.use(cookieParser());
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/admin', adminRouter);
 
 app.use('/api', apiNotFoundHandler);
 app.use(errorHandler);
