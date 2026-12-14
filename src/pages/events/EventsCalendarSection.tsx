@@ -157,7 +157,9 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
           <div className="grid grid-cols-7 gap-1.5">
             {calendarCells.map((day, idx) => {
               if (day === null) {
-                return <div key={`empty-${idx}`} className="h-10 sm:h-11" />;
+                return (
+                  <div key={`empty-${calYear}-${calMonthIndex}-${idx}`} className="h-10 sm:h-11" />
+                );
               }
               const iso = `${activeMonthKey}-${String(day).padStart(2, "0")}`;
               const dayEvents = eventsByDate.get(iso) ?? [];

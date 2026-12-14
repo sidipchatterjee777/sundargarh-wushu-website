@@ -226,7 +226,7 @@ export const DojosPage: React.FC = () => {
                     {dojo.schedule}
                   </span>
                   <Link
-                    to={`/contact?topic=dojo&block=${dojo.block}`}
+                    to={`/contact?topic=dojo&block=${encodeURIComponent(dojo.block)}`}
                     className="btn-mini shrink-0"
                   >
                     <span>Enquire</span>

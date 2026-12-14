@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
 import { createPortal } from "react-dom";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import { Link } from "../router";
 import type { FeaturedHeroCard } from "./HeroFeaturedCarousel";
 import { Icon } from "./Icons";
@@ -8,7 +9,6 @@ import { WebpImage } from "./WebpImage";
 interface HeroFeaturedModalProps {
   modalCard: FeaturedHeroCard;
   isClosing: boolean;
-  closeButtonRef: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onNavigateAway: () => void;
 }
@@ -16,10 +16,19 @@ interface HeroFeaturedModalProps {
 export const HeroFeaturedModal: React.FC<HeroFeaturedModalProps> = ({
   modalCard,
   isClosing,
-  closeButtonRef,
   onClose,
   onNavigateAway,
 }) => {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useDialogFocus({
+    isOpen: true,
+    containerRef: dialogRef,
+    initialFocusRef: closeButtonRef,
+    onClose,
+  });
+
   if (typeof document === "undefined") return null;
 
   return createPortal(
@@ -36,6 +45,8 @@ export const HeroFeaturedModal: React.FC<HeroFeaturedModalProps> = ({
         className="fixed inset-0 bg-transparent cursor-default"
       />
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sdwa-hero-modal-title"

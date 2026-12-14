@@ -20,6 +20,7 @@ export interface NavItem {
   label: string;
   shortLabel: string;
   title: string;
+  description: string;
 }
 
 /**
@@ -33,67 +34,94 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Home",
     shortLabel: "Home",
     title: "Sundargarh District Wushu Association (SDWA)",
+    description:
+      "Official Sundargarh District Wushu Association (SDWA) portal: Taolu & Sanda disciplines, Rourkela & block dojos, district selection trials, and National Games podium honours.",
   },
   {
     path: "/about",
     label: "About Us",
     shortLabel: "About",
     title: "About Us · Sundargarh District Wushu Association",
+    description:
+      "Learn about SDWA governance under the Wushu Association of Odisha (WAO), our executive committee structure, coaching faculty, and national WAI athlete pathways.",
   },
   {
     path: "/dojos",
     label: "Explore Dojos",
     shortLabel: "Dojos",
     title: "Explore Dojos · Sundargarh District Wushu Association",
+    description:
+      "Browse Sundargarh District Wushu training hubs and affiliated dojos across Rourkela, Rajgangpur, Panposh, and Talasara with discipline schedules.",
   },
   {
     path: "/events",
     label: "Events & Trials",
     shortLabel: "Events",
     title: "Events & Trials · Sundargarh District Wushu Association",
+    description:
+      "View upcoming Sundargarh District Wushu Selection Trials, district and state event calendar dates, Taolu forms, Sanda weight categories, and mandatory trial documents.",
   },
   {
     path: "/gallery",
     label: "Gallery",
     shortLabel: "Gallery",
     title: "Gallery · Sundargarh District Wushu Association",
+    description:
+      "Browse championship photo albums from the 38th National Games, 30th Odisha State Wushu Championship in Rourkela, and Sundargarh coaching camps.",
   },
   {
     path: "/achievements",
     label: "Achievements",
     shortLabel: "Achievements",
     title: "Achievements · Sundargarh District Wushu Association",
+    description:
+      "Explore Sundargarh District Wushu medal tallies and athlete honours across the National Games, National Wushu Championships, and Odisha State meets.",
   },
   {
     path: "/news",
     label: "News",
     shortLabel: "News",
     title: "News & Circulars · Sundargarh District Wushu Association",
+    description:
+      "Read official Sundargarh District Wushu circulars, selection trial notifications, championship updates, and athlete medal reports.",
   },
   {
     path: "/faqs",
     label: "FAQs",
     shortLabel: "FAQs",
     title: "FAQs · Sundargarh District Wushu Association",
+    description:
+      "Find answers to frequently asked questions about Wushu age categories, weigh-in requirements, Taolu & Sanda eligibility, and district dojo admissions.",
   },
   {
     path: "/contact",
     label: "Contact Us",
     shortLabel: "Contact",
     title: "Contact Us · Sundargarh District Wushu Association",
+    description:
+      "Submit enquiries to the Sundargarh District Wushu Association Secretariat, select your training locality, and view Rourkela and district hub map pins.",
   },
 ];
 
-const INTERNAL_ROUTE_TITLES: Record<InternalRoute, string> = {
-  "/login": "Staff Sign-In · Sundargarh District Wushu Association",
-  "/admin": "Admin Portal · Sundargarh District Wushu Association",
+const INTERNAL_ROUTE_META: Record<InternalRoute, { title: string; description: string }> = {
+  "/login": {
+    title: "Staff Sign-In · Sundargarh District Wushu Association",
+    description: "Authorized SDWA office-bearer and coordinator sign-in portal.",
+  },
+  "/admin": {
+    title: "Admin Portal · Sundargarh District Wushu Association",
+    description: "Role-based SDWA administration and governance workspace.",
+  },
 };
 
-const NOT_FOUND_TITLE = "Page Not Found · Sundargarh District Wushu Association";
+const NOT_FOUND_META = {
+  title: "Page Not Found · Sundargarh District Wushu Association",
+  description: "The requested Sundargarh District Wushu Association page could not be found.",
+};
 
 const VALID_ROUTES = new Set<string>([
   ...NAV_ITEMS.map((item) => item.path),
-  ...Object.keys(INTERNAL_ROUTE_TITLES),
+  ...Object.keys(INTERNAL_ROUTE_META),
 ]);
 
 const getBasePath = (): string => {
@@ -143,15 +171,30 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     const current = NAV_ITEMS.find((item) => item.path === locationState.pathname);
-    const internalTitle =
-      locationState.pathname in INTERNAL_ROUTE_TITLES
-        ? INTERNAL_ROUTE_TITLES[locationState.pathname as InternalRoute]
+    const internalMeta =
+      locationState.pathname in INTERNAL_ROUTE_META
+        ? INTERNAL_ROUTE_META[locationState.pathname as InternalRoute]
         : undefined;
     const isKnownRoute = VALID_ROUTES.has(locationState.pathname);
-    document.title =
+
+    const nextTitle =
       current?.title ??
-      internalTitle ??
-      (isKnownRoute ? "Sundargarh District Wushu Association" : NOT_FOUND_TITLE);
+      internalMeta?.title ??
+      (isKnownRoute ? "Sundargarh District Wushu Association" : NOT_FOUND_META.title);
+    const nextDescription =
+      current?.description ??
+      internalMeta?.description ??
+      (isKnownRoute ? NAV_ITEMS[0].description : NOT_FOUND_META.description);
+
+    document.title = nextTitle;
+
+    let metaTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!metaTag) {
+      metaTag = document.createElement("meta");
+      metaTag.name = "description";
+      document.head.appendChild(metaTag);
+    }
+    metaTag.content = nextDescription;
   }, [locationState.pathname]);
 
   const buildHref = useCallback((to: string) => {

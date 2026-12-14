@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Icon } from "../../components/Icons";
 import { WebpImage } from "../../components/WebpImage";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import type { GalleryAlbum } from "../../services/contentService";
 
 interface GalleryLightboxModalProps {
@@ -16,6 +17,16 @@ export const GalleryLightboxModal: React.FC<GalleryLightboxModalProps> = ({
   onChangeIndex,
   onClose,
 }) => {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useDialogFocus({
+    isOpen: true,
+    containerRef: dialogRef,
+    initialFocusRef: closeButtonRef,
+    onClose,
+  });
+
   const currentPhoto = activeAlbum.photos[lightboxIndex];
   if (!currentPhoto) return null;
 
@@ -29,6 +40,8 @@ export const GalleryLightboxModal: React.FC<GalleryLightboxModalProps> = ({
         className="fixed inset-0 bg-transparent cursor-default"
       />
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={currentPhoto.caption}
@@ -39,6 +52,7 @@ export const GalleryLightboxModal: React.FC<GalleryLightboxModalProps> = ({
             {activeAlbum.title} · Photo {lightboxIndex + 1} of {activeAlbum.photos.length}
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full border border-white/20 bg-white/10 hover:bg-[var(--gold)] hover:text-[var(--on-gold)] grid place-items-center cursor-pointer transition-colors"

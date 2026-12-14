@@ -77,7 +77,7 @@ export const HomeCommunitySection: React.FC<HomeCommunitySectionProps> = ({
                   {dojo.phone ? dojo.phone : copy.dojos.contactComingSoonLabel}
                 </span>
                 <Link
-                  to={`/dojos?block=${dojo.block}`}
+                  to={`/dojos?block=${encodeURIComponent(dojo.block)}`}
                   className="btn-mini"
                   aria-label={`Explore ${dojo.name}`}
                 >

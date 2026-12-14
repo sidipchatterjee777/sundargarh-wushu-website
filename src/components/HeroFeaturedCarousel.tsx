@@ -53,8 +53,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const suppressClickRef = useRef<boolean>(false);
   const closeTimerRef = useRef<number | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const touchTimerRef = useRef<number | null>(null);
 
   const goNext = useCallback(() => {
     if (cards.length <= 1) return;
@@ -105,10 +104,16 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
     }
   }, []);
 
+  const clearPendingTouchTimer = useCallback(() => {
+    if (touchTimerRef.current !== null) {
+      window.clearTimeout(touchTimerRef.current);
+      touchTimerRef.current = null;
+    }
+  }, []);
+
   const openModal = useCallback(
     (card: FeaturedHeroCard) => {
       clearPendingCloseTimer();
-      lastFocusedRef.current = document.activeElement as HTMLElement | null;
       setIsModalClosing(false);
       setModalCard(card);
     },
@@ -123,41 +128,15 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
       setModalCard(null);
       setIsModalClosing(false);
       closeTimerRef.current = null;
-      lastFocusedRef.current?.focus?.();
     }, MODAL_CLOSE_DURATION_MS);
   }, [clearPendingCloseTimer, isModalClosing, modalCard]);
 
   useEffect(() => {
     return () => {
       clearPendingCloseTimer();
+      clearPendingTouchTimer();
     };
-  }, [clearPendingCloseTimer]);
-
-  // Prevent background scrolling, handle Escape key, and focus close control while modal is open
-  useEffect(() => {
-    if (!modalCard) return;
-
-    const prevBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 20);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeModal();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = prevBodyOverflow;
-    };
-  }, [modalCard, closeModal]);
+  }, [clearPendingCloseTimer, clearPendingTouchTimer]);
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1) return;
@@ -180,8 +159,10 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
       } else {
         goPrev();
       }
-      window.setTimeout(() => {
+      clearPendingTouchTimer();
+      touchTimerRef.current = window.setTimeout(() => {
         suppressClickRef.current = false;
+        touchTimerRef.current = null;
       }, 260);
     }
   };
@@ -313,7 +294,6 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
         <HeroFeaturedModal
           modalCard={modalCard}
           isClosing={isModalClosing}
-          closeButtonRef={closeButtonRef}
           onClose={closeModal}
           onNavigateAway={() => {
             clearPendingCloseTimer();

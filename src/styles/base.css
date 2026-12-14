@@ -78,3 +78,20 @@
     radial-gradient(circle at 95% 10%, rgba(237, 183, 38, 0.14), transparent 27%),
     radial-gradient(circle at 50% 100%, rgba(151, 35, 82, 0.08), transparent 30%), #e5ebf2;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .news-ticker-track {
+    animation: none;
+  }
+
+  .sdwa-carousel-card,
+  .sdwa-hero-modal-backdrop,
+  .sdwa-hero-modal-panel {
+    transition: none;
+    animation: none;
+  }
+}

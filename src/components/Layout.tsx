@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, NAV_ITEMS, useRouter } from "../router";
 import { getShellContent } from "../services/contentService";
@@ -24,6 +25,9 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
   const [shareStatus, setShareStatus] = useState("Share");
   const [tickerPaused, setTickerPaused] = useState(false);
   const [tickerDismissed, setTickerDismissed] = useState(false);
+  const shareTimerRef = useRef<number | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement | null>(null);
   const { data: shellData } = useAsyncData(getShellContent);
 
   const tickerItems = useMemo<TickerEntry[]>(() => {
@@ -45,8 +49,8 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
         to: "/events",
       }));
     const extraItems: TickerEntry[] = shellData.newsTickerConfig.extraAnnouncements.map(
-      (announcement, idx) => ({
-        id: `extra-${idx}`,
+      (announcement) => ({
+        id: `extra-${announcement}`,
         tag: "Notice",
         label: announcement,
         to: "/news",
@@ -64,14 +68,24 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
     setMenuOpen(false);
   }
 
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+
+  useDialogFocus({
+    isOpen: menuOpen,
+    containerRef: drawerRef,
+    initialFocusRef: drawerCloseRef,
+    onClose: closeMenu,
+  });
+
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+  }, []);
 
   const shareWebsite = async () => {
     const shareData = {
@@ -93,7 +107,14 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
     } catch {
       setShareStatus("Share");
     }
-    window.setTimeout(() => setShareStatus("Share"), 2000);
+
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareStatus("Share");
+      shareTimerRef.current = null;
+    }, 2000);
   };
 
   return (
@@ -109,7 +130,7 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
               <div className={`news-ticker-track${tickerPaused ? " is-paused" : ""}`}>
                 {[0, 1].map((pass) => (
                   <div
-                    key={pass}
+                    key={pass === 0 ? "ticker-primary" : "ticker-loop"}
                     aria-hidden={pass === 1 ? "true" : undefined}
                     className="inline-flex items-center gap-6"
                   >
@@ -234,7 +255,14 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
             onClick={() => setMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="mobile-drawer" aria-label="Mobile navigation drawer">
+          <aside
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation drawer"
+            className="mobile-drawer"
+          >
             <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
               <div className="brand">
                 {shellData?.emblem && (
@@ -248,9 +276,10 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
                 </span>
               </div>
               <button
+                ref={drawerCloseRef}
                 type="button"
                 className="header-icon-button"
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 aria-label="Close navigation menu"
               >
                 <Icon name="close" size={20} />

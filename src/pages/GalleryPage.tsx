@@ -70,9 +70,7 @@ export const GalleryPage: React.FC = () => {
   useEffect(() => {
     if (lightboxIndex === null || !activeAlbum || activeAlbum.photos.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setLightboxIndex(null);
-      } else if (e.key === "ArrowRight") {
+      if (e.key === "ArrowRight") {
         setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % activeAlbum.photos.length));
       } else if (e.key === "ArrowLeft") {
         setLightboxIndex((prev) =>
@@ -83,15 +81,6 @@ export const GalleryPage: React.FC = () => {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxIndex, activeAlbum]);
-
-  useEffect(() => {
-    if (!selectedVideo) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedVideo(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedVideo]);
 
   if (isLoading && !data) {
     return <PageLoadingState label="Loading gallery albums..." />;
