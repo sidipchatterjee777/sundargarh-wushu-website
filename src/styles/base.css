@@ -1,0 +1,80 @@
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    background: var(--ink);
+    color: var(--text-main);
+    font-family: "Manrope", sans-serif;
+    line-height: 1.6;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: #041126;
+  }
+}
+
+.site-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--text-main);
+}
+
+.page-main {
+  flex: 1;
+}
+
+/* Deep Navy Subtle Atmosphere */
+.sdwa-atmosphere {
+  background:
+    radial-gradient(circle at 6% 8%, rgba(38, 112, 225, 0.2), transparent 34%),
+    radial-gradient(circle at 95% 10%, rgba(255, 191, 47, 0.12), transparent 26%),
+    radial-gradient(circle at 50% 95%, rgba(157, 24, 63, 0.14), transparent 30%), var(--ink);
+}
+
+[data-theme="light"] .sdwa-atmosphere {
+  background:
+    radial-gradient(circle at 6% 8%, rgba(49, 113, 207, 0.14), transparent 34%),
+    radial-gradient(circle at 95% 10%, rgba(237, 183, 38, 0.16), transparent 28%),
+    radial-gradient(circle at 50% 95%, rgba(151, 35, 82, 0.09), transparent 30%), var(--ink);
+}
+
+.sdwa-band-alt {
+  background:
+    radial-gradient(circle at 8% 20%, rgba(27, 77, 158, 0.42), transparent 34%),
+    radial-gradient(circle at 95% 10%, rgba(232, 180, 34, 0.22), transparent 27%),
+    radial-gradient(circle at 50% 100%, rgba(127, 20, 66, 0.26), transparent 30%), #06152d;
+}
+
+[data-theme="light"] .sdwa-band-alt {
+  background:
+    radial-gradient(circle at 8% 20%, rgba(49, 113, 207, 0.12), transparent 34%),
+    radial-gradient(circle at 95% 10%, rgba(237, 183, 38, 0.14), transparent 27%),
+    radial-gradient(circle at 50% 100%, rgba(151, 35, 82, 0.08), transparent 30%), #e5ebf2;
+}

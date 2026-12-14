@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Icon } from "../components/Icons";
 import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
-import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
 import { useAsyncData } from "../hooks/useAsyncData";
 import {
@@ -11,6 +10,9 @@ import {
   type GalleryCategory,
   type GalleryVideo,
 } from "../services/contentService";
+import { GalleryLightboxModal } from "./gallery/GalleryLightboxModal";
+import { GalleryVideoGrid } from "./gallery/GalleryVideoGrid";
+import { GalleryVideoModal } from "./gallery/GalleryVideoModal";
 
 type GalleryMode = "photos" | "videos";
 
@@ -90,9 +92,6 @@ export const GalleryPage: React.FC = () => {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedVideo]);
-
-  const currentPhoto =
-    activeAlbum && lightboxIndex !== null ? activeAlbum.photos[lightboxIndex] : null;
 
   if (isLoading && !data) {
     return <PageLoadingState label="Loading gallery albums..." />;
@@ -318,222 +317,22 @@ export const GalleryPage: React.FC = () => {
               </div>
             )
           ) : (
-            <>
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl font-extrabold tracking-tight">Video Highlights</h2>
-                  <p className="text-sm text-[var(--muted)] mt-1">
-                    Competition reels, Taolu demonstrations, and coaching camp highlights.
-                  </p>
-                </div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                  {filteredVideos.length} {filteredVideos.length === 1 ? "Video" : "Videos"}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {filteredVideos.map((video) => (
-                  <article key={video.id} className="sdwa-card p-4 flex flex-col">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedVideo(video)}
-                      className="aspect-[16/10] w-full overflow-hidden rounded-2xl relative border border-[var(--line)] mb-4 group cursor-pointer"
-                    >
-                      <WebpImage
-                        src={video.thumbnail}
-                        alt={video.title}
-                        bleed
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                      <span className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-[#ffbf2f] text-[#041126] grid place-items-center shadow-lg transition-transform group-hover:scale-110">
-                        <Icon name="play" size={20} />
-                      </span>
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-black/75 border border-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
-                          {video.date}
-                        </span>
-                        <span className="rounded-full bg-[#ffbf2f] px-2.5 py-0.5 text-[10px] font-extrabold text-[#041126]">
-                          {video.duration}
-                        </span>
-                      </div>
-                    </button>
-
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                        {video.category}
-                      </span>
-                      {!video.verified && <VerifyBadge />}
-                    </div>
-                    <h3 className="text-lg font-extrabold leading-snug mb-2">{video.title}</h3>
-                    <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed flex-1">
-                      {video.description}
-                    </p>
-                    <div className="mt-4 pt-3 border-t border-[var(--line)] flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedVideo(video)}
-                        className="btn-mini w-full justify-between"
-                      >
-                        <span>Watch Highlight Details</span>
-                        <Icon name="play" size={14} />
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </>
+            <GalleryVideoGrid videos={filteredVideos} onSelectVideo={setSelectedVideo} />
           )}
         </div>
       </section>
 
-      {/* Lightbox Modal */}
-      {currentPhoto && activeAlbum && lightboxIndex !== null && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Close lightbox"
-            onClick={() => setLightboxIndex(null)}
-            className="fixed inset-0 bg-transparent cursor-default"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={currentPhoto.caption}
-            className="relative z-10 w-full max-w-4xl rounded-2xl border border-white/20 bg-[#06142b] text-white overflow-hidden shadow-2xl"
-          >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/15">
-              <div className="text-xs font-bold text-[#ffbf2f]">
-                {activeAlbum.title} · Photo {lightboxIndex + 1} of {activeAlbum.photos.length}
-              </div>
-              <button
-                type="button"
-                onClick={() => setLightboxIndex(null)}
-                className="w-9 h-9 rounded-full border border-white/20 bg-white/10 hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
-                aria-label="Close lightbox"
-              >
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-
-            <div className="relative bg-black flex items-center justify-center">
-              <div className="aspect-[16/9] w-full max-h-[70vh]">
-                <WebpImage
-                  src={currentPhoto.src}
-                  alt={currentPhoto.caption}
-                  priority
-                  className="h-full w-full object-contain"
-                />
-              </div>
-
-              {activeAlbum.photos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLightboxIndex(
-                        (lightboxIndex - 1 + activeAlbum.photos.length) % activeAlbum.photos.length,
-                      )
-                    }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
-                    aria-label="Previous photo"
-                  >
-                    <Icon name="chevronLeft" size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLightboxIndex((lightboxIndex + 1) % activeAlbum.photos.length)
-                    }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
-                    aria-label="Next photo"
-                  >
-                    <Icon name="chevronRight" size={20} />
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-white/15">
-              <p className="text-sm font-bold">{currentPhoto.caption}</p>
-              <span className="text-xs text-[#9ba8bb] shrink-0">
-                {currentPhoto.credit} · {currentPhoto.date}
-              </span>
-            </div>
-          </div>
-        </div>
+      {activeAlbum && lightboxIndex !== null && (
+        <GalleryLightboxModal
+          activeAlbum={activeAlbum}
+          lightboxIndex={lightboxIndex}
+          onChangeIndex={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
 
-      {/* Video Detail Modal */}
       {selectedVideo && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Close video preview"
-            onClick={() => setSelectedVideo(null)}
-            className="fixed inset-0 bg-transparent cursor-default"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedVideo.title}
-            className="relative z-10 w-full max-w-2xl rounded-2xl border border-white/20 bg-[#06142b] text-white overflow-hidden shadow-2xl"
-          >
-            <div className="aspect-[16/9] w-full relative overflow-hidden">
-              <WebpImage
-                src={selectedVideo.thumbnail}
-                alt={selectedVideo.title}
-                priority
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#06142b] via-black/45 to-transparent" />
-              <button
-                type="button"
-                onClick={() => setSelectedVideo(null)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
-                aria-label="Close video preview"
-              >
-                <Icon name="close" size={18} />
-              </button>
-              <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#ffbf2f] px-3 py-1 text-xs font-extrabold text-[#041126]">
-                  {selectedVideo.duration}
-                </span>
-                <span className="rounded-full bg-black/70 border border-white/25 px-3 py-1 text-xs font-bold text-white">
-                  {selectedVideo.category}
-                </span>
-                {!selectedVideo.verified && <VerifyBadge />}
-              </div>
-            </div>
-
-            <div className="p-6 space-y-4">
-              <h3 className="text-xl sm:text-2xl font-extrabold leading-tight">
-                {selectedVideo.title}
-              </h3>
-              <p className="text-sm text-[#cbd5e1] leading-relaxed">{selectedVideo.description}</p>
-              <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={selectedVideo.videoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-primary"
-                >
-                  <span>Open Official Archive</span>
-                  <Icon name="external" size={16} />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setSelectedVideo(null)}
-                  className="btn-ghost !text-white"
-                >
-                  <span>Close</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <GalleryVideoModal selectedVideo={selectedVideo} onClose={() => setSelectedVideo(null)} />
       )}
     </div>
   );

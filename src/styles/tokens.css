@@ -1,0 +1,28 @@
+:root {
+  --ink: #041126;
+  --ink-2: #091831;
+  --panel: rgba(255, 255, 255, 0.075);
+  --panel-strong: rgba(255, 255, 255, 0.11);
+  --gold: #ffbf2f;
+  --gold-pale: #ffd66c;
+  --red: #9d183f;
+  --line: rgba(255, 255, 255, 0.16);
+  --muted: #9ba8bb;
+  --text-main: #ffffff;
+  --text-soft: #d0d8e3;
+  --gold-text: #ffbf2f;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ink: #eef2f6;
+  --ink-2: #e5ebf2;
+  --panel: rgba(255, 255, 255, 0.68);
+  --panel-strong: rgba(255, 255, 255, 0.86);
+  --line: rgba(22, 43, 70, 0.16);
+  --muted: #607084;
+  --text-main: #102039;
+  --text-soft: #34465d;
+  --gold-text: #966400;
+  color-scheme: light;
+}

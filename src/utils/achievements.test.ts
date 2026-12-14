@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getAchievementStats, getMedalTallyByTier, type AchievementRecord } from "./sdwaData";
+import type { AchievementRecord } from "../types/sdwa";
+import { getAchievementStats, getMedalTallyByTier } from "./achievements";
 
 const sampleRecord = (overrides: Partial<AchievementRecord>): AchievementRecord => ({
   id: "rec-1",

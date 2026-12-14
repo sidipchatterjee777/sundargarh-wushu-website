@@ -1,19 +1,23 @@
-import {
-  ASSETS,
-  CONTACT_DETAILS,
-  DOJO_LOCALITIES,
-  ENQUIRY_TOPICS,
-  LOCATION_MAP,
-  type ContactDetailsInfo,
-  type ContactMessage,
-  type EnquiryTopicOption,
-  type LocalityOption,
-  type LocationMapInfo,
-} from "../data/sdwaData";
+import { ASSETS } from "../data/assets";
+import { CONTACT_DETAILS, ENQUIRY_TOPICS, LOCATION_MAP } from "../data/contact";
+import { DOJO_LOCALITIES } from "../data/dojos";
 import { ApiError, apiRequest } from "../lib/api";
+import type {
+  ContactDetailsInfo,
+  ContactMessage,
+  EnquiryTopicOption,
+  LocalityOption,
+  LocationMapInfo,
+} from "../types/sdwa";
 
 export { ApiError };
-export type { ContactMessage };
+export type {
+  ContactDetailsInfo,
+  ContactMessage,
+  EnquiryTopicOption,
+  LocalityOption,
+  LocationMapInfo,
+};
 
 export interface SubmitContactMessageInput {
   name: string;
