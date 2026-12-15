@@ -45,7 +45,7 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     image: ASSETS.riyaMedal,
   },
   {
-    id: "samridhi-2024",
+    id: "junior-nationals-2024-bronze",
     athlete: "Sundargarh Athlete (Junior Category)",
     medal: "Bronze",
     event: "23rd Junior National Wushu Championship",
@@ -61,7 +61,7 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     image: ASSETS.portraitPlaceholder,
   },
   {
-    id: "aditya-jena-2019",
+    id: "subjunior-nationals-2019-bronze",
     athlete: "Sundargarh Athlete (Sub-Junior Category)",
     medal: "Bronze",
     event: "18th Sub-Junior National Wushu Championship",
@@ -77,7 +77,7 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     image: ASSETS.portraitPlaceholder,
   },
   {
-    id: "pradyumna-behera-2018",
+    id: "junior-nationals-2018-silver",
     athlete: "Sundargarh Athlete (Junior Category)",
     medal: "Silver",
     event: "16th Junior National Wushu Championship",
