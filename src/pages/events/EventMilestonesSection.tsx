@@ -3,16 +3,23 @@ import { Icon } from "../../components/Icons";
 import { VerifyBadge } from "../../components/VerifyBadge";
 import { WebpImage } from "../../components/WebpImage";
 import { Link } from "../../router";
-import type { EventCategory, EventCategoryOption, EventItem } from "../../services/contentService";
+import type {
+  EventCategory,
+  EventCategoryOption,
+  EventItem,
+  EventsPageCopy,
+} from "../../services/contentService";
 
 interface EventMilestonesSectionProps {
   milestoneEvents: EventItem[];
   eventCategories: EventCategoryOption[];
+  copy: EventsPageCopy["milestones"];
 }
 
 export const EventMilestonesSection: React.FC<EventMilestonesSectionProps> = ({
   milestoneEvents,
   eventCategories,
+  copy,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<EventCategory>("All");
 
@@ -21,14 +28,14 @@ export const EventMilestonesSection: React.FC<EventMilestonesSectionProps> = ({
     .map((cat) => cat.label);
 
   const eventFilterTabs: EventCategory[] =
-    milestoneEvents.length > 0 ? ["All", ...activeEventCategories] : [];
+    milestoneEvents.length > 0 ? [copy.allTabLabel as EventCategory, ...activeEventCategories] : [];
 
   const effectiveCategory: EventCategory = eventFilterTabs.includes(selectedCategory)
     ? selectedCategory
-    : "All";
+    : (copy.allTabLabel as EventCategory);
 
   const filteredMilestones =
-    effectiveCategory === "All"
+    effectiveCategory === (copy.allTabLabel as EventCategory)
       ? milestoneEvents
       : milestoneEvents.filter((ev) => ev.category === effectiveCategory);
 
@@ -37,14 +44,14 @@ export const EventMilestonesSection: React.FC<EventMilestonesSectionProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <div className="section-kicker mb-2">
-            <span>State, Collegiate &amp; Camp Calendar</span>
+            <span>{copy.kicker}</span>
           </div>
           <h2 className="display-heading text-3xl sm:text-4xl">
-            Key Championship <em>Milestones</em>
+            {copy.headingPrefix} <em>{copy.headingAccent}</em>
           </h2>
         </div>
         <Link to="/achievements" className="btn-ghost">
-          <span>View Athlete Medalists</span>
+          <span>{copy.ctaLabel}</span>
           <Icon name="trophy" size={18} />
         </Link>
       </div>
@@ -53,11 +60,11 @@ export const EventMilestonesSection: React.FC<EventMilestonesSectionProps> = ({
         <div
           className="flex items-center gap-2 overflow-x-auto pb-2 mb-6"
           role="tablist"
-          aria-label="Filter events by category"
+          aria-label={copy.filterAriaLabel}
         >
           {eventFilterTabs.map((cat) => {
             const count =
-              cat === "All"
+              cat === copy.allTabLabel
                 ? milestoneEvents.length
                 : milestoneEvents.filter((ev) => ev.category === cat).length;
             const active = effectiveCategory === cat;
@@ -111,7 +118,7 @@ export const EventMilestonesSection: React.FC<EventMilestonesSectionProps> = ({
                   {event.highlight}
                 </span>
                 <Link to="/gallery" className="btn-mini">
-                  <span>Gallery</span>
+                  <span>{copy.galleryCtaLabel}</span>
                   <Icon name="arrow" size={13} />
                 </Link>
               </div>

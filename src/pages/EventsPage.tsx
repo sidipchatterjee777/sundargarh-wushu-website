@@ -48,26 +48,34 @@ export const EventsPage: React.FC = () => {
     return <PageErrorState message={error ?? "Unable to load events."} onRetry={retry} />;
   }
 
+  const { pageCopy } = data;
+
   return (
     <div>
       <PageHeader
-        kicker="District Selections · State Championships · National Pathways"
-        title="Events &"
-        accentWord="Selection Trials"
-        description="Upcoming Sundargarh District Championship & Selection Trials at Sector-7 Community Centre, Rourkela, sub-event technical regulations, read-only season calendar, and recent milestones."
-        currentPage="Events & Trials"
+        kicker={pageCopy.header.kicker}
+        title={pageCopy.header.title}
+        accentWord={pageCopy.header.accentWord}
+        description={pageCopy.header.description}
+        currentPage={pageCopy.header.currentPage}
         backdropImage={data.backdropImage}
       />
 
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-          {featuredEvent && <FeaturedEventBanner featuredEvent={featuredEvent} />}
+          {featuredEvent && (
+            <FeaturedEventBanner
+              featuredEvent={featuredEvent}
+              defaults={pageCopy.featuredBannerDefaults}
+            />
+          )}
 
-          <EventsCalendarSection visibleEvents={visibleEvents} />
+          <EventsCalendarSection visibleEvents={visibleEvents} copy={pageCopy.calendar} />
 
           <TrialRegulationsSection
             activeTab={activeTab}
             onChangeTab={setActiveTab}
+            copy={pageCopy.regulations}
             visibleTaoluEvents={visibleTaoluEvents}
             visibleSandaClasses={visibleSandaClasses}
             visibleTrialDocs={visibleTrialDocs}
@@ -76,6 +84,7 @@ export const EventsPage: React.FC = () => {
           <EventMilestonesSection
             milestoneEvents={milestoneEvents}
             eventCategories={data.eventCategories}
+            copy={pageCopy.milestones}
           />
         </div>
       </section>

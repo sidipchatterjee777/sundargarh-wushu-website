@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Icon } from "../../components/Icons";
 import { VerifyBadge } from "../../components/VerifyBadge";
-import type { EventItem } from "../../services/contentService";
+import type { EventItem, EventsPageCopy } from "../../services/contentService";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
@@ -29,9 +29,13 @@ const formatShortMonthLabel = (monthKey: string): string => {
 
 interface EventsCalendarSectionProps {
   visibleEvents: EventItem[];
+  copy: EventsPageCopy["calendar"];
 }
 
-export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ visibleEvents }) => {
+export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({
+  visibleEvents,
+  copy,
+}) => {
   const datedEvents = useMemo(
     () => visibleEvents.filter((ev): ev is EventItem & { dateISO: string } => Boolean(ev.dateISO)),
     [visibleEvents],
@@ -43,9 +47,9 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
   }, [datedEvents]);
 
   const defaultMonthKey = useMemo(() => {
-    const upcomingOrLatest = eventMonthKeys.find((k) => k >= "2026-12") ?? eventMonthKeys[0];
-    return upcomingOrLatest ?? "2026-12";
-  }, [eventMonthKeys]);
+    const now = new Date();
+    return formatMonthKey(now.getFullYear(), now.getMonth());
+  }, []);
 
   const [calendarMonthKey, setCalendarMonthKey] = useState<string | null>(null);
   const [selectedDateISO, setSelectedDateISO] = useState<string | null>(null);
@@ -95,11 +99,9 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--line)] pb-5">
         <div>
           <div className="section-kicker mb-2">
-            <span>Synced Automatically With SDWA Events</span>
+            <span>{copy.kicker}</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            District &amp; State Events Calendar
-          </h2>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{copy.heading}</h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -128,7 +130,7 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
             <button
               type="button"
               onClick={() => shiftCalendarMonth(-1)}
-              aria-label="Previous month"
+              aria-label={copy.previousMonthAriaLabel}
               className="w-9 h-9 rounded-full border border-[var(--line)] grid place-items-center hover:border-[var(--gold)] hover:text-[var(--gold-text)] cursor-pointer transition-colors"
             >
               <Icon name="chevronLeft" size={18} />
@@ -139,7 +141,7 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
             <button
               type="button"
               onClick={() => shiftCalendarMonth(1)}
-              aria-label="Next month"
+              aria-label={copy.nextMonthAriaLabel}
               className="w-9 h-9 rounded-full border border-[var(--line)] grid place-items-center hover:border-[var(--gold)] hover:text-[var(--gold-text)] cursor-pointer transition-colors"
             >
               <Icon name="chevronRight" size={18} />
@@ -201,8 +203,8 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
               {selectedDateISO
-                ? `Scheduled on ${selectedDateISO}`
-                : `Events in ${formatMonthLabel(calYear, calMonthIndex)}`}
+                ? `${copy.scheduledOnPrefix} ${selectedDateISO}`
+                : `${copy.eventsInPrefix} ${formatMonthLabel(calYear, calMonthIndex)}`}
             </span>
             {selectedDateISO && (
               <button
@@ -210,7 +212,7 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
                 onClick={() => setSelectedDateISO(null)}
                 className="text-[11px] font-bold text-[var(--muted)] hover:text-[var(--gold-text)] cursor-pointer"
               >
-                Show All Month
+                {copy.showAllMonthLabel}
               </button>
             )}
           </div>
@@ -238,9 +240,8 @@ export const EventsCalendarSection: React.FC<EventsCalendarSectionProps> = ({ vi
             </div>
           ) : (
             <div className="sdwa-subcard p-5 text-xs text-[var(--muted)] leading-relaxed">
-              No SDWA championship or trial dates scheduled for{" "}
-              {formatMonthLabel(calYear, calMonthIndex)}. Select a highlighted month chip above to
-              view official meets.
+              {copy.emptyStatePrefix} {formatMonthLabel(calYear, calMonthIndex)}
+              {copy.emptyStateSuffix}
             </div>
           )}
         </div>

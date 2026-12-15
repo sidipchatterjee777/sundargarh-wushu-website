@@ -20,7 +20,7 @@ test('CMS resource registry classifies all 32 homework CMS keys without navbar/l
 test('ContactMessage schema validates required fields and email format', async () => {
     const validMsg = new ContactMessage({
         name: 'Riya Thakur',
-        phone: '+91-9937105403',
+        phone: '+91-90000-00000',
         email: 'RIYA@EXAMPLE.COM ',
         block: 'Rourkela',
         topic: 'Training & Dojo Admission',

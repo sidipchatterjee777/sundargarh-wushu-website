@@ -41,6 +41,7 @@ export const AchievementsPage: React.FC = () => {
 
   const {
     backdropImage,
+    pageCopy,
     achievementCategories: ACHIEVEMENT_CATEGORIES,
     achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
     achievements: ACHIEVEMENTS,
@@ -75,11 +76,11 @@ export const AchievementsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        kicker="Sundargarh Roll of Honour"
-        title="Championship"
-        accentWord="Achievements"
-        description="Celebrating Sundargarh Wushu athletes who have represented Odisha and won medals at the National Games, National Championships, and Odisha State Championships."
-        currentPage="Achievements"
+        kicker={pageCopy.header.kicker}
+        title={pageCopy.header.title}
+        accentWord={pageCopy.header.accentWord}
+        description={pageCopy.header.description}
+        currentPage={pageCopy.header.currentPage}
         backdropImage={backdropImage}
       />
 
@@ -146,7 +147,7 @@ export const AchievementsPage: React.FC = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="sdwa-subcard p-4 text-center">
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                    National Games
+                    {pageCopy.stats.nationalGamesTitle}
                   </span>
                   <strong className="mt-1 block text-2xl font-extrabold">
                     {stats.nationalGamesCount}
@@ -157,30 +158,37 @@ export const AchievementsPage: React.FC = () => {
                 </div>
                 <div className="sdwa-subcard p-4 text-center">
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                    National Champs
+                    {pageCopy.stats.nationalsTitle}
                   </span>
                   <strong className="mt-1 block text-2xl font-extrabold">
                     {stats.nationalsCount}
                   </strong>
-                  <span className="text-[11px] text-[var(--muted)]">Sub-Jr, Jr &amp; Pioneer</span>
+                  <span className="text-[11px] text-[var(--muted)]">
+                    {pageCopy.stats.nationalsSubtitle}
+                  </span>
                 </div>
                 <div className="sdwa-subcard p-4 text-center">
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                    State Highlights
+                    {pageCopy.stats.stateTitle}
                   </span>
                   <strong className="mt-1 block text-2xl font-extrabold">
                     {stats.stateYearRange}
                   </strong>
                   <span className="text-[11px] text-[var(--muted)]">
-                    {stats.stateCount} {stats.stateCount === 1 ? "Honour" : "Honours"}
+                    {stats.stateCount}{" "}
+                    {stats.stateCount === 1
+                      ? pageCopy.stats.honourSingular
+                      : pageCopy.stats.honourPlural}
                   </span>
                 </div>
                 <div className="sdwa-subcard p-4 text-center">
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                    Roll of Honour
+                    {pageCopy.stats.rollOfHonourTitle}
                   </span>
                   <strong className="mt-1 block text-2xl font-extrabold">{stats.totalCount}</strong>
-                  <span className="text-[11px] text-[var(--muted)]">Taolu &amp; Sanda Combat</span>
+                  <span className="text-[11px] text-[var(--muted)]">
+                    {pageCopy.stats.rollOfHonourSubtitle}
+                  </span>
                 </div>
               </div>
             </div>
@@ -192,10 +200,10 @@ export const AchievementsPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold-text)]">
-                    Auto-Calculated From Listed Records
+                    {pageCopy.tierTally.kicker}
                   </span>
                   <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
-                    Medal Tally by Competition Tier
+                    {pageCopy.tierTally.heading}
                   </h2>
                 </div>
                 {effectiveTierFilter !== "All" && (
@@ -204,7 +212,7 @@ export const AchievementsPage: React.FC = () => {
                     onClick={() => setTierFilter("All")}
                     className="btn-mini self-start sm:self-auto"
                   >
-                    <span>Show All Active Tiers</span>
+                    <span>{pageCopy.tierTally.showAllLabel}</span>
                   </button>
                 )}
               </div>
@@ -227,33 +235,38 @@ export const AchievementsPage: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-sm font-extrabold">{tally.tier} Tier</span>
+                        <span className="text-sm font-extrabold">
+                          {tally.tier} {pageCopy.tierTally.tierSuffix}
+                        </span>
                         <span className="rounded-full bg-[var(--gold)]/15 border border-[var(--gold)]/35 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--gold-text)]">
-                          {tally.total} {tally.total === 1 ? "Honour" : "Honours"}
+                          {tally.total}{" "}
+                          {tally.total === 1
+                            ? pageCopy.stats.honourSingular
+                            : pageCopy.stats.honourPlural}
                         </span>
                       </div>
                       <div className="grid grid-cols-4 gap-2 text-center text-xs">
                         <div className="rounded-lg bg-white/5 p-2">
                           <span className="block text-[10px] font-bold text-[var(--gold-text)]">
-                            Gold
+                            {pageCopy.tierTally.goldLabel}
                           </span>
                           <strong className="text-base font-extrabold">{tally.gold}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
                           <span className="block text-[10px] font-bold text-[var(--medal-silver-text)]">
-                            Silver
+                            {pageCopy.tierTally.silverLabel}
                           </span>
                           <strong className="text-base font-extrabold">{tally.silver}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
                           <span className="block text-[10px] font-bold text-[var(--medal-bronze-text)]">
-                            Bronze
+                            {pageCopy.tierTally.bronzeLabel}
                           </span>
                           <strong className="text-base font-extrabold">{tally.bronze}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
                           <span className="block text-[10px] font-bold text-[var(--medal-pioneer-text)]">
-                            Pioneer
+                            {pageCopy.tierTally.pioneerLabel}
                           </span>
                           <strong className="text-base font-extrabold">{tally.pioneer}</strong>
                         </div>
@@ -271,11 +284,11 @@ export const AchievementsPage: React.FC = () => {
               <div
                 className="flex items-center gap-2 overflow-x-auto pb-1"
                 role="tablist"
-                aria-label="Filter achievements by competition level"
+                aria-label={pageCopy.rollFilter.ariaLabel}
               >
                 {achievementFilters.map((cat) => {
                   const count =
-                    cat === "All"
+                    cat === pageCopy.rollFilter.allTabLabel
                       ? visibleAchievements.length
                       : visibleAchievements.filter((a) => a.category === cat).length;
                   const active = effectiveFilter === cat;
@@ -294,8 +307,13 @@ export const AchievementsPage: React.FC = () => {
                 })}
               </div>
               <span className="text-xs font-bold text-[var(--muted)]">
-                Showing {filtered.length} {filtered.length === 1 ? "honour" : "honours"}
-                {effectiveTierFilter !== "All" ? ` · ${effectiveTierFilter} Tier` : ""}
+                {pageCopy.rollFilter.showingPrefix} {filtered.length}{" "}
+                {filtered.length === 1
+                  ? pageCopy.stats.honourSingular.toLowerCase()
+                  : pageCopy.stats.honourPlural.toLowerCase()}
+                {effectiveTierFilter !== "All"
+                  ? ` · ${effectiveTierFilter} ${pageCopy.rollFilter.tierSuffix}`
+                  : ""}
               </span>
             </div>
 
@@ -355,19 +373,16 @@ export const AchievementsPage: React.FC = () => {
           {/* CTA Strip */}
           <div className="sdwa-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div>
-              <h3 className="text-xl font-extrabold">Want to compete at the next State Trials?</h3>
-              <p className="mt-1 text-sm text-[var(--muted)]">
-                Check upcoming District Selection Trial dates, weigh-in guidelines, and join an
-                affiliated Sundargarh dojo.
-              </p>
+              <h3 className="text-xl font-extrabold">{pageCopy.cta.heading}</h3>
+              <p className="mt-1 text-sm text-[var(--muted)]">{pageCopy.cta.description}</p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link to="/events" className="btn-primary">
-                <span>View Events &amp; Trials</span>
+                <span>{pageCopy.cta.primaryLabel}</span>
                 <Icon name="arrow" size={16} />
               </Link>
               <Link to="/dojos" className="btn-ghost">
-                <span>Explore Dojos</span>
+                <span>{pageCopy.cta.secondaryLabel}</span>
               </Link>
             </div>
           </div>

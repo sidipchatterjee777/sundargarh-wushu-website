@@ -59,6 +59,7 @@ export interface HeroBannerInfo {
   secondaryCtaLabel: string;
   secondaryCtaPath: AppRoute;
   galleryCardLabel: string;
+  galleryCardCtaLabel: string;
   galleryCardImage: string;
   galleryCardAlt: string;
   eventsCardKicker: string;
@@ -66,6 +67,7 @@ export interface HeroBannerInfo {
   eventsCardImage: string;
   eventsCardAlt: string;
   achievementsCardLabel: string;
+  achievementsCardCtaLabel: string;
   achievementsCardImage: string;
   achievementsCardAlt: string;
 }

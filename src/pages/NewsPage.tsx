@@ -21,27 +21,30 @@ export const NewsPage: React.FC = () => {
     return <PageErrorState message={error ?? "Unable to load news updates."} onRetry={retry} />;
   }
 
+  const { pageCopy } = data;
   const visibleArticles = data.newsArticles.filter((item) => !item.isHidden);
   const visibleCategories = data.newsCategories
     .filter((cat) => !cat.isHidden)
     .map((cat) => cat.label);
-  const newsFilters: NewsCategory[] = ["All", ...visibleCategories];
+  const newsFilters: NewsCategory[] = [pageCopy.allTabLabel as NewsCategory, ...visibleCategories];
 
-  const effectiveCategory: NewsCategory = newsFilters.includes(category) ? category : "All";
+  const effectiveCategory: NewsCategory = newsFilters.includes(category)
+    ? category
+    : (pageCopy.allTabLabel as NewsCategory);
 
   const filteredArticles =
-    effectiveCategory === "All"
+    effectiveCategory === (pageCopy.allTabLabel as NewsCategory)
       ? visibleArticles
       : visibleArticles.filter((item) => item.category === effectiveCategory);
 
   return (
     <div>
       <PageHeader
-        kicker="Press Highlights · Results · WAO Circulars"
-        title="News &"
-        accentWord="Official Circulars"
-        description="Chronological updates from Sundargarh District Wushu Association, Odisha State Championships, National Games coverage, and WAO governance directives."
-        currentPage="News"
+        kicker={pageCopy.header.kicker}
+        title={pageCopy.header.title}
+        accentWord={pageCopy.header.accentWord}
+        description={pageCopy.header.description}
+        currentPage={pageCopy.header.currentPage}
         backdropImage={data.backdropImage}
       />
 
@@ -51,11 +54,11 @@ export const NewsPage: React.FC = () => {
             <div
               className="flex items-center gap-2 overflow-x-auto pb-1"
               role="tablist"
-              aria-label="Filter news and circulars"
+              aria-label={pageCopy.filterAriaLabel}
             >
               {newsFilters.map((cat) => {
                 const count =
-                  cat === "All"
+                  cat === pageCopy.allTabLabel
                     ? visibleArticles.length
                     : visibleArticles.filter((a) => a.category === cat).length;
                 const active = effectiveCategory === cat;
@@ -74,8 +77,8 @@ export const NewsPage: React.FC = () => {
               })}
             </div>
             <span className="text-xs font-bold text-[var(--muted)]">
-              Chronological feed · {filteredArticles.length}{" "}
-              {filteredArticles.length === 1 ? "item" : "items"}
+              {pageCopy.countPrefix} {filteredArticles.length}{" "}
+              {filteredArticles.length === 1 ? pageCopy.itemSingular : pageCopy.itemPlural}
             </span>
           </div>
 
@@ -121,7 +124,7 @@ export const NewsPage: React.FC = () => {
                     onClick={() => setSelectedArticle(article)}
                     className="btn-mini shrink-0"
                   >
-                    <span>Read Full</span>
+                    <span>{pageCopy.readFullLabel}</span>
                     <Icon name="arrow" size={14} />
                   </button>
                 </div>
@@ -135,15 +138,14 @@ export const NewsPage: React.FC = () => {
                 <Icon name="fileText" size={24} />
               </div>
               <div>
-                <h3 className="text-base font-extrabold">Newsroom &amp; Official Circulars</h3>
+                <h3 className="text-base font-extrabold">{pageCopy.newsroomHeading}</h3>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
-                  Looking for an official tournament circular or press verification from WAO? Reach
-                  out via our Contact Secretariat page.
+                  {pageCopy.newsroomDescription}
                 </p>
               </div>
             </div>
             <Link to="/contact?topic=media" className="btn-primary shrink-0">
-              <span>Press &amp; Circular Desk</span>
+              <span>{pageCopy.newsroomCtaLabel}</span>
               <Icon name="arrow" size={16} />
             </Link>
           </div>
@@ -153,6 +155,8 @@ export const NewsPage: React.FC = () => {
       {selectedArticle && (
         <NewsArticleModal
           selectedArticle={selectedArticle}
+          closeAriaLabel={pageCopy.modalCloseAriaLabel}
+          closeButtonLabel={pageCopy.modalCloseButtonLabel}
           onClose={() => setSelectedArticle(null)}
         />
       )}

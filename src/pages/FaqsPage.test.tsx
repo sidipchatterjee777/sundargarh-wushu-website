@@ -17,6 +17,26 @@ describe("FaqsPage async loading and error recovery", () => {
       .mockRejectedValueOnce(new Error("Service unavailable"))
       .mockResolvedValueOnce({
         backdropImage: "",
+        pageCopy: {
+          header: {
+            kicker: "Athlete, Parent & Coach Guide",
+            title: "Frequently Asked",
+            accentWord: "Questions",
+            description: "Frequently asked questions.",
+            currentPage: "FAQs",
+          },
+          loadingLabel: "Loading frequently asked questions...",
+          errorLabel: "Unable to load FAQs.",
+          topicSingular: "topic",
+          topicPlural: "topics",
+          topicsSummarySuffix: "covering rules, eligibility, and admission",
+          expandAllLabel: "Expand All",
+          collapseAllLabel: "Collapse All",
+          ctaHeading: "Still Have a Question?",
+          ctaDescription: "Reach out for confirmation.",
+          ctaPrimaryLabel: "Contact Us",
+          ctaSecondaryLabel: "Explore Dojos",
+        },
         faqs: [
           {
             id: "faq-1",

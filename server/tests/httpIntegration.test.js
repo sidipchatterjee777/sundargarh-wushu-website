@@ -306,7 +306,7 @@ test('HTTP integration: POST /api/messages saves without status field and GET/DE
                     {
                         _id: msgId,
                         name: 'Athlete Parent',
-                        phone: '+91-9937105403',
+                        phone: '+91-90000-00000',
                         email: 'parent@example.com',
                         block: 'Rourkela',
                         topic: 'Training & Dojo Admission',
@@ -324,7 +324,7 @@ test('HTTP integration: POST /api/messages saves without status field and GET/DE
         url: '/api/messages',
         body: {
             name: 'Athlete Parent',
-            phone: '+91-9937105403',
+            phone: '+91-90000-00000',
             email: 'parent@example.com',
             block: 'Rourkela',
             topic: 'Training & Dojo Admission',

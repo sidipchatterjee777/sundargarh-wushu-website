@@ -2,24 +2,27 @@ import React from "react";
 import { Icon } from "../../components/Icons";
 import { VerifyBadge } from "../../components/VerifyBadge";
 import { WebpImage } from "../../components/WebpImage";
-import type { GalleryVideo } from "../../services/contentService";
+import type { GalleryPageCopy, GalleryVideo } from "../../services/contentService";
 
 interface GalleryVideoGridProps {
   videos: GalleryVideo[];
+  copy: GalleryPageCopy["videos"];
   onSelectVideo: (video: GalleryVideo) => void;
 }
 
-export const GalleryVideoGrid: React.FC<GalleryVideoGridProps> = ({ videos, onSelectVideo }) => (
+export const GalleryVideoGrid: React.FC<GalleryVideoGridProps> = ({
+  videos,
+  copy,
+  onSelectVideo,
+}) => (
   <>
     <div className="flex items-center justify-between gap-4">
       <div>
-        <h2 className="text-2xl font-extrabold tracking-tight">Video Highlights</h2>
-        <p className="text-sm text-[var(--muted)] mt-1">
-          Competition reels, Taolu demonstrations, and coaching camp highlights.
-        </p>
+        <h2 className="text-2xl font-extrabold tracking-tight">{copy.heading}</h2>
+        <p className="text-sm text-[var(--muted)] mt-1">{copy.subtitle}</p>
       </div>
       <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-        {videos.length} {videos.length === 1 ? "Video" : "Videos"}
+        {videos.length} {videos.length === 1 ? copy.videoSingular : copy.videoPlural}
       </span>
     </div>
 
@@ -67,7 +70,7 @@ export const GalleryVideoGrid: React.FC<GalleryVideoGridProps> = ({ videos, onSe
               onClick={() => onSelectVideo(video)}
               className="btn-mini w-full justify-between"
             >
-              <span>Watch Highlight Details</span>
+              <span>{copy.watchDetailsLabel}</span>
               <Icon name="play" size={14} />
             </button>
           </div>

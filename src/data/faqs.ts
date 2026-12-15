@@ -1,4 +1,4 @@
-import type { FaqItem } from "../types/sdwa";
+import type { FaqItem, FaqsPageCopy } from "../types/sdwa";
 
 export const FAQS: FaqItem[] = [
   {
@@ -46,3 +46,26 @@ export const FAQS: FaqItem[] = [
     hasVerifyNote: true,
   },
 ];
+
+export const FAQS_PAGE_COPY: FaqsPageCopy = {
+  header: {
+    kicker: "Athlete, Parent & Coach Guide",
+    title: "Frequently Asked",
+    accentWord: "Questions",
+    description:
+      "Everything athletes and parents need to know about Taolu vs. Sanda, Sub-Junior/Junior/Senior age brackets, mandatory trial documents, qualification pathways, and joining a dojo in Sundargarh.",
+    currentPage: "FAQs",
+  },
+  loadingLabel: "Loading frequently asked questions...",
+  errorLabel: "Unable to load FAQs.",
+  topicSingular: "topic",
+  topicPlural: "topics",
+  topicsSummarySuffix: "covering rules, eligibility, and admission",
+  expandAllLabel: "Expand All",
+  collapseAllLabel: "Collapse All",
+  ctaHeading: "Still Have a Question?",
+  ctaDescription:
+    "Reach out to our block coordinators, PUMAS International, Surabhi Sports Society, or the Wushu Association of Odisha (WAO) Bhubaneswar Secretariat for confirmation.",
+  ctaPrimaryLabel: "Contact Us",
+  ctaSecondaryLabel: "Explore Dojos",
+};

@@ -89,14 +89,16 @@ export const GalleryPage: React.FC = () => {
     return <PageErrorState message={error ?? "Unable to load media gallery."} onRetry={retry} />;
   }
 
+  const { pageCopy } = data;
+
   return (
     <div>
       <PageHeader
-        kicker="Athletes · Teams · Championship Moments"
-        title="SDWA"
-        accentWord="Media Gallery"
-        description="Browse official championship photo albums and highlight videos from the 38th National Games in Dehradun, the 30th Odisha State Championship in Rourkela, and District Coaching Camps."
-        currentPage="Gallery"
+        kicker={pageCopy.header.kicker}
+        title={pageCopy.header.title}
+        accentWord={pageCopy.header.accentWord}
+        description={pageCopy.header.description}
+        currentPage={pageCopy.header.currentPage}
         backdropImage={data.backdropImage}
       />
 
@@ -108,7 +110,7 @@ export const GalleryPage: React.FC = () => {
               <div
                 className="flex flex-wrap items-center gap-2"
                 role="tablist"
-                aria-label="Gallery media type"
+                aria-label={pageCopy.mediaTypeAriaLabel}
               >
                 <button
                   type="button"
@@ -121,7 +123,7 @@ export const GalleryPage: React.FC = () => {
                   }}
                   className={`filter-pill${mode === "photos" ? " active" : ""}`}
                 >
-                  Photo Albums ({visibleAlbums.length})
+                  {pageCopy.photoAlbumsTabLabel} ({visibleAlbums.length})
                 </button>
                 {visibleVideos.length > 0 && (
                   <button
@@ -135,7 +137,7 @@ export const GalleryPage: React.FC = () => {
                     }}
                     className={`filter-pill${mode === "videos" ? " active" : ""}`}
                   >
-                    Video Gallery ({visibleVideos.length})
+                    {pageCopy.videoGalleryTabLabel} ({visibleVideos.length})
                   </button>
                 )}
               </div>
@@ -144,7 +146,7 @@ export const GalleryPage: React.FC = () => {
                 <div
                   className="flex items-center gap-2 overflow-x-auto pb-1"
                   role="tablist"
-                  aria-label="Filter gallery by category"
+                  aria-label={pageCopy.categoryAriaLabel}
                 >
                   {categoryTabs.map((cat) => {
                     const active = effectiveCategory === cat;
@@ -171,13 +173,14 @@ export const GalleryPage: React.FC = () => {
               <>
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <h2 className="text-2xl font-extrabold tracking-tight">Championship Albums</h2>
-                    <p className="text-sm text-[var(--muted)] mt-1">
-                      Select any album below to view its photo grid and enlarge images.
-                    </p>
+                    <h2 className="text-2xl font-extrabold tracking-tight">
+                      {pageCopy.albumsHeading}
+                    </h2>
+                    <p className="text-sm text-[var(--muted)] mt-1">{pageCopy.albumsSubtitle}</p>
                   </div>
                   <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
-                    {filteredAlbums.length} {filteredAlbums.length === 1 ? "Album" : "Albums"}
+                    {filteredAlbums.length}{" "}
+                    {filteredAlbums.length === 1 ? pageCopy.albumSingular : pageCopy.albumPlural}
                   </span>
                 </div>
 
@@ -205,7 +208,10 @@ export const GalleryPage: React.FC = () => {
                             {album.year}
                           </span>
                           <span className="rounded-full bg-black/70 border border-white/25 px-3 py-1 text-[11px] font-bold text-white">
-                            {album.photos.length} {album.photos.length === 1 ? "Photo" : "Photos"}
+                            {album.photos.length}{" "}
+                            {album.photos.length === 1
+                              ? pageCopy.photoSingular
+                              : pageCopy.photoPlural}
                           </span>
                         </div>
                       </div>
@@ -220,7 +226,7 @@ export const GalleryPage: React.FC = () => {
                         {album.description}
                       </p>
                       <div className="mt-4 pt-3 border-t border-[var(--line)] flex items-center justify-between text-xs font-extrabold text-[var(--gold-text)]">
-                        <span>Open Album</span>
+                        <span>{pageCopy.openAlbumLabel}</span>
                         <Icon name="arrow" size={16} />
                       </div>
                     </button>
@@ -233,7 +239,7 @@ export const GalleryPage: React.FC = () => {
                 <div className="sdwa-card p-5 sm:p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-2">
                     <nav
-                      aria-label="Album breadcrumb"
+                      aria-label={pageCopy.breadcrumbAriaLabel}
                       className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]"
                     >
                       <button
@@ -244,7 +250,7 @@ export const GalleryPage: React.FC = () => {
                         }}
                         className="hover:text-[var(--gold-text)] cursor-pointer"
                       >
-                        All Albums
+                        {pageCopy.allAlbumsBreadcrumbLabel}
                       </button>
                       <Icon name="chevronRight" size={14} />
                       <span className="text-[var(--gold-text)]">{activeAlbum.title}</span>
@@ -266,7 +272,7 @@ export const GalleryPage: React.FC = () => {
                     className="btn-ghost shrink-0"
                   >
                     <Icon name="chevronLeft" size={18} />
-                    <span>Back to Albums</span>
+                    <span>{pageCopy.backToAlbumsLabel}</span>
                   </button>
                 </div>
 
@@ -306,7 +312,11 @@ export const GalleryPage: React.FC = () => {
               </div>
             )
           ) : (
-            <GalleryVideoGrid videos={filteredVideos} onSelectVideo={setSelectedVideo} />
+            <GalleryVideoGrid
+              videos={filteredVideos}
+              copy={pageCopy.videos}
+              onSelectVideo={setSelectedVideo}
+            />
           )}
         </div>
       </section>
@@ -321,7 +331,11 @@ export const GalleryPage: React.FC = () => {
       )}
 
       {selectedVideo && (
-        <GalleryVideoModal selectedVideo={selectedVideo} onClose={() => setSelectedVideo(null)} />
+        <GalleryVideoModal
+          selectedVideo={selectedVideo}
+          copy={pageCopy.videos}
+          onClose={() => setSelectedVideo(null)}
+        />
       )}
     </div>
   );

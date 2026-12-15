@@ -3,14 +3,20 @@ import { Icon } from "../../components/Icons";
 import { VerifyBadge } from "../../components/VerifyBadge";
 import { WebpImage } from "../../components/WebpImage";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
-import type { GalleryVideo } from "../../services/contentService";
+import type { GalleryPageCopy, GalleryVideo } from "../../services/contentService";
+import { isSafeUrl } from "../../utils/url";
 
 interface GalleryVideoModalProps {
   selectedVideo: GalleryVideo;
+  copy: GalleryPageCopy["videos"];
   onClose: () => void;
 }
 
-export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVideo, onClose }) => {
+export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({
+  selectedVideo,
+  copy,
+  onClose,
+}) => {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -26,7 +32,7 @@ export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVi
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Close video preview"
+        aria-label={copy.closeAriaLabel}
         onClick={onClose}
         className="fixed inset-0 bg-transparent cursor-default"
       />
@@ -51,7 +57,7 @@ export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVi
             type="button"
             onClick={onClose}
             className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] grid place-items-center cursor-pointer transition-colors"
-            aria-label="Close video preview"
+            aria-label={copy.closeAriaLabel}
           >
             <Icon name="close" size={18} />
           </button>
@@ -74,17 +80,19 @@ export const GalleryVideoModal: React.FC<GalleryVideoModalProps> = ({ selectedVi
             {selectedVideo.description}
           </p>
           <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-            <a
-              href={selectedVideo.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
-            >
-              <span>Open Official Archive</span>
-              <Icon name="external" size={16} />
-            </a>
+            {isSafeUrl(selectedVideo.videoUrl) && (
+              <a
+                href={selectedVideo.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+              >
+                <span>{copy.openArchiveLabel}</span>
+                <Icon name="external" size={16} />
+              </a>
+            )}
             <button type="button" onClick={onClose} className="btn-ghost !text-white">
-              <span>Close</span>
+              <span>{copy.closeLabel}</span>
             </button>
           </div>
         </div>

@@ -14,6 +14,7 @@ import { HomePage } from "./pages/HomePage";
 import { NewsPage } from "./pages/NewsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RouterProvider, useRouter } from "./router";
+import { readSetting, saveSetting } from "./utils/storage";
 
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
@@ -21,13 +22,13 @@ const AdminPage = lazy(() => import("./pages/AdminPage"));
 const AppContent = () => {
   const { pathname } = useRouter();
   const [theme, setTheme] = useState<"dark" | "light">(() => {
-    const savedTheme = window.localStorage.getItem("sdwa-theme");
+    const savedTheme = readSetting("sdwa-theme");
     return savedTheme === "light" ? "light" : "dark";
   });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("sdwa-theme", theme);
+    saveSetting("sdwa-theme", theme);
   }, [theme]);
 
   const toggleTheme = () => {

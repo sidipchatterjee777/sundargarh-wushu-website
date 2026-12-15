@@ -1,4 +1,4 @@
-import type { DojoItem, DojoPageNotes, LocalityOption } from "../types/sdwa";
+import type { DojoItem, DojoPageNotes, DojosPageCopy, LocalityOption } from "../types/sdwa";
 import { ASSETS } from "./assets";
 
 export const DOJO_LOCALITIES: LocalityOption[] = [
@@ -138,4 +138,33 @@ export const DOJO_PAGE_NOTES: DojoPageNotes = {
   checklistBody:
     "Before enrolling, confirm your club enters athletes in WAO-sanctioned State Championships and maintains active WAI Athlete Portal registrations. Unverified block schedules can be confirmed via our Contact page or WAO Bhubaneswar.",
   checklistCtaLabel: "Verify a Club or Block Hub",
+};
+
+export const DOJOS_PAGE_COPY: DojosPageCopy = {
+  header: {
+    kicker: "Sundargarh Training Network",
+    title: "Explore",
+    accentWord: "Dojos & Block Hubs",
+    description:
+      "Locate SDWA-affiliated Wushu clubs in Rourkela and grassroots school/block training hubs across Rajgangpur, Panposh, and Talasara.",
+    currentPage: "Explore Dojos",
+  },
+  loadingLabel: "Loading dojos and block hubs...",
+  errorLabel: "Unable to load dojos.",
+  filterAriaLabel: "Filter dojos by Sundargarh block",
+  allTabLabel: "All",
+  showingPrefix: "Showing",
+  centreSingular: "training centre",
+  centrePlural: "training centres",
+  branchPrefix: "Branch:",
+  facultyLabel: "Faculty",
+  credentialLabel: "Credential",
+  disciplinesLabel: "Disciplines",
+  phoneLabel: "Phone",
+  emailLabel: "Email",
+  contactLabel: "Contact",
+  contactComingSoonLabel: "Contact details coming soon",
+  locationLabel: "Location",
+  openMapLabel: "Open Map",
+  enquireLabel: "Enquire",
 };

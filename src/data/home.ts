@@ -30,6 +30,7 @@ export const HERO_BANNER: HeroBannerInfo = {
   secondaryCtaLabel: "District Trials & Events",
   secondaryCtaPath: "/events",
   galleryCardLabel: "District Squad",
+  galleryCardCtaLabel: "Gallery",
   galleryCardImage: ASSETS.districtTeam,
   galleryCardAlt: "Sundargarh District Wushu team",
   eventsCardKicker: "Taolu · Sanda · District Trials",
@@ -37,6 +38,7 @@ export const HERO_BANNER: HeroBannerInfo = {
   eventsCardImage: ASSETS.wushuAction,
   eventsCardAlt: "Wushu athlete executing airborne Gunshu routine",
   achievementsCardLabel: "National Games Bronze",
+  achievementsCardCtaLabel: "Full Roll of Honour",
   achievementsCardImage: ASSETS.riyaMedal,
   achievementsCardAlt: "Riya Thakur holding National Games medal",
 };
@@ -118,17 +120,7 @@ export const AFFILIATIONS: AffiliationItem[] = [
 
 export const CORPORATE_PARTNERS: CorporatePartner[] = [];
 
-export const TESTIMONIALS: TestimonialItem[] = [
-  {
-    id: "test-parent-rajgangpur",
-    name: "Parent Representative (Rajgangpur Hub)",
-    role: "Sub-Junior Athlete Guardian",
-    affiliation: "Rajgangpur School & Block Pathway",
-    quote:
-      "Clear weigh-in guidelines, MBBS medical checks, and affiliated Rourkela coaching desks help parents trust the safety and fairness of District Selection Trials.",
-    verified: false,
-  },
-];
+export const TESTIMONIALS: TestimonialItem[] = [];
 
 export const HOME_SECTIONS_COPY: HomeSectionsCopy = {
   spotlight: {
