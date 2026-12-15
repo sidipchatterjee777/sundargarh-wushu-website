@@ -1,17 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
-import emblem from "../assets/sdwa/emblem.png";
-import { useAuth } from "../context/AuthContext";
-import {
-  CONTACT_DETAILS,
-  EVENTS,
-  FOOTER_INFO,
-  NEWS_ARTICLES,
-  NEWS_TICKER_CONFIG,
-  TOPBAR_INFO,
-} from "../data/sdwaData";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDialogFocus } from "../hooks/useDialogFocus";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, NAV_ITEMS, useRouter } from "../router";
+import { getShellContent } from "../services/contentService";
 import { Icon } from "./Icons";
-import { VerifyBadge } from "./VerifyBadge";
+import { SiteFooter } from "./SiteFooter";
 
 interface LayoutProps {
   theme: "dark" | "light";
@@ -28,60 +21,78 @@ interface TickerEntry {
 
 export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }) => {
   const { pathname } = useRouter();
-  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState("Share");
   const [tickerPaused, setTickerPaused] = useState(false);
   const [tickerDismissed, setTickerDismissed] = useState(false);
+  const shareTimerRef = useRef<number | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement | null>(null);
+  const { data: shellData } = useAsyncData(getShellContent);
 
   const tickerItems = useMemo<TickerEntry[]>(() => {
-    const newsItems: TickerEntry[] = NEWS_ARTICLES.filter((article) => !article.isHidden).map(
-      (article) => ({
+    if (!shellData) return [];
+    const newsItems: TickerEntry[] = shellData.newsArticles
+      .filter((article) => !article.isHidden)
+      .map((article) => ({
         id: `news-${article.id}`,
         tag: article.date,
         label: article.title,
         to: "/news",
-      }),
-    );
-    const eventItems: TickerEntry[] = EVENTS.filter((ev) => !ev.isHidden && ev.isFeatured).map(
-      (ev) => ({
+      }));
+    const eventItems: TickerEntry[] = shellData.events
+      .filter((ev) => !ev.isHidden && ev.isFeatured)
+      .map((ev) => ({
         id: `event-${ev.id}`,
         tag: ev.date,
         label: ev.title,
         to: "/events",
-      }),
-    );
-    const extraItems: TickerEntry[] = NEWS_TICKER_CONFIG.extraAnnouncements.map(
-      (announcement, idx) => ({
-        id: `extra-${idx}`,
+      }));
+    const extraItems: TickerEntry[] = shellData.newsTickerConfig.extraAnnouncements.map(
+      (announcement) => ({
+        id: `extra-${announcement}`,
         tag: "Notice",
         label: announcement,
         to: "/news",
       }),
     );
     return [...eventItems, ...newsItems, ...extraItems];
-  }, []);
+  }, [shellData]);
 
   const showTicker =
-    NEWS_TICKER_CONFIG.enabled && !tickerDismissed && tickerItems.length > 0;
+    Boolean(shellData?.newsTickerConfig.enabled) && !tickerDismissed && tickerItems.length > 0;
 
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+  }
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+
+  useDialogFocus({
+    isOpen: menuOpen,
+    containerRef: drawerRef,
+    initialFocusRef: drawerCloseRef,
+    onClose: closeMenu,
+  });
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+  }, []);
 
   const shareWebsite = async () => {
     const shareData = {
-      title: TOPBAR_INFO.shareTitle,
-      text: TOPBAR_INFO.shareText,
+      title: shellData?.topbarInfo.shareTitle ?? "Sundargarh District Wushu Association (SDWA)",
+      text:
+        shellData?.topbarInfo.shareText ??
+        "Explore Wushu training dojos, selection trials, achievements, and news across Sundargarh.",
       url: window.location.href,
     };
 
@@ -96,23 +107,30 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
     } catch {
       setShareStatus("Share");
     }
-    window.setTimeout(() => setShareStatus("Share"), 2000);
+
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareStatus("Share");
+      shareTimerRef.current = null;
+    }, 2000);
   };
 
   return (
     <div className="site-shell" data-theme={theme}>
       <div className="topbar-wrap">
-        {showTicker && (
+        {showTicker && shellData && (
           <div className="news-ticker-bar" role="region" aria-label="SDWA latest bulletins">
-            <span className="shrink-0 rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#041126]">
-              {NEWS_TICKER_CONFIG.badge}
+            <span className="shrink-0 rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--on-gold)]">
+              {shellData.newsTickerConfig.badge}
             </span>
 
             <div className="news-ticker-viewport">
               <div className={`news-ticker-track${tickerPaused ? " is-paused" : ""}`}>
                 {[0, 1].map((pass) => (
                   <div
-                    key={pass}
+                    key={pass === 0 ? "ticker-primary" : "ticker-loop"}
                     aria-hidden={pass === 1 ? "true" : undefined}
                     className="inline-flex items-center gap-6"
                   >
@@ -159,13 +177,21 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
         )}
 
         <header className="topbar">
-          <Link className="brand" to="/" aria-label={TOPBAR_INFO.brandAriaLabel}>
-            <span className="brand-mark">
-              <img src={emblem} alt="SDWA Emblem" />
-            </span>
+          <Link
+            className="brand"
+            to="/"
+            aria-label={
+              shellData?.topbarInfo.brandAriaLabel ?? "Sundargarh District Wushu Association Home"
+            }
+          >
+            {shellData?.emblem && (
+              <span className="brand-mark">
+                <img src={shellData.emblem} alt="SDWA Emblem" />
+              </span>
+            )}
             <span className="brand-copy">
-              <strong>{TOPBAR_INFO.brandTitle}</strong>
-              <small>{TOPBAR_INFO.brandSubtitle}</small>
+              <strong>{shellData?.topbarInfo.brandTitle ?? "Sundargarh District"}</strong>
+              <small>{shellData?.topbarInfo.brandSubtitle ?? "Wushu Association"}</small>
             </span>
           </Link>
 
@@ -205,8 +231,8 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
               <Icon name="share" size={18} />
               <span>{shareStatus}</span>
             </button>
-            <Link className="nav-cta" to={TOPBAR_INFO.ctaPath}>
-              <span>{TOPBAR_INFO.ctaLabel}</span>
+            <Link className="nav-cta" to={shellData?.topbarInfo.ctaPath ?? "/dojos"}>
+              <span>{shellData?.topbarInfo.ctaLabel ?? "Join a Dojo"}</span>
               <Icon name="arrow" size={16} />
             </Link>
             <button
@@ -229,21 +255,31 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
             onClick={() => setMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="mobile-drawer" aria-label="Mobile navigation drawer">
+          <aside
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation drawer"
+            className="mobile-drawer"
+          >
             <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
               <div className="brand">
-                <span className="brand-mark">
-                  <img src={emblem} alt="" />
-                </span>
+                {shellData?.emblem && (
+                  <span className="brand-mark">
+                    <img src={shellData.emblem} alt="" />
+                  </span>
+                )}
                 <span className="brand-copy">
-                  <strong>{TOPBAR_INFO.drawerBrandTitle}</strong>
-                  <small>{TOPBAR_INFO.drawerBrandSubtitle}</small>
+                  <strong>{shellData?.topbarInfo.drawerBrandTitle ?? "SDWA"}</strong>
+                  <small>{shellData?.topbarInfo.drawerBrandSubtitle ?? "Navigation"}</small>
                 </span>
               </div>
               <button
+                ref={drawerCloseRef}
                 type="button"
                 className="header-icon-button"
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 aria-label="Close navigation menu"
               >
                 <Icon name="close" size={20} />
@@ -259,7 +295,7 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
                     to={item.path}
                     className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                       isActive
-                        ? "bg-[var(--gold)] text-[#041126]"
+                        ? "bg-[var(--gold)] text-[var(--on-gold)]"
                         : "text-[var(--text-main)] hover:bg-white/10"
                     }`}
                     aria-current={isActive ? "page" : undefined}
@@ -272,12 +308,20 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
             </nav>
 
             <div className="mt-auto pt-4 border-t border-[var(--line)] flex flex-col gap-3">
-              <Link className="btn-primary w-full" to={TOPBAR_INFO.drawerPrimaryCtaPath}>
-                <span>{TOPBAR_INFO.drawerPrimaryCtaLabel}</span>
+              <Link
+                className="btn-primary w-full"
+                to={shellData?.topbarInfo.drawerPrimaryCtaPath ?? "/events"}
+              >
+                <span>{shellData?.topbarInfo.drawerPrimaryCtaLabel ?? "District Trials 2027"}</span>
                 <Icon name="arrow" size={16} />
               </Link>
-              <Link className="btn-ghost w-full" to={TOPBAR_INFO.drawerSecondaryCtaPath}>
-                <span>{TOPBAR_INFO.drawerSecondaryCtaLabel}</span>
+              <Link
+                className="btn-ghost w-full"
+                to={shellData?.topbarInfo.drawerSecondaryCtaPath ?? "/contact"}
+              >
+                <span>
+                  {shellData?.topbarInfo.drawerSecondaryCtaLabel ?? "Contact Secretariat"}
+                </span>
               </Link>
             </div>
           </aside>
@@ -286,89 +330,7 @@ export const Layout: React.FC<LayoutProps> = ({ theme, onToggleTheme, children }
 
       <main className="page-main sdwa-atmosphere">{children}</main>
 
-      <footer className="sdwa-footer">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
-            <div className="lg:col-span-4 space-y-4">
-              <Link to="/" className="footer-brand">
-                <span className="brand-mark">
-                  <img src={emblem} alt={FOOTER_INFO.brandEmblemAlt} />
-                </span>
-                <div>
-                  <strong className="text-white">{FOOTER_INFO.brandTitle}</strong>
-                  <small>{FOOTER_INFO.brandSubtitle}</small>
-                </div>
-              </Link>
-              <p className="text-sm text-[#9ba8bb] leading-relaxed max-w-sm">
-                {FOOTER_INFO.description}
-              </p>
-              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
-                {FOOTER_INFO.motto}
-              </p>
-            </div>
-
-            <div className="lg:col-span-4">
-              <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)] mb-4">
-                {FOOTER_INFO.exploreHeading}
-              </h3>
-              <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm font-semibold text-[#cbd5e1]">
-                {NAV_ITEMS.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`hover:text-[var(--gold)] transition-colors ${
-                      pathname === item.path ? "text-[var(--gold)]" : ""
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 space-y-4">
-              <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
-                {FOOTER_INFO.governanceHeading}
-              </h3>
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 space-y-2 text-xs text-[#cbd5e1]">
-                <div className="flex items-center justify-between gap-2">
-                  <strong className="text-white">{FOOTER_INFO.secretariatTitle}</strong>
-                  <VerifyBadge />
-                </div>
-                <p className="text-[#9ba8bb]">{FOOTER_INFO.secretariatNote}</p>
-                <p className="pt-1 border-t border-white/10">
-                  <strong className="text-white">{FOOTER_INFO.waoOfficeLabel}</strong>{" "}
-                  {[
-                    CONTACT_DETAILS.waoAddress,
-                    CONTACT_DETAILS.waoPhones[0]?.display,
-                    CONTACT_DETAILS.waoEmail,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-                  <span className="text-[#9ba8bb]">ERP Governance Desk</span>
-                  <Link
-                    to={user ? "/admin" : "/login"}
-                    className="inline-flex items-center gap-1.5 font-extrabold text-[var(--gold)] hover:underline"
-                  >
-                    <Icon name="shield" size={13} />
-                    <span>{user ? "Admin Portal" : "Staff Sign-In"}</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs uppercase tracking-[0.1em] text-[#8594aa]">
-            <span>{FOOTER_INFO.affiliationsLine}</span>
-            <span>{FOOTER_INFO.locationLine}</span>
-          </div>
-          <div className="mt-3 text-[11px] text-[#66758b]">
-            © {new Date().getFullYear()} {FOOTER_INFO.disclaimerText}
-          </div>
-        </div>
-      </footer>
+      <SiteFooter pathname={pathname} shellData={shellData} />
     </div>
   );
 };

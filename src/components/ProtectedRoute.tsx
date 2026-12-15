@@ -8,10 +8,7 @@ interface ProtectedRouteProps {
   requiredPermission?: string;
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
-  children,
-  requiredPermission,
-}) => {
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredPermission }) => {
   const { user, isLoading, hasPermission } = useAuth();
   const { navigate } = useRouter();
 
@@ -50,9 +47,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           </div>
           <h1 className="text-2xl font-extrabold">Access Restricted</h1>
           <p className="text-sm text-[var(--muted)] leading-relaxed">
-            Your assigned role (<strong className="text-[var(--text-main)]">{user.role.name}</strong>
-            ) does not include the <code>{requiredPermission}</code> permission required for this
-            view.
+            Your assigned role (
+            <strong className="text-[var(--text-main)]">{user.role.name}</strong>) does not include
+            the <code>{requiredPermission}</code> permission required for this view.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link to="/admin" className="btn-primary">

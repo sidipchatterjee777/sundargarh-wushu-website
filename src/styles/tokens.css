@@ -1,0 +1,80 @@
+:root {
+  --ink: #041126;
+  --ink-2: #091831;
+  --panel: rgba(255, 255, 255, 0.075);
+  --panel-strong: rgba(255, 255, 255, 0.11);
+  --gold: #ffbf2f;
+  --gold-pale: #ffd66c;
+  --gold-deep: #f3aa16;
+  --gold-panel-start: #ffd45f;
+  --red: #9d183f;
+  --red-ring: #9a2444;
+  --line: rgba(255, 255, 255, 0.16);
+  --muted: #9ba8bb;
+  --text-main: #ffffff;
+  --text-soft: #d0d8e3;
+  --gold-text: #ffbf2f;
+
+  /* Brand surfaces & contrast-safe ink tokens */
+  --on-gold: #041126;
+  --on-dark: #ffffff;
+  --on-dark-soft: #cbd5e1;
+  --on-dark-muted: #9ba8bb;
+  --on-dark-subtle: #8594aa;
+  --on-dark-faint: #66758b;
+  --hero-subtitle: #dce4f0;
+  --surface-deep: #06142b;
+  --surface-deep-2: #07162f;
+  --surface-deep-3: #030b19;
+  --surface-card-dark: rgba(7, 21, 43, 0.88);
+  --surface-modal-backdrop: rgba(2, 9, 23, 0.88);
+  --surface-light-well: #f8f8f6;
+  --surface-emblem-well: #f0e6d5;
+
+  /* Alert & status tokens */
+  --danger-border: rgba(157, 24, 63, 0.6);
+  --danger-bg: rgba(157, 24, 63, 0.15);
+  --danger-text: #fecdd3;
+  --danger-icon: #fda4af;
+  --success-border: rgba(52, 211, 153, 0.4);
+  --success-bg: rgba(16, 185, 129, 0.15);
+  --success-text: #a7f3d0;
+  --success-icon: #6ee7b7;
+
+  /* Medal palette tokens */
+  --medal-silver-bg: #e2e8f0;
+  --medal-silver-ink: #0f172a;
+  --medal-bronze-bg: #b45309;
+  --medal-silver-text: #cbd5e1;
+  --medal-bronze-text: #f59e0b;
+  --medal-pioneer-text: #f472b6;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ink: #eef2f6;
+  --ink-2: #e5ebf2;
+  --panel: rgba(255, 255, 255, 0.68);
+  --panel-strong: rgba(255, 255, 255, 0.86);
+  --line: rgba(22, 43, 70, 0.16);
+  --muted: #607084;
+  --text-main: #102039;
+  --text-soft: #34465d;
+  --gold-text: #966400;
+
+  --danger-border: rgba(157, 24, 63, 0.42);
+  --danger-bg: rgba(157, 24, 63, 0.09);
+  --danger-text: #881337;
+  --danger-icon: #9d183f;
+  --success-border: rgba(5, 150, 105, 0.38);
+  --success-bg: rgba(16, 185, 129, 0.14);
+  --success-text: #065f46;
+  --success-icon: #047857;
+
+  --medal-silver-text: #475569;
+  --medal-bronze-text: #b45309;
+  --medal-pioneer-text: #9d183f;
+
+  color-scheme: light;
+}

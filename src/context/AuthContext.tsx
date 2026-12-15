@@ -5,7 +5,7 @@ import {
   loginRequest,
   logoutRequest,
   type AuthUser,
-} from "../lib/api";
+} from "../services/authService";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -30,7 +30,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(response.user);
       return response.user;
     } catch (err) {
-      if (err instanceof ApiError && (err.status === 401 || err.status === 403 || err.status === 0)) {
+      if (
+        err instanceof ApiError &&
+        (err.status === 401 || err.status === 403 || err.status === 0)
+      ) {
         setUser(null);
         return null;
       }
@@ -42,8 +45,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
-    void refreshUser();
-  }, [refreshUser]);
+    let cancelled = false;
+    getCurrentUserRequest()
+      .then((response) => {
+        if (!cancelled) setUser(response.user);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
     const response = await loginRequest(email, password);

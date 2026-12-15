@@ -1,0 +1,194 @@
+/* Hero 3D Featured Carousel & Preview Modal */
+.sdwa-carousel-stage {
+  position: relative;
+  height: 260px;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 640px) {
+  .sdwa-carousel-stage {
+    height: 320px;
+  }
+}
+
+@media (min-width: 768px) {
+  .sdwa-carousel-stage {
+    height: 356px;
+  }
+}
+
+.sdwa-carousel-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(72%, 290px);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition:
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms ease,
+    filter 500ms ease,
+    box-shadow 500ms ease,
+    border-color 500ms ease;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 640px) {
+  .sdwa-carousel-card {
+    width: min(54%, 410px);
+  }
+}
+
+@media (min-width: 768px) {
+  .sdwa-carousel-card {
+    width: min(50%, 460px);
+  }
+}
+
+.sdwa-carousel-card[data-pos="center"] {
+  transform: translate3d(-50%, -50%, 60px) scale(1) rotateY(0deg);
+  opacity: 1;
+  filter: brightness(1) saturate(1.04);
+  border-color: rgba(255, 191, 47, 0.62);
+  box-shadow:
+    0 28px 65px -12px rgba(2, 8, 20, 0.85),
+    0 0 0 1px rgba(255, 191, 47, 0.25),
+    0 0 40px -10px rgba(157, 24, 63, 0.38);
+}
+
+.sdwa-carousel-card[data-pos="center"]:hover {
+  transform: translate3d(-50%, calc(-50% - 4px), 68px) scale(1.015) rotateY(0deg);
+  border-color: rgba(255, 191, 47, 0.85);
+}
+
+.sdwa-carousel-card[data-pos="left"] {
+  transform: translate3d(calc(-50% - 26%), -50%, -40px) scale(0.74) rotateY(15deg);
+  opacity: 0.72;
+  filter: brightness(0.72) saturate(0.88);
+  box-shadow: 0 18px 42px -10px rgba(2, 8, 20, 0.72);
+}
+
+.sdwa-carousel-card[data-pos="right"] {
+  transform: translate3d(calc(-50% + 26%), -50%, -40px) scale(0.74) rotateY(-15deg);
+  opacity: 0.72;
+  filter: brightness(0.72) saturate(0.88);
+  box-shadow: 0 18px 42px -10px rgba(2, 8, 20, 0.72);
+}
+
+@media (min-width: 640px) {
+  .sdwa-carousel-card[data-pos="left"] {
+    transform: translate3d(calc(-50% - 46%), -50%, -50px) scale(0.78) rotateY(15deg);
+  }
+  .sdwa-carousel-card[data-pos="right"] {
+    transform: translate3d(calc(-50% + 46%), -50%, -50px) scale(0.78) rotateY(-15deg);
+  }
+}
+
+@media (min-width: 768px) {
+  .sdwa-carousel-card[data-pos="left"] {
+    transform: translate3d(calc(-50% - 52%), -50%, -60px) scale(0.8) rotateY(14deg);
+  }
+  .sdwa-carousel-card[data-pos="right"] {
+    transform: translate3d(calc(-50% + 52%), -50%, -60px) scale(0.8) rotateY(-14deg);
+  }
+}
+
+.sdwa-carousel-card[data-pos="left"]:hover,
+.sdwa-carousel-card[data-pos="right"]:hover {
+  opacity: 0.92;
+  filter: brightness(0.92) saturate(1);
+  border-color: rgba(255, 191, 47, 0.45);
+}
+
+@keyframes sdwa-modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sdwa-modal-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sdwa-modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sdwa-modal-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+}
+
+.sdwa-hero-modal-backdrop.is-open {
+  animation: sdwa-modal-backdrop-in 220ms ease-out forwards;
+}
+
+.sdwa-hero-modal-backdrop.is-closing {
+  animation: sdwa-modal-backdrop-out 200ms ease-in forwards;
+}
+
+.sdwa-hero-modal-panel.is-open {
+  animation: sdwa-modal-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sdwa-hero-modal-panel.is-closing {
+  animation: sdwa-modal-panel-out 200ms ease-in forwards;
+}
+
+.sdwa-carousel-aura {
+  background: radial-gradient(
+    circle,
+    rgba(255, 191, 47, 0.22) 0%,
+    rgba(157, 24, 63, 0.24) 55%,
+    transparent 100%
+  );
+}
+
+.sdwa-carousel-overlay-active {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 17, 38, 0.06) 0%,
+    rgba(4, 17, 38, 0.32) 55%,
+    rgba(4, 17, 38, 0.88) 100%
+  );
+}
+
+.sdwa-carousel-overlay-idle {
+  background: linear-gradient(180deg, rgba(4, 17, 38, 0.22) 0%, rgba(4, 17, 38, 0.82) 100%);
+}
+
+.sdwa-modal-accent-bar {
+  background: linear-gradient(90deg, var(--red) 0%, var(--gold) 50%, var(--red) 100%);
+}
+
+.sdwa-modal-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 17, 38, 0.22) 0%,
+    rgba(6, 20, 43, 0.18) 45%,
+    var(--surface-deep) 100%
+  );
+}

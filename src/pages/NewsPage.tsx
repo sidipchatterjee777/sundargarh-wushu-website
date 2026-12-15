@@ -1,34 +1,30 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ASSETS,
-  NEWS_ARTICLES,
-  NEWS_CATEGORIES,
-  type NewsArticle,
-  type NewsCategory,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link } from "../router";
+import { getNewsContent, type NewsArticle, type NewsCategory } from "../services/contentService";
+import { NewsArticleModal } from "./news/NewsArticleModal";
 
 export const NewsPage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getNewsContent);
   const [category, setCategory] = useState<NewsCategory>("All");
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
 
-  useEffect(() => {
-    if (!selectedArticle) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedArticle(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedArticle]);
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading news and circulars..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load news updates."} onRetry={retry} />;
+  }
 
-  const visibleArticles = NEWS_ARTICLES.filter((item) => !item.isHidden);
-  const visibleCategories = NEWS_CATEGORIES.filter((cat) => !cat.isHidden).map(
-    (cat) => cat.label,
-  );
+  const visibleArticles = data.newsArticles.filter((item) => !item.isHidden);
+  const visibleCategories = data.newsCategories
+    .filter((cat) => !cat.isHidden)
+    .map((cat) => cat.label);
   const newsFilters: NewsCategory[] = ["All", ...visibleCategories];
 
   const effectiveCategory: NewsCategory = newsFilters.includes(category) ? category : "All";
@@ -46,7 +42,7 @@ export const NewsPage: React.FC = () => {
         accentWord="Official Circulars"
         description="Chronological updates from Sundargarh District Wushu Association, Odisha State Championships, National Games coverage, and WAO governance directives."
         currentPage="News"
-        backdropImage={ASSETS.riyaMedal}
+        backdropImage={data.backdropImage}
       />
 
       <section className="py-12 md:py-16">
@@ -95,7 +91,7 @@ export const NewsPage: React.FC = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                   <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#ffbf2f] px-3 py-1 text-[11px] font-extrabold text-[#041126]">
+                    <span className="rounded-full bg-[var(--gold)] px-3 py-1 text-[11px] font-extrabold text-[var(--on-gold)]">
                       {article.date}
                     </span>
                     <span className="rounded-full bg-black/70 border border-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
@@ -154,73 +150,11 @@ export const NewsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Article Detail Modal */}
       {selectedArticle && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedArticle.title}
-          onClick={() => setSelectedArticle(null)}
-        >
-          <article
-            className="relative w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[#07162f] text-white overflow-hidden shadow-2xl my-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="aspect-[16/9] w-full relative overflow-hidden">
-              <WebpImage
-                src={selectedArticle.image}
-                alt={selectedArticle.title}
-                priority
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07162f] via-black/35 to-transparent" />
-              <button
-                type="button"
-                onClick={() => setSelectedArticle(null)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[#ffbf2f] hover:text-[#041126] grid place-items-center cursor-pointer transition-colors"
-                aria-label="Close article"
-              >
-                <Icon name="close" size={18} />
-              </button>
-              <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#ffbf2f] px-3 py-1 text-xs font-extrabold text-[#041126]">
-                  {selectedArticle.date}
-                </span>
-                <span className="rounded-full bg-black/70 border border-white/25 px-3 py-1 text-xs font-bold text-white">
-                  {selectedArticle.category}
-                </span>
-                {!selectedArticle.verified && <VerifyBadge />}
-              </div>
-            </div>
-
-            <div className="p-6 sm:p-8 space-y-4">
-              <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#ffbf2f]">
-                {selectedArticle.tag}
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-                {selectedArticle.title}
-              </h2>
-
-              <div className="space-y-3 text-sm text-[#cbd5e1] leading-relaxed">
-                {selectedArticle.body.map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
-                ))}
-              </div>
-
-              <div className="pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span className="text-xs text-[#9ba8bb]">{selectedArticle.sourceNote}</span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedArticle(null)}
-                  className="btn-primary"
-                >
-                  <span>Close Article</span>
-                </button>
-              </div>
-            </div>
-          </article>
-        </div>
+        <NewsArticleModal
+          selectedArticle={selectedArticle}
+          onClose={() => setSelectedArticle(null)}
+        />
       )}
     </div>
   );

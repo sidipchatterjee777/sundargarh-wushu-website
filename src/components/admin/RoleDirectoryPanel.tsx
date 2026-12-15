@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ApiError, fetchAdminRoles, type AdminRoleRecord } from "../../lib/api";
+import { ApiError, fetchAdminRoles, type AdminRoleRecord } from "../../services/adminService";
 import { Icon } from "../Icons";
 
 export const RoleDirectoryPanel: React.FC = () => {
@@ -26,8 +26,27 @@ export const RoleDirectoryPanel: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    void loadRoles();
-  }, [loadRoles]);
+    let cancelled = false;
+    fetchAdminRoles()
+      .then((res) => {
+        if (cancelled) return;
+        setRoles(res.roles);
+        setSelectedRoleId((prev) =>
+          prev && res.roles.some((r) => r.id === prev) ? prev : (res.roles[0]?.id ?? null),
+        );
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setErrorMessage(err instanceof ApiError ? err.message : "Failed to load RBAC roles.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const selectedRole = roles.find((r) => r.id === selectedRoleId) ?? null;
   const query = permissionFilter.trim().toLowerCase();
@@ -58,9 +77,9 @@ export const RoleDirectoryPanel: React.FC = () => {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-[#9d183f]/60 bg-[#9d183f]/15 px-4 py-3 text-xs sm:text-sm font-semibold text-[#fecdd3] flex items-start gap-2.5"
+          className="sdwa-alert-error rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
         >
-          <Icon name="info" size={16} className="shrink-0 mt-0.5 text-[#fda4af]" />
+          <Icon name="info" size={16} className="shrink-0 mt-0.5 sdwa-alert-error-icon" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -80,7 +99,9 @@ export const RoleDirectoryPanel: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedRoleId(role.id)}
                   className={`sdwa-card w-full p-5 text-left transition-all cursor-pointer ${
-                    isSelected ? "border-[var(--gold)] bg-[var(--gold)]/10" : "hover:border-white/30"
+                    isSelected
+                      ? "border-[var(--gold)] bg-[var(--gold)]/10"
+                      : "hover:border-white/30"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">

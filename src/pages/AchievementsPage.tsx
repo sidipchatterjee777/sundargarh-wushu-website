@@ -1,36 +1,50 @@
 import React, { useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { WebpImage } from "../components/WebpImage";
+import { useAsyncData } from "../hooks/useAsyncData";
+import { Link } from "../router";
 import {
-  ACHIEVEMENT_CATEGORIES,
-  ACHIEVEMENT_SPOTLIGHT,
-  ACHIEVEMENTS,
-  ASSETS,
+  getAchievementsContent,
   getAchievementStats,
   getMedalTallyByTier,
   type AchievementCategory,
   type AchievementRecord,
   type AchievementTier,
-} from "../data/sdwaData";
-import { Link } from "../router";
+} from "../services/contentService";
 
 const medalBadgeStyle = (medal: AchievementRecord["medal"]): string => {
   switch (medal) {
     case "Gold":
-      return "bg-[#ffbf2f] text-[#041126]";
+      return "sdwa-medal-gold";
     case "Silver":
-      return "bg-[#e2e8f0] text-[#0f172a]";
+      return "sdwa-medal-silver";
     case "Bronze":
-      return "bg-[#b45309] text-white";
+      return "sdwa-medal-bronze";
     case "Pioneer":
-      return "bg-[#9d183f] text-white";
+      return "sdwa-medal-pioneer";
   }
 };
 
 export const AchievementsPage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getAchievementsContent);
   const [filter, setFilter] = useState<AchievementCategory>("All");
   const [tierFilter, setTierFilter] = useState<"All" | AchievementTier>("All");
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading roll of honour..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load achievements."} onRetry={retry} />;
+  }
+
+  const {
+    backdropImage,
+    achievementCategories: ACHIEVEMENT_CATEGORIES,
+    achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
+    achievements: ACHIEVEMENTS,
+  } = data;
 
   const visibleAchievements = ACHIEVEMENTS.filter((item) => !item.isHidden);
   const stats = getAchievementStats(visibleAchievements);
@@ -46,9 +60,7 @@ export const AchievementsPage: React.FC = () => {
   const achievementFilters: AchievementCategory[] =
     visibleAchievements.length > 0 ? ["All", ...activeCategoryLabels] : [];
 
-  const effectiveFilter: AchievementCategory = achievementFilters.includes(filter)
-    ? filter
-    : "All";
+  const effectiveFilter: AchievementCategory = achievementFilters.includes(filter) ? filter : "All";
 
   const activeTiers = tierTallies.map((t) => t.tier);
   const effectiveTierFilter: "All" | AchievementTier =
@@ -63,12 +75,12 @@ export const AchievementsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        kicker="Verified Sundargarh Roll of Honour"
+        kicker="Sundargarh Roll of Honour"
         title="Championship"
         accentWord="Achievements"
         description="Celebrating Sundargarh Wushu athletes who have represented Odisha and won medals at the National Games, National Championships, and Odisha State Championships."
         currentPage="Achievements"
-        backdropImage={ASSETS.nationalGamesTeam}
+        backdropImage={backdropImage}
       />
 
       <section className="py-12 md:py-16">
@@ -88,7 +100,7 @@ export const AchievementsPage: React.FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                   <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#ffbf2f]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
                         {featuredRecord.event} · {featuredRecord.year}
                       </span>
                       <p className="text-sm font-extrabold text-white">
@@ -167,9 +179,7 @@ export const AchievementsPage: React.FC = () => {
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
                     Roll of Honour
                   </span>
-                  <strong className="mt-1 block text-2xl font-extrabold">
-                    {stats.totalCount}
-                  </strong>
+                  <strong className="mt-1 block text-2xl font-extrabold">{stats.totalCount}</strong>
                   <span className="text-[11px] text-[var(--muted)]">Taolu &amp; Sanda Combat</span>
                 </div>
               </div>
@@ -182,7 +192,7 @@ export const AchievementsPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold-text)]">
-                    Auto-Calculated From Verified Records
+                    Auto-Calculated From Listed Records
                   </span>
                   <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
                     Medal Tally by Competition Tier
@@ -224,19 +234,27 @@ export const AchievementsPage: React.FC = () => {
                       </div>
                       <div className="grid grid-cols-4 gap-2 text-center text-xs">
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#ffbf2f]">Gold</span>
+                          <span className="block text-[10px] font-bold text-[var(--gold-text)]">
+                            Gold
+                          </span>
                           <strong className="text-base font-extrabold">{tally.gold}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#cbd5e1]">Silver</span>
+                          <span className="block text-[10px] font-bold text-[var(--medal-silver-text)]">
+                            Silver
+                          </span>
                           <strong className="text-base font-extrabold">{tally.silver}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#f59e0b]">Bronze</span>
+                          <span className="block text-[10px] font-bold text-[var(--medal-bronze-text)]">
+                            Bronze
+                          </span>
                           <strong className="text-base font-extrabold">{tally.bronze}</strong>
                         </div>
                         <div className="rounded-lg bg-white/5 p-2">
-                          <span className="block text-[10px] font-bold text-[#f472b6]">Pioneer</span>
+                          <span className="block text-[10px] font-bold text-[var(--medal-pioneer-text)]">
+                            Pioneer
+                          </span>
                           <strong className="text-base font-extrabold">{tally.pioneer}</strong>
                         </div>
                       </div>
@@ -276,8 +294,7 @@ export const AchievementsPage: React.FC = () => {
                 })}
               </div>
               <span className="text-xs font-bold text-[var(--muted)]">
-                Showing {filtered.length} verified{" "}
-                {filtered.length === 1 ? "honour" : "honours"}
+                Showing {filtered.length} {filtered.length === 1 ? "honour" : "honours"}
                 {effectiveTierFilter !== "All" ? ` · ${effectiveTierFilter} Tier` : ""}
               </span>
             </div>

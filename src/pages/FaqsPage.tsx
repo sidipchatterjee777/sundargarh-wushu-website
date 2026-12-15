@@ -1,21 +1,27 @@
 import React, { useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
-import { ASSETS, FAQS } from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link } from "../router";
+import { getFaqsContent } from "../services/contentService";
 
 export const FaqsPage: React.FC = () => {
-  const visibleFaqs = FAQS.filter((faq) => !faq.isHidden);
+  const { data, isLoading, error, retry } = useAsyncData(getFaqsContent);
+  const [openIds, setOpenIds] = useState<string[]>(["taolu-vs-sanda", "trial-documents"]);
 
-  const [openIds, setOpenIds] = useState<string[]>(() =>
-    [visibleFaqs[0]?.id, visibleFaqs[2]?.id].filter((id): id is string => Boolean(id)),
-  );
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading frequently asked questions..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load FAQs."} onRetry={retry} />;
+  }
+
+  const visibleFaqs = data.faqs.filter((faq) => !faq.isHidden);
 
   const toggleItem = (id: string) => {
-    setOpenIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+    setOpenIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
   const allExpanded = visibleFaqs.length > 0 && openIds.length === visibleFaqs.length;
@@ -28,7 +34,7 @@ export const FaqsPage: React.FC = () => {
         accentWord="Questions"
         description="Everything athletes and parents need to know about Taolu vs. Sanda, Sub-Junior/Junior/Senior age brackets, mandatory trial documents, qualification pathways, and joining a dojo in Sundargarh."
         currentPage="FAQs"
-        backdropImage={ASSETS.dojoOriginalPower}
+        backdropImage={data.backdropImage}
       />
 
       <section className="py-12 md:py-16">
@@ -78,7 +84,9 @@ export const FaqsPage: React.FC = () => {
 
                     <span
                       className={`w-9 h-9 rounded-full border border-[var(--line)] grid place-items-center shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 bg-[var(--gold)] text-[#041126] border-[var(--gold)]" : ""
+                        isOpen
+                          ? "rotate-180 bg-[var(--gold)] text-[var(--on-gold)] border-[var(--gold)]"
+                          : ""
                       }`}
                     >
                       <Icon name="chevron" size={18} />

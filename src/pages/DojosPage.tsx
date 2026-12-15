@@ -1,20 +1,34 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ASSETS,
-  DOJO_LOCALITIES,
-  DOJO_PAGE_NOTES,
-  DOJOS,
-  type DojoBlock,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, useRouter } from "../router";
+import { getDojosContent, type DojoBlock } from "../services/contentService";
 
 export const DojosPage: React.FC = () => {
   const { searchParams } = useRouter();
   const initialBlockParam = searchParams.get("block");
+  const { data, isLoading, error, retry } = useAsyncData(getDojosContent);
+
+  const [selectedBlock, setSelectedBlock] = useState<DojoBlock>("All");
+  const [prevBlockParam, setPrevBlockParam] = useState<string | null>(null);
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading Sundargarh dojos..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load dojos directory."} onRetry={retry} />;
+  }
+
+  const {
+    backdropImage,
+    dojoLocalities: DOJO_LOCALITIES,
+    dojoPageNotes: DOJO_PAGE_NOTES,
+    dojos: DOJOS,
+  } = data;
 
   const visibleDojos = DOJOS.filter((dojo) => !dojo.isHidden);
   const visibleFilterBlocks = DOJO_LOCALITIES.filter(
@@ -26,15 +40,12 @@ export const DojosPage: React.FC = () => {
   const isValidBlock = (val: string | null): val is DojoBlock =>
     !!val && blockFilters.includes(val as DojoBlock);
 
-  const [selectedBlock, setSelectedBlock] = useState<DojoBlock>(
-    isValidBlock(initialBlockParam) ? initialBlockParam : "All",
-  );
-
-  useEffect(() => {
+  if (initialBlockParam !== prevBlockParam) {
+    setPrevBlockParam(initialBlockParam);
     if (isValidBlock(initialBlockParam)) {
       setSelectedBlock(initialBlockParam);
     }
-  }, [initialBlockParam]);
+  }
 
   const filteredDojos =
     selectedBlock === "All"
@@ -49,7 +60,7 @@ export const DojosPage: React.FC = () => {
         accentWord="Dojos & Block Hubs"
         description="Locate SDWA-affiliated Wushu clubs in Rourkela and grassroots school/block training hubs across Rajgangpur, Panposh, and Talasara."
         currentPage="Explore Dojos"
-        backdropImage={ASSETS.dojoPumas}
+        backdropImage={backdropImage}
       />
 
       <section className="py-12 md:py-16">
@@ -106,10 +117,10 @@ export const DojosPage: React.FC = () => {
                     </span>
                     {dojo.verified ? (
                       <span className="rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-[10px] font-extrabold text-white uppercase">
-                        Verified
+                        Confirmed
                       </span>
                     ) : (
-                      <span className="rounded-full bg-[#ffbf2f] px-2.5 py-0.5 text-[10px] font-extrabold text-[#041126] uppercase">
+                      <span className="rounded-full bg-[var(--gold)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--on-gold)] uppercase">
                         [VERIFY]
                       </span>
                     )}
@@ -155,9 +166,7 @@ export const DojosPage: React.FC = () => {
                   </div>
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-[var(--muted)] font-semibold">Disciplines</span>
-                    <span className="font-semibold text-right">
-                      {dojo.disciplines.join(" · ")}
-                    </span>
+                    <span className="font-semibold text-right">{dojo.disciplines.join(" · ")}</span>
                   </div>
                   {dojo.phone && (
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
@@ -183,13 +192,21 @@ export const DojosPage: React.FC = () => {
                       </a>
                     </div>
                   )}
+                  {!dojo.phone && !dojo.email && (
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
+                      <span className="text-[var(--muted)] font-semibold">Contact</span>
+                      <span className="font-semibold text-[var(--muted)]">
+                        Contact details coming soon
+                      </span>
+                    </div>
+                  )}
                   {dojo.mapUrl && (
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
                       <span className="text-[var(--muted)] font-semibold">Location</span>
                       <a
                         href={dojo.mapUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="font-extrabold text-[var(--gold-text)] hover:underline inline-flex items-center gap-1"
                       >
                         <Icon name="map" size={13} />
@@ -209,7 +226,7 @@ export const DojosPage: React.FC = () => {
                     {dojo.schedule}
                   </span>
                   <Link
-                    to={`/contact?topic=dojo&block=${dojo.block}`}
+                    to={`/contact?topic=dojo&block=${encodeURIComponent(dojo.block)}`}
                     className="btn-mini shrink-0"
                   >
                     <span>Enquire</span>

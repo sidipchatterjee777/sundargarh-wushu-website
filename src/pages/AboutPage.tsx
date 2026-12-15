@@ -1,20 +1,33 @@
 import React from "react";
 import { ExecutiveCommitteeTree } from "../components/ExecutiveCommitteeTree";
 import { Icon } from "../components/Icons";
+import { PageErrorState, PageLoadingState } from "../components/PageAsyncState";
 import { PageHeader } from "../components/PageHeader";
 import { VerifyBadge } from "../components/VerifyBadge";
 import { WebpImage } from "../components/WebpImage";
-import {
-  ABOUT_INTRO,
-  CORE_VALUES,
-  GOVERNANCE_PATHWAY,
-  MEMBERS,
-  TESTIMONIALS,
-  VISION_MISSION,
-} from "../data/sdwaData";
+import { useAsyncData } from "../hooks/useAsyncData";
 import { Link } from "../router";
+import { getAboutContent } from "../services/contentService";
 
 export const AboutPage: React.FC = () => {
+  const { data, isLoading, error, retry } = useAsyncData(getAboutContent);
+
+  if (isLoading && !data) {
+    return <PageLoadingState label="Loading association details..." />;
+  }
+  if (error || !data) {
+    return <PageErrorState message={error ?? "Unable to load about content."} onRetry={retry} />;
+  }
+
+  const {
+    aboutIntro: ABOUT_INTRO,
+    visionMission: VISION_MISSION,
+    coreValues: CORE_VALUES,
+    governancePathway: GOVERNANCE_PATHWAY,
+    members: MEMBERS,
+    testimonials: TESTIMONIALS,
+  } = data;
+
   const coreValueList = [CORE_VALUES.discipline, CORE_VALUES.strength, CORE_VALUES.unity];
   const visiblePathway = GOVERNANCE_PATHWAY.filter((step) => !step.isHidden);
   const visibleMembers = MEMBERS.filter((member) => !member.isHidden);
@@ -41,7 +54,8 @@ export const AboutPage: React.FC = () => {
               <span>{ABOUT_INTRO.storyKicker}</span>
             </div>
             <h2 className="display-heading text-3xl sm:text-4xl">
-              {ABOUT_INTRO.storyHeadingPrefix} <em>{ABOUT_INTRO.storyHeadingAccent}</em> honours
+              {ABOUT_INTRO.storyHeadingPrefix} <em>{ABOUT_INTRO.storyHeadingAccent}</em>{" "}
+              {ABOUT_INTRO.storyHeadingSuffix}
             </h2>
             <p className="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
               {ABOUT_INTRO.storyParagraph}
@@ -79,7 +93,7 @@ export const AboutPage: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#ffbf2f]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--gold)]">
                       {ABOUT_INTRO.imageKicker}
                     </span>
                     <p className="text-sm sm:text-base font-bold text-white">
@@ -103,14 +117,15 @@ export const AboutPage: React.FC = () => {
             <h2 className="display-heading text-3xl sm:text-4xl">
               {ABOUT_INTRO.pathwayHeadingPrefix} <em>{ABOUT_INTRO.pathwayHeadingAccent}</em>
             </h2>
-            <p className="mt-3 text-sm text-[var(--muted)]">
-              {ABOUT_INTRO.pathwayDescription}
-            </p>
+            <p className="mt-3 text-sm text-[var(--muted)]">{ABOUT_INTRO.pathwayDescription}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {visiblePathway.map((step, idx) => (
-              <article key={step.abbr} className="sdwa-card p-6 relative flex flex-col justify-between">
+              <article
+                key={step.abbr}
+                className="sdwa-card p-6 relative flex flex-col justify-between"
+              >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-5">
                     <div className="icon-box-md font-extrabold text-sm">{step.stage}</div>
@@ -158,9 +173,7 @@ export const AboutPage: React.FC = () => {
                 <Icon name="info" size={24} />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold">
-                  {ABOUT_INTRO.executiveNoticeTitle}
-                </h3>
+                <h3 className="text-sm font-extrabold">{ABOUT_INTRO.executiveNoticeTitle}</h3>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
                   {ABOUT_INTRO.executiveNoticeBody}
                 </p>
@@ -175,7 +188,7 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Verified Technical & Coaching Profiles */}
+      {/* Technical & Coaching Profiles */}
       <section className="py-14 md:py-20 sdwa-band-alt border-t border-[var(--line)]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -217,7 +230,7 @@ export const AboutPage: React.FC = () => {
                     {profile.verified ? (
                       <span className="verified-pill">
                         <Icon name="check" size={12} />
-                        Verified Profile
+                        Confirmed Profile
                       </span>
                     ) : (
                       <VerifyBadge />
@@ -231,9 +244,7 @@ export const AboutPage: React.FC = () => {
                   {profile.reportsTo && (
                     <p className="text-[11px] font-semibold text-[var(--muted)]">
                       Reports to:{" "}
-                      <span className="text-[var(--gold-text)] font-bold">
-                        {profile.reportsTo}
-                      </span>
+                      <span className="text-[var(--gold-text)] font-bold">{profile.reportsTo}</span>
                     </p>
                   )}
                   <div className="pt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[var(--muted)]">
@@ -261,6 +272,12 @@ export const AboutPage: React.FC = () => {
                         {profile.email}
                       </a>
                     )}
+                    {!profile.phone && !profile.email && (
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <Icon name="phone" size={14} className="text-[var(--gold-text)]" />
+                        Contact details coming soon
+                      </span>
+                    )}
                   </div>
                 </div>
               </article>
@@ -275,16 +292,20 @@ export const AboutPage: React.FC = () => {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <div className="section-kicker justify-center mb-3">
-                <span>Community Endorsements</span>
+                <span>{ABOUT_INTRO.testimonialsKicker}</span>
               </div>
               <h2 className="display-heading text-3xl sm:text-4xl">
-                Athletes, Parents &amp; <em>Coaches</em>
+                {ABOUT_INTRO.testimonialsHeadingPrefix}{" "}
+                <em>{ABOUT_INTRO.testimonialsHeadingAccent}</em>
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {visibleTestimonials.map((item) => (
-                <article key={item.id} className="sdwa-card p-6 flex flex-col justify-between gap-4">
+                <article
+                  key={item.id}
+                  className="sdwa-card p-6 flex flex-col justify-between gap-4"
+                >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
@@ -293,7 +314,7 @@ export const AboutPage: React.FC = () => {
                       {item.verified ? (
                         <span className="verified-pill">
                           <Icon name="check" size={12} />
-                          Verified
+                          Confirmed
                         </span>
                       ) : (
                         <VerifyBadge />
