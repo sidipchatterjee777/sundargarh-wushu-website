@@ -1,6 +1,7 @@
 import type {
   EventCategoryOption,
   EventItem,
+  EventsPageCopy,
   SandaWeightClass,
   TaoluEventGroup,
   TrialDocumentItem,
@@ -20,7 +21,6 @@ export const EVENTS: EventItem[] = [
     category: "District Trials",
     tag: "Upcoming District Meet",
     date: "2027 Season",
-    dateISO: "2027-02-14",
     title: "Sundargarh District Wushu Championship & Selection Trials",
     location: "Sector-7 Community Centre, Rourkela, Sundargarh",
     summary:
@@ -209,3 +209,58 @@ export const TRIAL_DOCUMENTS: TrialDocumentItem[] = [
     mandatory: true,
   },
 ];
+
+export const EVENTS_PAGE_COPY: EventsPageCopy = {
+  header: {
+    kicker: "District Selections · State Championships · National Pathways",
+    title: "Events &",
+    accentWord: "Selection Trials",
+    description:
+      "Upcoming Sundargarh District Championship & Selection Trials at Sector-7 Community Centre, Rourkela, sub-event technical regulations, read-only season calendar, and recent milestones.",
+    currentPage: "Events & Trials",
+  },
+  loadingLabel: "Loading events and selection trials...",
+  errorLabel: "Unable to load events.",
+  featuredBannerDefaults: {
+    kicker: "District Selection Notice",
+    noticeBadgeLabel: "[VERIFY]",
+    ctaTitle: "Register Athlete Interest",
+    ctaDescription:
+      "Submit athlete block, age group, and Taolu/Sanda preference ahead of weigh-in.",
+    ctaLabel: "Register Interest",
+    secondaryCtaLabel: "Trial Eligibility FAQs",
+  },
+  calendar: {
+    kicker: "Synced Automatically With SDWA Events",
+    heading: "District & State Events Calendar",
+    previousMonthAriaLabel: "Previous month",
+    nextMonthAriaLabel: "Next month",
+    scheduledOnPrefix: "Scheduled on",
+    eventsInPrefix: "Events in",
+    showAllMonthLabel: "Show All Month",
+    emptyStatePrefix: "No SDWA championship or trial dates scheduled for",
+    emptyStateSuffix: ". Select a highlighted month chip above to view official meets.",
+  },
+  regulations: {
+    kicker: "Sub-Event Divisions & Compliance",
+    heading: "Trial Sub-Events & Documentation",
+    tabsAriaLabel: "Sub-event tabs",
+    taoluTabLabel: "Taolu (Forms & Weapons)",
+    sandaTabLabel: "Sanda (Combat & Weights)",
+    docsTabLabel: "Weigh-In, Medical & Waivers",
+    sandaWeightsHeading: "Standard Weight Classes",
+    sandaEquipmentLabel: "Equipment & Format:",
+    sandaCircularNote:
+      "Final weight-class brackets follow the WAO / WAI competition circular published for the current season.",
+    mandatoryBadgeLabel: "Mandatory",
+  },
+  milestones: {
+    kicker: "State, Collegiate & Camp Calendar",
+    headingPrefix: "Key Championship",
+    headingAccent: "Milestones",
+    ctaLabel: "View Athlete Medalists",
+    filterAriaLabel: "Filter events by category",
+    allTabLabel: "All",
+    galleryCtaLabel: "Gallery",
+  },
+};
