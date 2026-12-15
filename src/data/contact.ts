@@ -42,6 +42,7 @@ export const CONTACT_DETAILS: ContactDetailsInfo = {
   formSubtitle: "Route your enquiry directly by Sundargarh block and subject.",
   formMessages: {
     missingRequiredFields: "Please fill in your full name and message.",
+    networkError: "We couldn't send your message right now. Please try again later.",
     genericSubmitError: "Unable to submit your enquiry right now. Please try again.",
     savedBadge: "Enquiry Saved",
     savedHeadingPrefix: "Thank you,",

@@ -43,11 +43,12 @@
 
 ## 3. Non-Negotiable Content & Privacy Rules
 
-1. **No Unconfirmed Personal Details**: Never publish personal mobile numbers or personal email addresses on the public site. When an official contact is unavailable, display `"Contact details coming soon"`.
-2. **Protect Minors**: Never publish sub-junior or junior athlete names (or unconfirmed individual portraits) without confirmed written parental consent. Display competition results without child names when consent is absent.
-3. **Never Invent Facts or `"Verified"` Claims**: Never fabricate people, titles, dates, testimonials, corporate partners, video URLs, or quotes. Never add `"Verified"` or `"Official"` labels to unconfirmed records—retain `[VERIFY]` badges until confirmed in writing by SDWA / WAO.
-4. **Honest Placeholders**: Use the neutral portrait placeholder ([src/assets/sdwa/portrait-placeholder.svg](src/assets/sdwa/portrait-placeholder.svg)) whenever an individual portrait is unavailable or unconfirmed. Never substitute dojo venue photos or unrelated photos as personal portraits.
-5. **Sample Notice**: Keep `<SampleContentBanner />` visible across all 9 visitor pages until official association confirmation replaces prototype content.
+1. **Repository-Wide Privacy Scope**: All privacy and safety rules apply across the entire repository—including client code (`src/`), Express backend (`server/`), CMS seed fixtures (`server/scripts/data/defaultCmsSeed.json`), automated tests, and documentation. Never publish personal mobile numbers or personal email addresses on the public site; when an official contact is unavailable, display `"Contact details coming soon"`. Tests must use obviously fake contact details (e.g., `+91-90000-00000`, `@example.com`).
+2. **CMS Seed Sync**: Whenever content or privacy rules change under `src/data/`, review and update corresponding entries in `server/scripts/data/defaultCmsSeed.json` so seed data never reintroduces stale or private information (and never run destructive database resets or unprompted seeding).
+3. **Protect Minors**: Never publish sub-junior or junior athlete names (or unconfirmed individual portraits) without confirmed written parental consent. Display competition results without child names when consent is absent.
+4. **Never Invent Facts or `"Verified"` Claims**: Never fabricate association information, people, titles, dates, testimonials, corporate partners, video URLs, or quotes. Never add `"Verified"` or `"Official"` labels to unconfirmed records—retain `[VERIFY]` badges until confirmed in writing by SDWA / WAO.
+5. **Honest Placeholders**: Use the neutral portrait placeholder ([src/assets/sdwa/portrait-placeholder.svg](src/assets/sdwa/portrait-placeholder.svg)) whenever an individual portrait is unavailable or unconfirmed. Never substitute dojo venue photos or unrelated photos as personal portraits.
+6. **Sample Notice**: Keep `<SampleContentBanner />` visible across all 9 visitor pages until official association confirmation replaces prototype content.
 
 ---
 
@@ -62,7 +63,8 @@
 ## 5. Component, Styling & File Size Rules
 
 - **400-Line Hard Limit**: Keep **every source file under `src/` below 400 lines**. Split large data modules by domain, large CSS into theme/base/component stylesheets, oversized pages into section & popup components, and repeated card builders into reusable helpers.
-- **Data-Driven Copy & Headings**: Store all visitor page text, headings, labels, empty/success states, and links in data modules under `src/data/`—never hardcode editorial copy or contact values directly in JSX components.
+- **Data-Driven Copy, Headings & Dynamic Dates**: Store all visitor page text, headings, labels, empty/success states, and links in data modules under `src/data/`—never hardcode editorial copy or contact values directly in JSX components. Do not hardcode calendar dates or outdated initial month values (compute the current calendar month dynamically from `new Date()`).
+- **Preserve Approved UI & Functionality**: Preserve existing website functionality, accessibility, and approved dark/light visual design during maintenance tasks.
 - **Theme CSS Variables (Dark & Light)**: Support both `[data-theme="dark"]` (`:root`) and `[data-theme="light"]`. Never hardcode raw `#xxxxxx` hex color codes or repeated inline `style={{ background: "linear-gradient(...)" }}` inside page or component files; use CSS custom properties (`var(--ink)`, `var(--gold)`, `var(--gold-text)`, `var(--panel)`, `var(--line)`, `var(--text-main)`, `var(--text-soft)`, `var(--muted)`, `var(--red)`) and named CSS utility classes instead.
 - **Tailwind CSS v4 Cascade**: Global CSS resets/element styles belong inside `@layer base { ... }` so Tailwind utility classes continue to work predictably.
 
@@ -95,7 +97,9 @@
 - **Popups / Modals**: Move keyboard focus into the modal on open, trap `Tab` / `Shift+Tab` inside the dialog while open, close on `Escape` and outside backdrop click, lock background scroll while open, and return focus to the triggering element on close.
 - **Timers & Listeners**: Always clear `setTimeout` / `setInterval` timers and remove `window`/`document` event listeners in `useEffect` cleanup functions.
 - **Keyboard, Lists & Media**: Preserve `:focus-visible` outlines, respect `prefers-reduced-motion`, use stable list `key` values (avoid bare array index keys for dynamic text/items), name all `useEffect` dependencies explicitly, and load Google Fonts via `<link rel="preconnect">` + `<link rel="stylesheet">` in `index.html` rather than CSS `@import`.
-- **URL Safety**: Always encode dynamic values placed into URLs with `encodeURIComponent()`.
+- **URL Safety & Data-Driven Links**: Always encode dynamic query values placed into URLs with `encodeURIComponent()`. Every link originating from data must pass through `isSafeUrl()` (`src/utils/url.ts`, allowing only `https:`, `tel:`, and `mailto:`) before being rendered.
+- **Browser Storage Reliability**: Browser storage must only be accessed through [src/utils/storage.ts](src/utils/storage.ts) (`readSetting` / `saveSetting`). Storage utilities must wrap `localStorage` access in `try/catch` and never throw errors.
+- **Visitor-Safe Network Errors**: Visitors must never receive technical internal error messages (such as backend port numbers or local server setup instructions). Log technical transport failures with `console.error` and present friendly visitor copy sourced from `src/data/`.
 
 ### Security
 - **No Secrets in Code or Git**: Never commit `.env` files, `JWT_SECRET`, `MONGODB_URI`, passwords, or tokens. Client auth relies exclusively on the `httpOnly` `sdwa_auth` cookie (never `localStorage`).

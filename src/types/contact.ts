@@ -7,6 +7,7 @@ export interface ClubDeskContact {
 
 export interface ContactFormMessages {
   missingRequiredFields: string;
+  networkError: string;
   genericSubmitError: string;
   savedBadge: string;
   savedHeadingPrefix: string;

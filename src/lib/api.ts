@@ -23,11 +23,9 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
       credentials: "include",
       headers,
     });
-  } catch {
-    throw new ApiError(
-      0,
-      "Unable to reach the SDWA backend server. Confirm the Express server is running on port 4000.",
-    );
+  } catch (error) {
+    console.error("SDWA API request failed:", error);
+    throw new ApiError(0, "We couldn't reach the service right now. Please try again later.");
   }
 
   let payload: { status?: string; message?: string } | null;

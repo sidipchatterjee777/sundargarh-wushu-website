@@ -92,9 +92,13 @@ export const ContactPage: React.FC = () => {
       });
       setSubmittedMessage(response.message);
     } catch (err) {
-      setSubmitError(
-        err instanceof ApiError ? err.message : CONTACT_DETAILS.formMessages.genericSubmitError,
-      );
+      if (err instanceof ApiError && err.status === 0) {
+        setSubmitError(CONTACT_DETAILS.formMessages.networkError);
+      } else {
+        setSubmitError(
+          err instanceof ApiError ? err.message : CONTACT_DETAILS.formMessages.genericSubmitError,
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }

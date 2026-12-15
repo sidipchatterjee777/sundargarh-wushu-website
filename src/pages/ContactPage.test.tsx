@@ -40,6 +40,7 @@ describe("ContactPage enquiry submission error handling", () => {
 
   it("shows a fallback error alert when the network request rejects", async () => {
     const user = userEvent.setup();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("Network down"));
 
     render(
@@ -53,6 +54,7 @@ describe("ContactPage enquiry submission error handling", () => {
     await user.click(screen.getByRole("button", { name: /Submit Enquiry/i }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(/Unable to reach the SDWA backend server/i);
+    expect(alert).toHaveTextContent(/We couldn't send your message right now/i);
+    expect(alert).not.toHaveTextContent(/4000|Express/i);
   });
 });
