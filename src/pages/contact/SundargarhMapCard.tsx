@@ -1,6 +1,7 @@
 import React from "react";
 import { Icon } from "../../components/Icons";
 import type { LocationMapInfo } from "../../types/sdwa";
+import { isSafeUrl } from "../../utils/url";
 
 export const SundargarhMapCard: React.FC<{ locationMap: LocationMapInfo }> = ({ locationMap }) => (
   <div className="sdwa-card p-6 space-y-4">
@@ -16,15 +17,17 @@ export const SundargarhMapCard: React.FC<{ locationMap: LocationMapInfo }> = ({ 
           </p>
         </div>
       </div>
-      <a
-        href={locationMap.googleMapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn-mini shrink-0"
-      >
-        <span>{locationMap.ctaLabel}</span>
-        <Icon name="external" size={14} />
-      </a>
+      {isSafeUrl(locationMap.googleMapsUrl) && (
+        <a
+          href={locationMap.googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-mini shrink-0"
+        >
+          <span>{locationMap.ctaLabel}</span>
+          <Icon name="external" size={14} />
+        </a>
+      )}
     </div>
 
     <div className="relative rounded-2xl border border-[var(--line)] overflow-hidden p-5 sm:p-6 bg-[var(--surface-deep-2)] text-white">

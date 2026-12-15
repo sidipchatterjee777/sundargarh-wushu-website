@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "../../components/Icons";
 import { VerifyBadge } from "../../components/VerifyBadge";
 import type { ContactDetailsInfo } from "../../services/contentService";
+import { isSafeUrl } from "../../utils/url";
 
 export const ContactDirectoryColumn: React.FC<{ contactDetails: ContactDetailsInfo }> = ({
   contactDetails,
@@ -106,15 +107,17 @@ export const ContactDirectoryColumn: React.FC<{ contactDetails: ContactDetailsIn
         </p>
       </div>
 
-      <a
-        href={contactDetails.waoWebsiteUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn-mini w-full justify-center"
-      >
-        <span>{contactDetails.waoWebsiteLabel}</span>
-        <Icon name="external" size={14} />
-      </a>
+      {isSafeUrl(contactDetails.waoWebsiteUrl) && (
+        <a
+          href={contactDetails.waoWebsiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-mini w-full justify-center"
+        >
+          <span>{contactDetails.waoWebsiteLabel}</span>
+          <Icon name="external" size={14} />
+        </a>
+      )}
     </article>
 
     <article className="sdwa-card p-6 space-y-3">

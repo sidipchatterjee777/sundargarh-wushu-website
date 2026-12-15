@@ -7,6 +7,7 @@ import { WebpImage } from "../components/WebpImage";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { Link, useRouter } from "../router";
 import { getDojosContent, type DojoBlock } from "../services/contentService";
+import { isSafeUrl } from "../utils/url";
 
 export const DojosPage: React.FC = () => {
   const { searchParams } = useRouter();
@@ -25,6 +26,7 @@ export const DojosPage: React.FC = () => {
 
   const {
     backdropImage,
+    pageCopy,
     dojoLocalities: DOJO_LOCALITIES,
     dojoPageNotes: DOJO_PAGE_NOTES,
     dojos: DOJOS,
@@ -55,11 +57,11 @@ export const DojosPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        kicker="Sundargarh Training Network"
-        title="Explore"
-        accentWord="Dojos & Block Hubs"
-        description="Locate SDWA-affiliated Wushu clubs in Rourkela and grassroots school/block training hubs across Rajgangpur, Panposh, and Talasara."
-        currentPage="Explore Dojos"
+        kicker={pageCopy.header.kicker}
+        title={pageCopy.header.title}
+        accentWord={pageCopy.header.accentWord}
+        description={pageCopy.header.description}
+        currentPage={pageCopy.header.currentPage}
         backdropImage={backdropImage}
       />
 
@@ -70,11 +72,11 @@ export const DojosPage: React.FC = () => {
             <div
               className="flex items-center gap-2 overflow-x-auto pb-1"
               role="tablist"
-              aria-label="Filter dojos by Sundargarh block"
+              aria-label={pageCopy.filterAriaLabel}
             >
               {blockFilters.map((block) => {
                 const count =
-                  block === "All"
+                  block === pageCopy.allTabLabel
                     ? visibleDojos.length
                     : visibleDojos.filter((d) => d.block === block).length;
                 const active = selectedBlock === block;
@@ -93,8 +95,8 @@ export const DojosPage: React.FC = () => {
               })}
             </div>
             <p className="text-xs font-bold text-[var(--muted)]">
-              Showing {filteredDojos.length} training{" "}
-              {filteredDojos.length === 1 ? "centre" : "centres"}
+              {pageCopy.showingPrefix} {filteredDojos.length}{" "}
+              {filteredDojos.length === 1 ? pageCopy.centreSingular : pageCopy.centrePlural}
             </p>
           </div>
 
@@ -143,7 +145,7 @@ export const DojosPage: React.FC = () => {
                         key={branch}
                         className="rounded-full border border-[var(--line)] bg-white/5 px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-soft)]"
                       >
-                        Branch: {branch}
+                        {pageCopy.branchPrefix} {branch}
                       </span>
                     ))}
                   </div>
@@ -155,22 +157,30 @@ export const DojosPage: React.FC = () => {
 
                 <div className="mt-4 space-y-2 rounded-xl border border-[var(--line)] bg-white/[0.03] p-3.5 text-xs">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[var(--muted)] font-semibold">Faculty</span>
+                    <span className="text-[var(--muted)] font-semibold">
+                      {pageCopy.facultyLabel}
+                    </span>
                     <span className="font-extrabold text-right">{dojo.coach}</span>
                   </div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[var(--muted)] font-semibold">Credential</span>
+                    <span className="text-[var(--muted)] font-semibold">
+                      {pageCopy.credentialLabel}
+                    </span>
                     <span className="font-semibold text-[var(--gold-text)] text-right">
                       {dojo.coachCredential}
                     </span>
                   </div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[var(--muted)] font-semibold">Disciplines</span>
+                    <span className="text-[var(--muted)] font-semibold">
+                      {pageCopy.disciplinesLabel}
+                    </span>
                     <span className="font-semibold text-right">{dojo.disciplines.join(" · ")}</span>
                   </div>
                   {dojo.phone && (
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
-                      <span className="text-[var(--muted)] font-semibold">Phone</span>
+                      <span className="text-[var(--muted)] font-semibold">
+                        {pageCopy.phoneLabel}
+                      </span>
                       <a
                         href={`tel:${dojo.phone}`}
                         className="font-extrabold hover:text-[var(--gold-text)] inline-flex items-center gap-1"
@@ -182,7 +192,9 @@ export const DojosPage: React.FC = () => {
                   )}
                   {dojo.email && (
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[var(--muted)] font-semibold">Email</span>
+                      <span className="text-[var(--muted)] font-semibold">
+                        {pageCopy.emailLabel}
+                      </span>
                       <a
                         href={`mailto:${dojo.email}`}
                         className="font-extrabold hover:text-[var(--gold-text)] inline-flex items-center gap-1"
@@ -194,15 +206,19 @@ export const DojosPage: React.FC = () => {
                   )}
                   {!dojo.phone && !dojo.email && (
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
-                      <span className="text-[var(--muted)] font-semibold">Contact</span>
+                      <span className="text-[var(--muted)] font-semibold">
+                        {pageCopy.contactLabel}
+                      </span>
                       <span className="font-semibold text-[var(--muted)]">
-                        Contact details coming soon
+                        {pageCopy.contactComingSoonLabel}
                       </span>
                     </div>
                   )}
-                  {dojo.mapUrl && (
+                  {isSafeUrl(dojo.mapUrl) && (
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
-                      <span className="text-[var(--muted)] font-semibold">Location</span>
+                      <span className="text-[var(--muted)] font-semibold">
+                        {pageCopy.locationLabel}
+                      </span>
                       <a
                         href={dojo.mapUrl}
                         target="_blank"
@@ -213,7 +229,7 @@ export const DojosPage: React.FC = () => {
                         <span>
                           {dojo.coordinates
                             ? `${dojo.coordinates.lat.toFixed(4)}° N, ${dojo.coordinates.lng.toFixed(4)}° E`
-                            : "Open Map"}
+                            : pageCopy.openMapLabel}
                         </span>
                         <Icon name="external" size={12} />
                       </a>
@@ -229,7 +245,7 @@ export const DojosPage: React.FC = () => {
                     to={`/contact?topic=dojo&block=${encodeURIComponent(dojo.block)}`}
                     className="btn-mini shrink-0"
                   >
-                    <span>Enquire</span>
+                    <span>{pageCopy.enquireLabel}</span>
                     <Icon name="arrow" size={14} />
                   </Link>
                 </div>
