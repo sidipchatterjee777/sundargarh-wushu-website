@@ -1,4 +1,9 @@
-import type { GalleryAlbum, GalleryCategoryOption, GalleryVideo } from "../types/sdwa";
+import type {
+  GalleryAlbum,
+  GalleryCategoryOption,
+  GalleryPageCopy,
+  GalleryVideo,
+} from "../types/sdwa";
 import { ASSETS } from "./assets";
 
 export const GALLERY_CATEGORIES: GalleryCategoryOption[] = [
@@ -174,3 +179,41 @@ export const GALLERY_VIDEOS: GalleryVideo[] = [
     isHidden: true,
   },
 ];
+
+export const GALLERY_PAGE_COPY: GalleryPageCopy = {
+  header: {
+    kicker: "Athletes · Teams · Championship Moments",
+    title: "SDWA",
+    accentWord: "Media Gallery",
+    description:
+      "Browse official championship photo albums and highlight videos from the 38th National Games in Dehradun, the 30th Odisha State Championship in Rourkela, and District Coaching Camps.",
+    currentPage: "Gallery",
+  },
+  loadingLabel: "Loading gallery albums...",
+  errorLabel: "Unable to load gallery.",
+  mediaTypeAriaLabel: "Gallery media type",
+  photoAlbumsTabLabel: "Photo Albums",
+  videoGalleryTabLabel: "Video Gallery",
+  categoryAriaLabel: "Filter gallery by category",
+  allTabLabel: "All",
+  albumsHeading: "Championship Albums",
+  albumsSubtitle: "Select any album below to view its photo grid and enlarge images.",
+  albumSingular: "Album",
+  albumPlural: "Albums",
+  photoSingular: "Photo",
+  photoPlural: "Photos",
+  openAlbumLabel: "Open Album",
+  breadcrumbAriaLabel: "Album breadcrumb",
+  allAlbumsBreadcrumbLabel: "All Albums",
+  backToAlbumsLabel: "Back to Albums",
+  videos: {
+    heading: "Video Highlights",
+    subtitle: "Competition reels, Taolu demonstrations, and coaching camp highlights.",
+    videoSingular: "Video",
+    videoPlural: "Videos",
+    watchDetailsLabel: "Watch Highlight Details",
+    closeAriaLabel: "Close video preview",
+    openArchiveLabel: "Open Official Archive",
+    closeLabel: "Close",
+  },
+};

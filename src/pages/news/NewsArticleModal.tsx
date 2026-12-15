@@ -7,10 +7,17 @@ import type { NewsArticle } from "../../services/contentService";
 
 interface NewsArticleModalProps {
   selectedArticle: NewsArticle;
+  closeAriaLabel: string;
+  closeButtonLabel: string;
   onClose: () => void;
 }
 
-export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ selectedArticle, onClose }) => {
+export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
+  selectedArticle,
+  closeAriaLabel,
+  closeButtonLabel,
+  onClose,
+}) => {
   const dialogRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -26,7 +33,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ selectedArti
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Close article"
+        aria-label={closeAriaLabel}
         onClick={onClose}
         className="fixed inset-0 bg-transparent cursor-default"
       />
@@ -51,7 +58,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ selectedArti
             type="button"
             onClick={onClose}
             className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 border border-white/25 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] grid place-items-center cursor-pointer transition-colors"
-            aria-label="Close article"
+            aria-label={closeAriaLabel}
           >
             <Icon name="close" size={18} />
           </button>
@@ -85,7 +92,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ selectedArti
               {selectedArticle.sourceNote}
             </span>
             <button type="button" onClick={onClose} className="btn-primary">
-              <span>Close Article</span>
+              <span>{closeButtonLabel}</span>
             </button>
           </div>
         </div>

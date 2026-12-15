@@ -5,19 +5,25 @@ import {
   MEMBERS,
   VISION_MISSION,
 } from "../data/about";
-import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from "../data/achievements";
+import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS, ACHIEVEMENTS_PAGE_COPY } from "../data/achievements";
 import { ASSETS } from "../data/assets";
 import { CONTACT_DETAILS } from "../data/contact";
-import { DOJO_LOCALITIES, DOJO_PAGE_NOTES, DOJOS } from "../data/dojos";
+import { DOJO_LOCALITIES, DOJO_PAGE_NOTES, DOJOS, DOJOS_PAGE_COPY } from "../data/dojos";
 import {
   EVENT_CATEGORIES,
   EVENTS,
+  EVENTS_PAGE_COPY,
   SANDA_WEIGHT_CLASSES,
   TAOLU_EVENTS,
   TRIAL_DOCUMENTS,
 } from "../data/events";
-import { FAQS } from "../data/faqs";
-import { GALLERY_ALBUMS, GALLERY_CATEGORIES, GALLERY_VIDEOS } from "../data/gallery";
+import { FAQS, FAQS_PAGE_COPY } from "../data/faqs";
+import {
+  GALLERY_ALBUMS,
+  GALLERY_CATEGORIES,
+  GALLERY_PAGE_COPY,
+  GALLERY_VIDEOS,
+} from "../data/gallery";
 import {
   ACHIEVEMENT_SPOTLIGHT,
   AFFILIATIONS,
@@ -28,13 +34,14 @@ import {
   HOME_SECTIONS_COPY,
   TESTIMONIALS,
 } from "../data/home";
-import { NEWS_ARTICLES, NEWS_CATEGORIES } from "../data/news";
-import { FOOTER_INFO, NEWS_TICKER_CONFIG, TOPBAR_INFO } from "../data/shell";
+import { NEWS_ARTICLES, NEWS_CATEGORIES, NEWS_PAGE_COPY } from "../data/news";
+import { FOOTER_INFO, NEWS_TICKER_CONFIG, NOT_FOUND_COPY, TOPBAR_INFO } from "../data/shell";
 import type {
   AboutIntroInfo,
   AchievementCategory,
   AchievementCategoryOption,
   AchievementRecord,
+  AchievementsPageCopy,
   AchievementSpotlightInfo,
   AchievementStats,
   AchievementTier,
@@ -45,14 +52,18 @@ import type {
   DojoBlock,
   DojoItem,
   DojoPageNotes,
+  DojosPageCopy,
   EventCategory,
   EventCategoryOption,
   EventItem,
+  EventsPageCopy,
   FaqItem,
+  FaqsPageCopy,
   FooterInfo,
   GalleryAlbum,
   GalleryCategory,
   GalleryCategoryOption,
+  GalleryPageCopy,
   GalleryVideo,
   GovernanceStep,
   HeroBannerInfo,
@@ -64,7 +75,9 @@ import type {
   NewsArticle,
   NewsCategory,
   NewsCategoryOption,
+  NewsPageCopy,
   NewsTickerConfig,
+  NotFoundPageCopy,
   SandaWeightClass,
   TaoluEventGroup,
   TestimonialItem,
@@ -81,6 +94,7 @@ export type {
   AchievementCategory,
   AchievementCategoryOption,
   AchievementRecord,
+  AchievementsPageCopy,
   AchievementSpotlightInfo,
   AchievementStats,
   AchievementTier,
@@ -91,14 +105,18 @@ export type {
   DojoBlock,
   DojoItem,
   DojoPageNotes,
+  DojosPageCopy,
   EventCategory,
   EventCategoryOption,
   EventItem,
+  EventsPageCopy,
   FaqItem,
+  FaqsPageCopy,
   FooterInfo,
   GalleryAlbum,
   GalleryCategory,
   GalleryCategoryOption,
+  GalleryPageCopy,
   GalleryVideo,
   GovernanceStep,
   HeroBannerInfo,
@@ -110,7 +128,9 @@ export type {
   NewsArticle,
   NewsCategory,
   NewsCategoryOption,
+  NewsPageCopy,
   NewsTickerConfig,
+  NotFoundPageCopy,
   SandaWeightClass,
   TaoluEventGroup,
   TestimonialItem,
@@ -198,6 +218,7 @@ export async function getAboutContent(): Promise<AboutContentData> {
 
 export interface DojosContentData {
   backdropImage: string;
+  pageCopy: DojosPageCopy;
   dojoLocalities: LocalityOption[];
   dojoPageNotes: DojoPageNotes;
   dojos: DojoItem[];
@@ -206,6 +227,7 @@ export interface DojosContentData {
 export async function getDojosContent(): Promise<DojosContentData> {
   return Promise.resolve({
     backdropImage: ASSETS.dojoPumas,
+    pageCopy: DOJOS_PAGE_COPY,
     dojoLocalities: DOJO_LOCALITIES,
     dojoPageNotes: DOJO_PAGE_NOTES,
     dojos: DOJOS,
@@ -214,6 +236,7 @@ export async function getDojosContent(): Promise<DojosContentData> {
 
 export interface EventsContentData {
   backdropImage: string;
+  pageCopy: EventsPageCopy;
   eventCategories: EventCategoryOption[];
   events: EventItem[];
   taoluEvents: TaoluEventGroup[];
@@ -224,6 +247,7 @@ export interface EventsContentData {
 export async function getEventsContent(): Promise<EventsContentData> {
   return Promise.resolve({
     backdropImage: ASSETS.wushuAction,
+    pageCopy: EVENTS_PAGE_COPY,
     eventCategories: EVENT_CATEGORIES,
     events: EVENTS,
     taoluEvents: TAOLU_EVENTS,
@@ -234,6 +258,7 @@ export async function getEventsContent(): Promise<EventsContentData> {
 
 export interface GalleryContentData {
   backdropImage: string;
+  pageCopy: GalleryPageCopy;
   galleryAlbums: GalleryAlbum[];
   galleryCategories: GalleryCategoryOption[];
   galleryVideos: GalleryVideo[];
@@ -242,6 +267,7 @@ export interface GalleryContentData {
 export async function getGalleryContent(): Promise<GalleryContentData> {
   return Promise.resolve({
     backdropImage: ASSETS.podiumTeam,
+    pageCopy: GALLERY_PAGE_COPY,
     galleryAlbums: GALLERY_ALBUMS,
     galleryCategories: GALLERY_CATEGORIES,
     galleryVideos: GALLERY_VIDEOS,
@@ -250,6 +276,7 @@ export async function getGalleryContent(): Promise<GalleryContentData> {
 
 export interface AchievementsContentData {
   backdropImage: string;
+  pageCopy: AchievementsPageCopy;
   achievementCategories: AchievementCategoryOption[];
   achievementSpotlight: AchievementSpotlightInfo;
   achievements: AchievementRecord[];
@@ -258,6 +285,7 @@ export interface AchievementsContentData {
 export async function getAchievementsContent(): Promise<AchievementsContentData> {
   return Promise.resolve({
     backdropImage: ASSETS.nationalGamesTeam,
+    pageCopy: ACHIEVEMENTS_PAGE_COPY,
     achievementCategories: ACHIEVEMENT_CATEGORIES,
     achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
     achievements: ACHIEVEMENTS,
@@ -266,6 +294,7 @@ export async function getAchievementsContent(): Promise<AchievementsContentData>
 
 export interface NewsContentData {
   backdropImage: string;
+  pageCopy: NewsPageCopy;
   newsArticles: NewsArticle[];
   newsCategories: NewsCategoryOption[];
 }
@@ -273,6 +302,7 @@ export interface NewsContentData {
 export async function getNewsContent(): Promise<NewsContentData> {
   return Promise.resolve({
     backdropImage: ASSETS.riyaMedal,
+    pageCopy: NEWS_PAGE_COPY,
     newsArticles: NEWS_ARTICLES,
     newsCategories: NEWS_CATEGORIES,
   });
@@ -280,12 +310,20 @@ export async function getNewsContent(): Promise<NewsContentData> {
 
 export interface FaqsContentData {
   backdropImage: string;
+  pageCopy: FaqsPageCopy;
   faqs: FaqItem[];
 }
 
 export async function getFaqsContent(): Promise<FaqsContentData> {
   return Promise.resolve({
     backdropImage: ASSETS.dojoOriginalPower,
+    pageCopy: FAQS_PAGE_COPY,
     faqs: FAQS,
   });
+}
+
+export const DEFAULT_NOT_FOUND_COPY: NotFoundPageCopy = NOT_FOUND_COPY;
+
+export async function getNotFoundContent(): Promise<NotFoundPageCopy> {
+  return Promise.resolve(NOT_FOUND_COPY);
 }

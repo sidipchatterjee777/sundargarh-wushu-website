@@ -1,4 +1,4 @@
-import type { FooterInfo, NewsTickerConfig, TopbarInfo } from "../types/sdwa";
+import type { FooterInfo, NewsTickerConfig, NotFoundPageCopy, TopbarInfo } from "../types/sdwa";
 
 export const TOPBAR_INFO: TopbarInfo = {
   brandTitle: "Sundargarh District",
@@ -45,4 +45,17 @@ export const FOOTER_INFO: FooterInfo = {
   locationLine: "Rourkela · Sundargarh · Odisha · India",
   disclaimerText:
     "Sundargarh District Wushu Association (SDWA). Prototype portal — items marked [VERIFY] require official SDWA / WAO confirmation prior to gazetted publication.",
+};
+
+export const NOT_FOUND_COPY: NotFoundPageCopy = {
+  loadingLabel: "Loading page details...",
+  errorLabel: "Unable to load page information.",
+  kicker: "404 · Route Not Found",
+  headingPrefix: "Page",
+  headingAccent: "Not Found",
+  description:
+    "The requested Sundargarh District Wushu Association page does not exist or has been moved. Return to the homepage or browse affiliated dojos and trial updates.",
+  homeCtaLabel: "Back to Homepage",
+  dojosCtaLabel: "Explore Dojos",
+  contactCtaLabel: "Contact Secretariat",
 };

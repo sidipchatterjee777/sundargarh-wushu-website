@@ -76,7 +76,7 @@ export const HomePage: React.FC = () => {
             imageAlt: heroBanner.galleryCardAlt,
             imagePosition: "center" as const,
             to: "/gallery" as const,
-            ctaLabel: "Gallery",
+            ctaLabel: heroBanner.galleryCardCtaLabel,
             ariaLabel: `${heroBanner.galleryCardLabel} (${previewAlbums.length} albums)`,
           },
         ]
@@ -116,7 +116,7 @@ export const HomePage: React.FC = () => {
       imageAlt: heroBanner.achievementsCardAlt,
       imagePosition: "top",
       to: "/achievements",
-      ctaLabel: "Full Roll of Honour",
+      ctaLabel: heroBanner.achievementsCardCtaLabel,
       ariaLabel: `${heroBanner.achievementsCardLabel} — ${heroBanner.achievementsCardAlt}`,
     },
   ];

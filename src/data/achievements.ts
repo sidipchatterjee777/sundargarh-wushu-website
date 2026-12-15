@@ -1,4 +1,8 @@
-import type { AchievementCategoryOption, AchievementRecord } from "../types/sdwa";
+import type {
+  AchievementCategoryOption,
+  AchievementRecord,
+  AchievementsPageCopy,
+} from "../types/sdwa";
 import { ASSETS } from "./assets";
 
 export const ACHIEVEMENT_CATEGORIES: AchievementCategoryOption[] = [
@@ -121,3 +125,49 @@ export const ACHIEVEMENTS: AchievementRecord[] = [
     image: ASSETS.districtTeam,
   },
 ];
+
+export const ACHIEVEMENTS_PAGE_COPY: AchievementsPageCopy = {
+  header: {
+    kicker: "Sundargarh Roll of Honour",
+    title: "Championship",
+    accentWord: "Achievements",
+    description:
+      "Celebrating Sundargarh Wushu athletes who have represented Odisha and won medals at the National Games, National Championships, and Odisha State Championships.",
+    currentPage: "Achievements",
+  },
+  loadingLabel: "Loading achievements roll of honour...",
+  errorLabel: "Unable to load achievements.",
+  stats: {
+    nationalGamesTitle: "National Games",
+    nationalsTitle: "National Champs",
+    nationalsSubtitle: "Sub-Jr, Jr & Pioneer",
+    stateTitle: "State Highlights",
+    honourSingular: "Honour",
+    honourPlural: "Honours",
+    rollOfHonourTitle: "Roll of Honour",
+    rollOfHonourSubtitle: "Taolu & Sanda Combat",
+  },
+  tierTally: {
+    kicker: "Auto-Calculated From Listed Records",
+    heading: "Medal Tally by Competition Tier",
+    showAllLabel: "Show All Active Tiers",
+    tierSuffix: "Tier",
+    goldLabel: "Gold",
+    silverLabel: "Silver",
+    bronzeLabel: "Bronze",
+    pioneerLabel: "Pioneer",
+  },
+  rollFilter: {
+    ariaLabel: "Filter achievements by competition level",
+    allTabLabel: "All",
+    showingPrefix: "Showing",
+    tierSuffix: "Tier",
+  },
+  cta: {
+    heading: "Want to compete at the next State Trials?",
+    description:
+      "Check upcoming District Selection Trial dates, weigh-in guidelines, and join an affiliated Sundargarh dojo.",
+    primaryLabel: "View Events & Trials",
+    secondaryLabel: "Explore Dojos",
+  },
+};

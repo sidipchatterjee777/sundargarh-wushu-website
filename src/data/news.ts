@@ -1,4 +1,4 @@
-import type { NewsArticle, NewsCategoryOption } from "../types/sdwa";
+import type { NewsArticle, NewsCategoryOption, NewsPageCopy } from "../types/sdwa";
 import { ASSETS } from "./assets";
 
 export const NEWS_CATEGORIES: NewsCategoryOption[] = [
@@ -93,3 +93,28 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     verified: false,
   },
 ];
+
+export const NEWS_PAGE_COPY: NewsPageCopy = {
+  header: {
+    kicker: "Press Highlights · Results · WAO Circulars",
+    title: "News &",
+    accentWord: "Official Circulars",
+    description:
+      "Chronological updates from Sundargarh District Wushu Association, Odisha State Championships, National Games coverage, and WAO governance directives.",
+    currentPage: "News",
+  },
+  loadingLabel: "Loading news and circulars...",
+  errorLabel: "Unable to load news updates.",
+  filterAriaLabel: "Filter news and circulars",
+  allTabLabel: "All",
+  countPrefix: "Chronological feed ·",
+  itemSingular: "item",
+  itemPlural: "items",
+  readFullLabel: "Read Full",
+  newsroomHeading: "Newsroom & Official Circulars",
+  newsroomDescription:
+    "Looking for an official tournament circular or press verification from WAO? Reach out via our Contact Secretariat page.",
+  newsroomCtaLabel: "Press & Circular Desk",
+  modalCloseAriaLabel: "Close article",
+  modalCloseButtonLabel: "Close Article",
+};

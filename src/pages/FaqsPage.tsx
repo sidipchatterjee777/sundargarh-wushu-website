@@ -18,6 +18,7 @@ export const FaqsPage: React.FC = () => {
     return <PageErrorState message={error ?? "Unable to load FAQs."} onRetry={retry} />;
   }
 
+  const { pageCopy } = data;
   const visibleFaqs = data.faqs.filter((faq) => !faq.isHidden);
 
   const toggleItem = (id: string) => {
@@ -29,11 +30,11 @@ export const FaqsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        kicker="Athlete, Parent & Coach Guide"
-        title="Frequently Asked"
-        accentWord="Questions"
-        description="Everything athletes and parents need to know about Taolu vs. Sanda, Sub-Junior/Junior/Senior age brackets, mandatory trial documents, qualification pathways, and joining a dojo in Sundargarh."
-        currentPage="FAQs"
+        kicker={pageCopy.header.kicker}
+        title={pageCopy.header.title}
+        accentWord={pageCopy.header.accentWord}
+        description={pageCopy.header.description}
+        currentPage={pageCopy.header.currentPage}
         backdropImage={data.backdropImage}
       />
 
@@ -41,15 +42,16 @@ export const FaqsPage: React.FC = () => {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p className="text-sm font-bold text-[var(--muted)]">
-              {visibleFaqs.length} {visibleFaqs.length === 1 ? "topic" : "topics"} covering rules,
-              eligibility, and admission
+              {visibleFaqs.length}{" "}
+              {visibleFaqs.length === 1 ? pageCopy.topicSingular : pageCopy.topicPlural}{" "}
+              {pageCopy.topicsSummarySuffix}
             </p>
             <button
               type="button"
               onClick={() => setOpenIds(allExpanded ? [] : visibleFaqs.map((f) => f.id))}
               className="btn-mini self-start sm:self-auto"
             >
-              <span>{allExpanded ? "Collapse All" : "Expand All"}</span>
+              <span>{allExpanded ? pageCopy.collapseAllLabel : pageCopy.expandAllLabel}</span>
             </button>
           </div>
 
@@ -112,18 +114,17 @@ export const FaqsPage: React.FC = () => {
             <div className="icon-box-md mx-auto">
               <Icon name="mail" size={28} />
             </div>
-            <h3 className="text-xl font-extrabold">Still Have a Question?</h3>
+            <h3 className="text-xl font-extrabold">{pageCopy.ctaHeading}</h3>
             <p className="text-sm text-[var(--muted)] max-w-lg mx-auto">
-              Reach out to our block coordinators, PUMAS International, Surabhi Sports Society, or
-              the Wushu Association of Odisha (WAO) Bhubaneswar Secretariat for confirmation.
+              {pageCopy.ctaDescription}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link to="/contact" className="btn-primary">
-                <span>Contact Us</span>
+                <span>{pageCopy.ctaPrimaryLabel}</span>
                 <Icon name="arrow" size={16} />
               </Link>
               <Link to="/dojos" className="btn-ghost">
-                <span>Explore Dojos</span>
+                <span>{pageCopy.ctaSecondaryLabel}</span>
               </Link>
             </div>
           </div>

@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "../../components/Icons";
 import { VerifyBadge } from "../../components/VerifyBadge";
 import type {
+  EventsPageCopy,
   SandaWeightClass,
   TaoluEventGroup,
   TrialDocumentItem,
@@ -12,6 +13,7 @@ export type TrialTab = "taolu" | "sanda" | "docs";
 interface TrialRegulationsSectionProps {
   activeTab: TrialTab;
   onChangeTab: (tab: TrialTab) => void;
+  copy: EventsPageCopy["regulations"];
   visibleTaoluEvents: TaoluEventGroup[];
   visibleSandaClasses: SandaWeightClass[];
   visibleTrialDocs: TrialDocumentItem[];
@@ -20,6 +22,7 @@ interface TrialRegulationsSectionProps {
 export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = ({
   activeTab,
   onChangeTab,
+  copy,
   visibleTaoluEvents,
   visibleSandaClasses,
   visibleTrialDocs,
@@ -28,14 +31,12 @@ export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = (
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-6 border-b border-[var(--line)]">
       <div>
         <div className="section-kicker mb-2">
-          <span>Sub-Event Divisions &amp; Compliance</span>
+          <span>{copy.kicker}</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Trial Sub-Events &amp; Documentation
-        </h2>
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{copy.heading}</h2>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Sub-event tabs">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label={copy.tabsAriaLabel}>
         <button
           type="button"
           role="tab"
@@ -43,7 +44,7 @@ export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = (
           onClick={() => onChangeTab("taolu")}
           className={`filter-pill${activeTab === "taolu" ? " active" : ""}`}
         >
-          Taolu (Forms &amp; Weapons)
+          {copy.taoluTabLabel}
         </button>
         <button
           type="button"
@@ -52,7 +53,7 @@ export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = (
           onClick={() => onChangeTab("sanda")}
           className={`filter-pill${activeTab === "sanda" ? " active" : ""}`}
         >
-          Sanda (Combat &amp; Weights)
+          {copy.sandaTabLabel}
         </button>
         <button
           type="button"
@@ -61,7 +62,7 @@ export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = (
           onClick={() => onChangeTab("docs")}
           className={`filter-pill${activeTab === "docs" ? " active" : ""}`}
         >
-          Weigh-In, Medical &amp; Waivers
+          {copy.docsTabLabel}
         </button>
       </div>
     </div>
@@ -109,12 +110,12 @@ export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = (
                   <h3 className="text-lg font-extrabold">{tier.division}</h3>
                 </div>
                 <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--gold-text)] mb-1">
-                  Standard Weight Classes
+                  {copy.sandaWeightsHeading}
                 </span>
                 <p className="text-sm font-bold leading-relaxed">{tier.weights}</p>
               </div>
               <p className="text-xs text-[var(--muted)] leading-relaxed pt-3 border-t border-[var(--line)]">
-                <strong className="text-[var(--text-main)]">Equipment &amp; Format:</strong>{" "}
+                <strong className="text-[var(--text-main)]">{copy.sandaEquipmentLabel}</strong>{" "}
                 {tier.gear}
               </p>
             </article>
@@ -122,10 +123,7 @@ export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = (
         </div>
         <p className="text-xs text-[var(--muted)] flex items-center gap-2">
           <VerifyBadge />
-          <span>
-            Final weight-class brackets follow the WAO / WAI competition circular published for the
-            current season.
-          </span>
+          <span>{copy.sandaCircularNote}</span>
         </p>
       </div>
     )}
@@ -146,7 +144,7 @@ export const TrialRegulationsSection: React.FC<TrialRegulationsSectionProps> = (
                 <h3 className="text-base font-extrabold">{doc.title}</h3>
                 {doc.mandatory && (
                   <span className="rounded-full bg-[var(--gold)]/15 border border-[var(--gold)]/35 px-2 py-0.5 text-[10px] font-extrabold text-[var(--gold-text)] uppercase">
-                    Mandatory
+                    {copy.mandatoryBadgeLabel}
                   </span>
                 )}
               </div>
