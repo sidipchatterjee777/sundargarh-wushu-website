@@ -17,7 +17,7 @@ describe("Admin separation and 404 routing", () => {
     expect(screen.getByRole("link", { name: /Back to Homepage/i })).toHaveAttribute("href", "/");
   });
 
-  it("omits Staff Sign-In and Admin Portal links from the public footer", () => {
+  it("omits Staff Sign-In and Admin Portal links and shows Admin Login -> /login in the public footer", () => {
     render(
       <RouterProvider>
         <SiteFooter pathname="/" shellData={null} />
@@ -26,5 +26,6 @@ describe("Admin separation and 404 routing", () => {
 
     expect(screen.queryByRole("link", { name: /Staff Sign-In/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Admin Portal/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Admin Login/i })).toHaveAttribute("href", "/login");
   });
 });
