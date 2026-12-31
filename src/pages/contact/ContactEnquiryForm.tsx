@@ -1,4 +1,5 @@
 import React from "react";
+import { FormFieldError } from "../../components/FormFieldError";
 import { Icon } from "../../components/Icons";
 import type {
   ContactDetailsInfo,
@@ -19,6 +20,7 @@ interface ContactEnquiryFormProps {
   message: string;
   isSubmitting: boolean;
   submitError: string | null;
+  fieldErrors?: Record<string, string>;
   submittedMessage: ContactMessage | null;
   onNameChange: (value: string) => void;
   onPhoneChange: (value: string) => void;
@@ -42,6 +44,7 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
   message,
   isSubmitting,
   submitError,
+  fieldErrors = {},
   submittedMessage,
   onNameChange,
   onPhoneChange,
@@ -105,7 +108,7 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
         </div>
       </div>
     ) : (
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
         {submitError && (
           <div
             role="alert"
@@ -119,13 +122,15 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
             <span>Full Name *</span>
             <input
               type="text"
-              required
               maxLength={120}
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
               placeholder="Athlete / Parent / Coach name"
-              className="sdwa-input"
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? "contact-name-err" : undefined}
+              className={`sdwa-input ${fieldErrors.name ? "sdwa-input-error" : ""}`}
             />
+            <FormFieldError id="contact-name-err" message={fieldErrors.name} />
           </label>
 
           <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
@@ -136,8 +141,11 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
               value={phone}
               onChange={(e) => onPhoneChange(e.target.value)}
               placeholder="+91-XXXXXXXXXX"
-              className="sdwa-input"
+              aria-invalid={Boolean(fieldErrors.phone)}
+              aria-describedby={fieldErrors.phone ? "contact-phone-err" : undefined}
+              className={`sdwa-input ${fieldErrors.phone ? "sdwa-input-error" : ""}`}
             />
+            <FormFieldError id="contact-phone-err" message={fieldErrors.phone} />
           </label>
         </div>
 
@@ -150,8 +158,11 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
               value={email}
               onChange={(e) => onEmailChange(e.target.value)}
               placeholder="athlete@example.com"
-              className="sdwa-input"
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "contact-email-err" : undefined}
+              className={`sdwa-input ${fieldErrors.email ? "sdwa-input-error" : ""}`}
             />
+            <FormFieldError id="contact-email-err" message={fieldErrors.email} />
           </label>
 
           <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
@@ -189,13 +200,15 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
           <span>Message *</span>
           <textarea
             rows={5}
-            required
             maxLength={3000}
             value={message}
             onChange={(e) => onMessageChange(e.target.value)}
             placeholder="Share athlete age group, preferred discipline (Taolu / Sanda), or enquiry details..."
-            className="sdwa-input resize-y"
+            aria-invalid={Boolean(fieldErrors.message)}
+            aria-describedby={fieldErrors.message ? "contact-msg-err" : undefined}
+            className={`sdwa-input resize-y ${fieldErrors.message ? "sdwa-input-error" : ""}`}
           />
+          <FormFieldError id="contact-msg-err" message={fieldErrors.message} />
         </label>
 
         <button

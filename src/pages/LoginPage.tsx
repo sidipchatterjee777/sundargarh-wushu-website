@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
 import emblem from "../assets/sdwa/emblem.png";
+import { FormFieldError } from "../components/FormFieldError";
 import { Icon } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../services/authService";
 import { Link, useRouter } from "../router";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const LoginPage: React.FC = () => {
   const { user, isLoading, login } = useAuth();
@@ -13,7 +16,8 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [systemError, setSystemError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
   useEffect(() => {
     if (!isLoading && user) {
@@ -26,23 +30,48 @@ export const LoginPage: React.FC = () => {
     if (isSubmitting) return;
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail || !password) {
-      setErrorMessage("Please enter both your email address and password.");
+    const nextErrors: { email?: string; password?: string } = {};
+
+    if (!normalizedEmail) {
+      nextErrors.email = "Email address is required.";
+    } else if (!EMAIL_PATTERN.test(normalizedEmail)) {
+      nextErrors.email = "Enter a valid email address.";
+    }
+
+    if (!password) {
+      nextErrors.password = "Password is required.";
+    }
+
+    setSystemError(null);
+    setFieldErrors(nextErrors);
+    if (nextErrors.email || nextErrors.password) {
       return;
     }
 
     setIsSubmitting(true);
-    setErrorMessage(null);
 
     try {
       await login(normalizedEmail, password);
       setPassword("");
+      setFieldErrors({});
       navigate("/admin");
     } catch (err) {
       if (err instanceof ApiError) {
-        setErrorMessage(err.message);
+        if (err.fieldErrors && (err.fieldErrors.email || err.fieldErrors.password)) {
+          setFieldErrors({
+            email: err.fieldErrors.email,
+            password: err.fieldErrors.password,
+          });
+        } else if (err.status === 401) {
+          // Keep invalid credential feedback under Password without enumerating email existence
+          setFieldErrors({
+            password: "Invalid credentials. Please verify your email and password.",
+          });
+        } else {
+          setSystemError(err.message);
+        }
       } else {
-        setErrorMessage("Unable to sign in right now. Please try again.");
+        setSystemError("Unable to sign in right now. Please try again.");
       }
     } finally {
       setIsSubmitting(false);
@@ -73,16 +102,6 @@ export const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          {errorMessage && (
-            <div
-              role="alert"
-              className="sdwa-alert-error rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
-            >
-              <Icon name="info" size={16} className="shrink-0 mt-0.5 sdwa-alert-error-icon" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-1.5">
               <label
@@ -98,11 +117,19 @@ export const LoginPage: React.FC = () => {
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setEmail(nextVal);
+                  setSystemError(null);
+                  setFieldErrors((prev) => (prev.email ? { ...prev, email: undefined } : prev));
+                }}
                 placeholder="admin@sundargarhwushu.org"
-                className="sdwa-input"
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "sdwa-login-email-error" : undefined}
+                className={`sdwa-input ${fieldErrors.email ? "sdwa-input-error" : ""}`}
                 disabled={isSubmitting}
               />
+              <FormFieldError id="sdwa-login-email-error" message={fieldErrors.email} />
             </div>
 
             <div className="space-y-1.5">
@@ -128,11 +155,21 @@ export const LoginPage: React.FC = () => {
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setPassword(nextVal);
+                  setSystemError(null);
+                  setFieldErrors((prev) =>
+                    prev.password ? { ...prev, password: undefined } : prev,
+                  );
+                }}
                 placeholder="Enter your password"
-                className="sdwa-input"
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? "sdwa-login-password-error" : undefined}
+                className={`sdwa-input ${fieldErrors.password ? "sdwa-input-error" : ""}`}
                 disabled={isSubmitting}
               />
+              <FormFieldError id="sdwa-login-password-error" message={fieldErrors.password} />
             </div>
 
             <button
@@ -143,6 +180,16 @@ export const LoginPage: React.FC = () => {
               <span>{isSubmitting ? "Signing In..." : "Sign In to Admin Portal"}</span>
               <Icon name="arrow" size={16} />
             </button>
+
+            {systemError && (
+              <div
+                role="alert"
+                className="sdwa-alert-error rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
+              >
+                <Icon name="info" size={16} className="shrink-0 mt-0.5 sdwa-alert-error-icon" />
+                <span>{systemError}</span>
+              </div>
+            )}
           </form>
 
           <div className="pt-4 border-t border-[var(--line)] space-y-3 text-center">
