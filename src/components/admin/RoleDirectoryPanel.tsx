@@ -1,22 +1,59 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ApiError, fetchAdminRoles, type AdminRoleRecord } from "../../services/adminService";
+import { useAuth } from "../../context/AuthContext";
+import {
+  ApiError,
+  deleteCustomRoleRequest,
+  fetchAdminRoles,
+  updateRoleRequest,
+  type AdminRoleRecord,
+} from "../../services/adminService";
+import { fetchOrgUnits, fetchPermissionRegistry } from "../../services/rbacService";
+import type { OrgUnitRecord, PermissionRegistryPayload } from "../../types/rbac";
 import { Icon } from "../Icons";
+import { RoleEditorPanel } from "./RoleEditorPanel";
+import { RoleRowCard } from "./RoleRowCard";
 
 export const RoleDirectoryPanel: React.FC = () => {
+  const { user, isPlatformAdmin, hasPermission, refreshUser } = useAuth();
   const [roles, setRoles] = useState<AdminRoleRecord[]>([]);
-  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
-  const [permissionFilter, setPermissionFilter] = useState("");
+  const [orgUnits, setOrgUnits] = useState<OrgUnitRecord[]>([]);
+  const [registry, setRegistry] = useState<PermissionRegistryPayload | null>(null);
+  const [selectedRoleId, setSelectedRoleId] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [editorState, setEditorState] = useState<{
+    mode: "create" | "edit" | "view";
+    role: AdminRoleRecord | null;
+  } | null>(null);
+  const [confirmToggleId, setConfirmToggleId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [reassignRoleId, setReassignRoleId] = useState<string | null>(null);
+  const [busyRoleId, setBusyRoleId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
-  const loadRoles = useCallback(async () => {
+  const canCreate = hasPermission("roles.create");
+  const canEdit = hasPermission("roles.edit");
+  const canActivate = hasPermission("roles.activate") || canEdit;
+  const canDelete = hasPermission("roles.delete");
+  const canReassignUsers = hasPermission("users.edit");
+  const callerRank = user?.authorityRank ?? (isPlatformAdmin ? 100 : 40);
+  const callerOrgScope = user?.orgScope ?? user?.role?.orgScope ?? "own";
+
+  const loadRoles = useCallback(async (query = "") => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const res = await fetchAdminRoles();
-      setRoles(res.roles);
+      const [rolesRes, regRes, orgRes] = await Promise.all([
+        fetchAdminRoles(query),
+        fetchPermissionRegistry().catch(() => null),
+        fetchOrgUnits().catch(() => ({ orgUnits: [] })),
+      ]);
+      setRoles(rolesRes.roles);
+      if (regRes) setRegistry(regRes);
+      setOrgUnits(orgRes.orgUnits ?? []);
       setSelectedRoleId((prev) =>
-        prev && res.roles.some((r) => r.id === prev) ? prev : (res.roles[0]?.id ?? null),
+        rolesRes.roles.some((r) => r.id === prev) ? prev : (rolesRes.roles[0]?.id ?? ""),
       );
     } catch (err) {
       setErrorMessage(err instanceof ApiError ? err.message : "Failed to load RBAC roles.");
@@ -27,12 +64,18 @@ export const RoleDirectoryPanel: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetchAdminRoles()
-      .then((res) => {
+    Promise.all([
+      fetchAdminRoles(""),
+      fetchPermissionRegistry().catch(() => null),
+      fetchOrgUnits().catch(() => ({ orgUnits: [] })),
+    ])
+      .then(([rolesRes, regRes, orgRes]) => {
         if (cancelled) return;
-        setRoles(res.roles);
+        setRoles(rolesRes.roles);
+        if (regRes) setRegistry(regRes);
+        setOrgUnits(orgRes.orgUnits ?? []);
         setSelectedRoleId((prev) =>
-          prev && res.roles.some((r) => r.id === prev) ? prev : (res.roles[0]?.id ?? null),
+          rolesRes.roles.some((r) => r.id === prev) ? prev : (rolesRes.roles[0]?.id ?? ""),
         );
       })
       .catch((err) => {
@@ -48,30 +91,99 @@ export const RoleDirectoryPanel: React.FC = () => {
     };
   }, []);
 
-  const selectedRole = roles.find((r) => r.id === selectedRoleId) ?? null;
-  const query = permissionFilter.trim().toLowerCase();
-  const filteredPermissions = selectedRole
-    ? selectedRole.permissions.filter((p) => p.toLowerCase().includes(query))
-    : [];
+  const handleToggleActive = async (role: AdminRoleRecord) => {
+    if (busyRoleId) return;
+    setBusyRoleId(role.id);
+    setErrorMessage(null);
+    setFeedbackMessage(null);
+    try {
+      const res = await updateRoleRequest(role.id, { isActive: !role.isActive });
+      setRoles((prev) => prev.map((r) => (r.id === res.role.id ? res.role : r)));
+      setConfirmToggleId(null);
+      setFeedbackMessage(
+        `Role "${res.role.name}" is now ${res.role.isActive ? "Active" : "Inactive"}.`,
+      );
+      void refreshUser();
+    } catch (err) {
+      setErrorMessage(err instanceof ApiError ? err.message : "Unable to update role status.");
+    } finally {
+      setBusyRoleId(null);
+    }
+  };
+
+  const handleDeleteRole = async (role: AdminRoleRecord) => {
+    if (busyRoleId) return;
+    setBusyRoleId(role.id);
+    setErrorMessage(null);
+    setFeedbackMessage(null);
+    try {
+      await deleteCustomRoleRequest(role.id);
+      setRoles((prev) => prev.filter((r) => r.id !== role.id));
+      setConfirmDeleteId(null);
+      if (editorState?.role?.id === role.id) setEditorState(null);
+      setFeedbackMessage(`Deleted role "${role.name}".`);
+      void refreshUser();
+    } catch (err) {
+      setErrorMessage(err instanceof ApiError ? err.message : "Unable to delete role.");
+    } finally {
+      setBusyRoleId(null);
+    }
+  };
+
+  const visibleRoles = roles.filter((r) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      r.name.toLowerCase().includes(q) ||
+      r.slug.toLowerCase().includes(q) ||
+      r.description.toLowerCase().includes(q)
+    );
+  });
+
+  const selectedRole = visibleRoles.find((r) => r.id === selectedRoleId) ?? visibleRoles[0] ?? null;
 
   return (
     <div className="space-y-6">
-      <div className="sdwa-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sdwa-card p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight">SDWA RBAC Roles &amp; Policy</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">Roles &amp; Permissions Matrix</h2>
           <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
-            System roles mirror <code>SDWA_Permissions_Homework.md</code>. Platform settings (
-            <code>look.*</code> and <code>navbar.edit</code>) remain locked to Platform Admin.
+            Create custom roles, assign category and field-level permissions, bind organisation
+            scopes, and inspect hierarchy boundaries (Your rank: {callerRank}).
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void loadRoles()}
-          disabled={isLoading}
-          className="btn-ghost shrink-0"
-        >
-          <span>Refresh Roles</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search visible roles..."
+            aria-label="Search roles"
+            className="sdwa-input sm:w-56"
+          />
+          <button
+            type="button"
+            onClick={() => void loadRoles(searchQuery)}
+            disabled={isLoading}
+            className="btn-ghost"
+          >
+            <span>Refresh</span>
+          </button>
+          {canCreate && registry && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditorState({ mode: "create", role: null });
+                setFeedbackMessage(null);
+                setErrorMessage(null);
+              }}
+              className="btn-primary"
+            >
+              <span>Create New Role</span>
+              <Icon name="shield" size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       {errorMessage && (
@@ -84,99 +196,110 @@ export const RoleDirectoryPanel: React.FC = () => {
         </div>
       )}
 
+      {feedbackMessage && (
+        <div
+          role="status"
+          className="sdwa-alert-success rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-start gap-2.5"
+        >
+          <Icon name="check" size={16} className="shrink-0 mt-0.5 text-[var(--success-icon)]" />
+          <span>{feedbackMessage}</span>
+        </div>
+      )}
+
+      {editorState && registry && (
+        <RoleEditorPanel
+          key={`${editorState.mode}-${editorState.role?.id ?? "new"}`}
+          mode={editorState.mode}
+          initialRole={editorState.role}
+          registry={registry}
+          orgUnits={orgUnits}
+          callerRank={callerRank}
+          callerOrgScope={callerOrgScope}
+          callerPermissions={user?.permissions ?? []}
+          isCallerPlatformAdmin={isPlatformAdmin}
+          onCancel={() => setEditorState(null)}
+          onSaved={(savedRole, msg) => {
+            setRoles((prev) => {
+              const exists = prev.some((r) => r.id === savedRole.id);
+              return exists
+                ? prev.map((r) => (r.id === savedRole.id ? savedRole : r))
+                : [savedRole, ...prev];
+            });
+            setSelectedRoleId(savedRole.id);
+            setEditorState(null);
+            setFeedbackMessage(msg);
+            void refreshUser();
+          }}
+        />
+      )}
+
       {isLoading ? (
         <div className="sdwa-card p-8 text-center text-sm text-[var(--muted)]">
-          Loading roles from MongoDB...
+          Loading SDWA RBAC roles &amp; permissions...
+        </div>
+      ) : visibleRoles.length === 0 ? (
+        <div className="sdwa-card p-8 text-center text-sm text-[var(--muted)]">
+          No roles below your authority rank matched the search filter.
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-3">
-            {roles.map((role) => {
-              const isSelected = role.id === selectedRole?.id;
-              return (
-                <button
-                  key={role.id}
-                  type="button"
-                  onClick={() => setSelectedRoleId(role.id)}
-                  className={`sdwa-card w-full p-5 text-left transition-all cursor-pointer ${
-                    isSelected
-                      ? "border-[var(--gold)] bg-[var(--gold)]/10"
-                      : "hover:border-white/30"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <strong className="block text-base font-extrabold">{role.name}</strong>
-                      <code className="text-[11px] text-[var(--muted)]">{role.slug}</code>
-                    </div>
-                    {role.isSystemRole && (
-                      <span className="rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--gold-text)] shrink-0">
-                        System Role
-                      </span>
-                    )}
-                  </div>
-                  {role.description && (
-                    <p className="mt-2 text-xs text-[var(--muted)] leading-relaxed">
-                      {role.description}
-                    </p>
-                  )}
-                  <div className="mt-3 pt-2.5 border-t border-[var(--line)] flex items-center justify-between text-[11px] font-bold">
-                    <span className="text-[var(--gold-text)]">
-                      {role.permissions.length} Permissions
-                    </span>
-                    <span className="text-[var(--muted)]">
-                      {role.userCount} {role.userCount === 1 ? "User" : "Users"}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="lg:col-span-7">
-            {selectedRole ? (
-              <div className="sdwa-card p-6 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
-                  <div>
-                    <h3 className="text-lg font-extrabold">{selectedRole.name}</h3>
-                    <p className="text-xs text-[var(--muted)] mt-0.5">
-                      Showing {filteredPermissions.length} of {selectedRole.permissions.length}{" "}
-                      permissions
-                    </p>
-                  </div>
-                  <input
-                    type="search"
-                    value={permissionFilter}
-                    onChange={(e) => setPermissionFilter(e.target.value)}
-                    placeholder="Filter e.g. events., look."
-                    aria-label="Filter role permissions"
-                    className="sdwa-input sm:w-56"
-                  />
-                </div>
-
-                <div className="flex flex-wrap gap-2 max-h-[440px] overflow-y-auto pr-1">
-                  {filteredPermissions.length === 0 ? (
-                    <p className="text-xs text-[var(--muted)]">
-                      No permissions match &ldquo;{permissionFilter}&rdquo;.
-                    </p>
-                  ) : (
-                    filteredPermissions.map((perm) => (
-                      <code
-                        key={perm}
-                        className="rounded-lg border border-[var(--line)] bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-[var(--text-soft)]"
-                      >
-                        {perm}
-                      </code>
-                    ))
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="sdwa-card p-6 text-sm text-[var(--muted)]">
-                Select a role to inspect its permissions.
-              </div>
-            )}
-          </div>
+        <div className="sdwa-card overflow-hidden divide-y divide-[var(--line)]">
+          {visibleRoles.map((role) => (
+            <RoleRowCard
+              key={role.id}
+              role={role}
+              allRoles={roles}
+              isSelected={selectedRole?.id === role.id}
+              isBusy={busyRoleId === role.id}
+              confirmingToggle={confirmToggleId === role.id}
+              confirmingDelete={confirmDeleteId === role.id}
+              reassigning={reassignRoleId === role.id}
+              hasRegistry={Boolean(registry)}
+              canEdit={canEdit}
+              canActivate={canActivate}
+              canDelete={canDelete}
+              canReassignUsers={canReassignUsers}
+              isPlatformAdmin={isPlatformAdmin}
+              callerRank={callerRank}
+              onViewDetails={(r) => {
+                setSelectedRoleId(r.id);
+                setEditorState({ mode: "view", role: r });
+              }}
+              onEdit={(r) => {
+                setSelectedRoleId(r.id);
+                setEditorState({ mode: "edit", role: r });
+              }}
+              onRequestToggle={(id) => {
+                setConfirmToggleId(id);
+                setConfirmDeleteId(null);
+                setReassignRoleId(null);
+              }}
+              onCancelToggle={() => setConfirmToggleId(null)}
+              onConfirmToggle={(r) => void handleToggleActive(r)}
+              onRequestDelete={(id) => {
+                setConfirmDeleteId(id);
+                setConfirmToggleId(null);
+                setReassignRoleId(null);
+              }}
+              onCancelDelete={() => setConfirmDeleteId(null)}
+              onConfirmDelete={(r) => void handleDeleteRole(r)}
+              onToggleReassign={(id) => {
+                setReassignRoleId(id);
+                setConfirmToggleId(null);
+                setConfirmDeleteId(null);
+              }}
+              onReassignedDeleted={(deletedId, replId, count, msg) => {
+                setRoles((prev) =>
+                  prev
+                    .filter((r) => r.id !== deletedId)
+                    .map((r) => (r.id === replId ? { ...r, userCount: r.userCount + count } : r)),
+                );
+                setReassignRoleId(null);
+                setFeedbackMessage(msg);
+                void refreshUser();
+              }}
+              onError={setErrorMessage}
+            />
+          ))}
         </div>
       )}
     </div>

@@ -1,0 +1,61 @@
+/* Inline Form Validation & Field Error States */
+.sdwa-input-error {
+  border-color: var(--danger-border);
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
+
+.sdwa-input-error:focus {
+  border-color: var(--danger-icon);
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
+
+.sdwa-field-error {
+  color: var(--danger-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* RBAC Permission Categories & Matrix */
+.sdwa-perm-tile {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.sdwa-perm-tile:hover {
+  border-color: rgba(255, 191, 47, 0.45);
+}
+
+.sdwa-perm-tile-selected {
+  border-color: rgba(255, 191, 47, 0.65);
+  background: rgba(255, 191, 47, 0.08);
+}
+
+[data-theme="light"] .sdwa-perm-tile-selected {
+  background: rgba(255, 191, 47, 0.14);
+}
+
+.sdwa-matrix-table th,
+.sdwa-matrix-table td {
+  border-bottom: 1px solid var(--line);
+}
+
+.sdwa-matrix-row:hover {
+  background: var(--panel);
+}
+
+.sdwa-badge-platform {
+  border: 1px solid rgba(255, 191, 47, 0.45);
+  background: rgba(255, 191, 47, 0.14);
+  color: var(--gold-text);
+}
+
+.sdwa-badge-sensitive {
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}

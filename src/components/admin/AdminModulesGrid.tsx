@@ -1,7 +1,7 @@
 import React from "react";
 import { Icon, type IconName } from "../Icons";
 
-export type AdminTab = "overview" | "users" | "roles" | "account";
+export type AdminTab = "overview" | "users" | "roles" | "org-units" | "audit" | "account";
 
 export interface AdminModuleDef {
   id: string;
@@ -23,6 +23,26 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     stageLabel: "Active · Stage 5",
     targetTab: "users",
     permissions: ["users.view", "roles.view", "navbar.edit", "look.view", "look.edit"],
+  },
+  {
+    id: "org-governance",
+    title: "Organisation Hierarchy & Scope",
+    description:
+      "Manage Sundargarh District HQ, block zones, affiliated clubs, and subtree boundaries for scoped role assignments.",
+    icon: "building",
+    stageLabel: "Active · RBAC",
+    targetTab: "org-units",
+    permissions: ["orgunits.view", "orgunits.create", "orgunits.edit", "orgunits.assign"],
+  },
+  {
+    id: "audit-governance",
+    title: "Security & Audit Trail",
+    description:
+      "Inspect and export scoped logs for role modifications, permission grants, user updates, and denied requests.",
+    icon: "shield",
+    stageLabel: "Active · RBAC",
+    targetTab: "audit",
+    permissions: ["audit.view", "audit.export"],
   },
   {
     id: "home-editorial",
@@ -198,7 +218,13 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
                     onClick={() => onOpenTab(resolvedTargetTab)}
                     className="btn-mini w-full justify-between"
                   >
-                    <span>Open User &amp; Role Management</span>
+                    <span>
+                      {resolvedTargetTab === "org-units"
+                        ? "Open Organisation Units"
+                        : resolvedTargetTab === "audit"
+                          ? "Open Security Audit Logs"
+                          : "Open User & Role Management"}
+                    </span>
                     <Icon name="arrow" size={14} />
                   </button>
                 ) : (

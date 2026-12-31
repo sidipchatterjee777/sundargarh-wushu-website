@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ApiError, changePasswordRequest } from "../../services/authService";
+import { FormFieldError } from "../FormFieldError";
 import { Icon } from "../Icons";
 
 interface AccountSecurityPanelProps {
@@ -14,6 +15,11 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    currentPassword?: string;
+    newPassword?: string;
+    confirmPassword?: string;
+  }>({});
 
   const normalizedQuery = permQuery.trim().toLowerCase();
   const filteredOwnPermissions = permissions.filter((p) =>
@@ -26,16 +32,16 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
     setPasswordError(null);
     setPasswordSuccess(null);
 
-    if (!currentPassword || !newPassword) {
-      setPasswordError("Please enter your current password and a new password.");
-      return;
-    }
-    if (newPassword.length < 12) {
-      setPasswordError("New password must be at least 12 characters long.");
-      return;
+    const errs: { currentPassword?: string; newPassword?: string; confirmPassword?: string } = {};
+    if (!currentPassword) errs.currentPassword = "Enter your current password.";
+    if (!newPassword || newPassword.length < 12) {
+      errs.newPassword = "New password must be at least 12 characters long.";
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("New password and confirmation do not match.");
+      errs.confirmPassword = "Password confirmation does not match.";
+    }
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
       return;
     }
 
@@ -46,8 +52,19 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setFieldErrors({});
     } catch (err) {
-      setPasswordError(err instanceof ApiError ? err.message : "Failed to update password.");
+      if (err instanceof ApiError) {
+        if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
+          setFieldErrors(err.fieldErrors);
+        } else if (err.status === 401) {
+          setFieldErrors({ currentPassword: err.message });
+        } else {
+          setPasswordError(err.message);
+        }
+      } else {
+        setPasswordError("Failed to update password.");
+      }
     } finally {
       setIsChangingPassword(false);
     }
@@ -55,7 +72,11 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleChangePassword} className="sdwa-card p-6 space-y-4 max-w-2xl">
+      <form
+        onSubmit={handleChangePassword}
+        noValidate
+        className="sdwa-card p-6 space-y-4 max-w-2xl"
+      >
         <div>
           <h2 className="text-lg font-extrabold">Change My Password</h2>
           <p className="text-xs text-[var(--muted)] mt-0.5">
@@ -87,34 +108,47 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
             <span>Current Password</span>
             <input
               type="password"
-              required
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="sdwa-input"
+              onChange={(e) => {
+                setCurrentPassword(e.target.value);
+                setFieldErrors((p) => ({ ...p, currentPassword: undefined }));
+              }}
+              aria-invalid={Boolean(fieldErrors.currentPassword)}
+              aria-describedby={fieldErrors.currentPassword ? "acct-cur-pw-err" : undefined}
+              className={`sdwa-input ${fieldErrors.currentPassword ? "sdwa-input-error" : ""}`}
             />
+            <FormFieldError id="acct-cur-pw-err" message={fieldErrors.currentPassword} />
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
               <span>New Password (min 12 chars)</span>
               <input
                 type="password"
-                required
-                minLength={12}
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="sdwa-input"
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  setFieldErrors((p) => ({ ...p, newPassword: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.newPassword)}
+                aria-describedby={fieldErrors.newPassword ? "acct-new-pw-err" : undefined}
+                className={`sdwa-input ${fieldErrors.newPassword ? "sdwa-input-error" : ""}`}
               />
+              <FormFieldError id="acct-new-pw-err" message={fieldErrors.newPassword} />
             </label>
             <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
               <span>Confirm New Password</span>
               <input
                 type="password"
-                required
-                minLength={12}
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="sdwa-input"
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  setFieldErrors((p) => ({ ...p, confirmPassword: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                aria-describedby={fieldErrors.confirmPassword ? "acct-conf-pw-err" : undefined}
+                className={`sdwa-input ${fieldErrors.confirmPassword ? "sdwa-input-error" : ""}`}
               />
+              <FormFieldError id="acct-conf-pw-err" message={fieldErrors.confirmPassword} />
             </label>
           </div>
         </div>
