@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './config/env.js';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -6,10 +6,13 @@ import { getJwtSecret } from './config/auth.js';
 import { connectDB } from './config/db.js';
 import { apiNotFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import adminRouter from './routes/admin.js';
+import auditRouter from './routes/audit.js';
 import authRouter from './routes/auth.js';
 import cmsRouter from './routes/cms.js';
 import healthRouter from './routes/health.js';
 import messagesRouter from './routes/messages.js';
+import orgUnitsRouter from './routes/orgUnits.js';
+import { ensureDefaultOrgHierarchy } from './utils/orgSeedHelper.js';
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -39,6 +42,8 @@ app.use(cookieParser());
 
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/admin/org-units', orgUnitsRouter);
+app.use('/api/admin/audit-logs', auditRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/cms', cmsRouter);
 app.use('/api/messages', messagesRouter);
@@ -54,7 +59,8 @@ try {
 }
 
 connectDB(process.env.MONGODB_URI)
-    .then(() => {
+    .then(async () => {
+        await ensureDefaultOrgHierarchy();
         app.listen(port, () => {
             console.log(`Server running on http://localhost:${port}`);
         });
