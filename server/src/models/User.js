@@ -35,6 +35,17 @@ const userSchema = new mongoose.Schema(
             ref: 'Role',
             required: [true, 'Role reference is required'],
         },
+        orgUnit: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'OrganisationUnit',
+            default: null,
+            index: true,
+        },
+        orgScope: {
+            type: String,
+            enum: ['', 'all', 'subtree', 'own'],
+            default: '',
+        },
         isActive: {
             type: Boolean,
             default: true,

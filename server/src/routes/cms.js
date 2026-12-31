@@ -2,6 +2,11 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import CmsEntry from '../models/CmsEntry.js';
+import { recordAuditEvent } from '../utils/auditLogger.js';
+import {
+    applyCmsFieldVisibility,
+    findForbiddenCmsFieldEdit,
+} from '../utils/rbacHierarchy.js';
 
 const router = Router();
 
@@ -139,7 +144,7 @@ router.get(
                     status: 'ok',
                     resource,
                     kind,
-                    data: entry ? entry.data : null,
+                    data: entry ? applyCmsFieldVisibility(resource, entry.data, req.user) : null,
                     updatedAt: entry?.updatedAt ?? null,
                 });
             }
@@ -153,7 +158,7 @@ router.get(
                     order: entry.order,
                     isHidden: Boolean(entry.isHidden),
                     data: {
-                        ...entry.data,
+                        ...applyCmsFieldVisibility(resource, entry.data, req.user),
                         id: entry.data?.id ?? entry.itemId,
                         isHidden: Boolean(entry.isHidden),
                     },
@@ -193,6 +198,17 @@ router.put(
                 });
             }
 
+            const existingEntry = await CmsEntry.findOne({ resourceKey: resource, itemId: 'singleton' }).lean();
+            const fieldError = findForbiddenCmsFieldEdit(
+                resource,
+                data,
+                existingEntry?.data ?? {},
+                req.user
+            );
+            if (fieldError) {
+                return res.status(403).json({ status: 'error', message: fieldError });
+            }
+
             const updated = await CmsEntry.findOneAndUpdate(
                 { resourceKey: resource, itemId: 'singleton' },
                 {
@@ -208,6 +224,14 @@ router.put(
                 },
                 { upsert: true, new: true }
             ).lean();
+
+            void recordAuditEvent({
+                req,
+                action: 'cms.updated',
+                targetType: 'CmsEntry',
+                targetId: resource,
+                targetLabel: `${resource}/singleton`,
+            });
 
             return res.status(200).json({
                 status: 'ok',
@@ -253,8 +277,8 @@ router.post(
                 typeof req.body?.itemId === 'string' && req.body.itemId.trim()
                     ? req.body.itemId.trim()
                     : typeof rawData.id === 'string' && rawData.id.trim()
-                      ? rawData.id.trim()
-                      : `${resource}-${Date.now()}`;
+                        ? rawData.id.trim()
+                        : `${resource}-${Date.now()}`;
 
             const duplicate = await CmsEntry.exists({
                 resourceKey: resource,
@@ -357,6 +381,15 @@ router.patch(
                         status: 'error',
                         message: 'data must be a valid object',
                     });
+                }
+                const fieldError = findForbiddenCmsFieldEdit(
+                    resource,
+                    req.body.data,
+                    entry.data ?? {},
+                    req.user
+                );
+                if (fieldError) {
+                    return res.status(403).json({ status: 'error', message: fieldError });
                 }
                 const nextData = { ...req.body.data, id: itemId };
                 delete nextData.isHidden;

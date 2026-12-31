@@ -27,6 +27,7 @@ export const ContactPage: React.FC = () => {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submittedMessage, setSubmittedMessage] = useState<ContactMessage | null>(null);
   const [prevSyncKey, setPrevSyncKey] = useState("");
 
@@ -74,13 +75,22 @@ export const ContactPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
-    if (!name.trim() || !message.trim()) {
-      setSubmitError(CONTACT_DETAILS.formMessages.missingRequiredFields);
+    setSubmitError(null);
+    const errs: Record<string, string> = {};
+    if (!name.trim()) errs.name = "Full name is required.";
+    if (phone.trim() && !/^[+\d][\d\s()-]{6,19}$/.test(phone.trim())) {
+      errs.phone = "Enter a valid phone number (digits, spaces, +, -, parentheses).";
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errs.email = "Please enter a valid email address.";
+    }
+    if (!message.trim()) errs.message = "Enquiry message is required.";
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
       return;
     }
 
     setIsSubmitting(true);
-    setSubmitError(null);
     try {
       const response = await submitContactMessageRequest({
         name: name.trim(),
@@ -90,6 +100,7 @@ export const ContactPage: React.FC = () => {
         topic: selectedTopic,
         message: message.trim(),
       });
+      setFieldErrors({});
       setSubmittedMessage(response.message);
     } catch (err) {
       if (err instanceof ApiError && err.status === 0) {
@@ -98,6 +109,9 @@ export const ContactPage: React.FC = () => {
         setSubmitError(
           err instanceof ApiError ? err.message : CONTACT_DETAILS.formMessages.genericSubmitError,
         );
+        if (err instanceof ApiError && err.fieldErrors) {
+          setFieldErrors(err.fieldErrors);
+        }
       }
     } finally {
       setIsSubmitting(false);
@@ -133,13 +147,26 @@ export const ContactPage: React.FC = () => {
                 message={message}
                 isSubmitting={isSubmitting}
                 submitError={submitError}
+                fieldErrors={fieldErrors}
                 submittedMessage={submittedMessage}
-                onNameChange={setName}
-                onPhoneChange={setPhone}
-                onEmailChange={setEmail}
+                onNameChange={(val) => {
+                  setName(val);
+                  setFieldErrors((p) => ({ ...p, name: "" }));
+                }}
+                onPhoneChange={(val) => {
+                  setPhone(val);
+                  setFieldErrors((p) => ({ ...p, phone: "" }));
+                }}
+                onEmailChange={(val) => {
+                  setEmail(val);
+                  setFieldErrors((p) => ({ ...p, email: "" }));
+                }}
                 onBlockChange={setBlock}
                 onTopicChange={setTopic}
-                onMessageChange={setMessage}
+                onMessageChange={(val) => {
+                  setMessage(val);
+                  setFieldErrors((p) => ({ ...p, message: "" }));
+                }}
                 onSubmit={handleSubmit}
                 onResetSubmitted={() => {
                   setSubmittedMessage(null);

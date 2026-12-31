@@ -6,6 +6,8 @@ import {
   AdminModulesGrid,
   type AdminTab,
 } from "../components/admin/AdminModulesGrid";
+import { AuditLogPanel } from "../components/admin/AuditLogPanel";
+import { OrgUnitsPanel } from "../components/admin/OrgUnitsPanel";
 import { RoleDirectoryPanel } from "../components/admin/RoleDirectoryPanel";
 import { UserManagementPanel } from "../components/admin/UserManagementPanel";
 import { useAuth } from "../context/AuthContext";
@@ -19,8 +21,14 @@ export const AdminPage: React.FC = () => {
 
   if (!user) return null;
 
-  const canViewUsers = hasPermission("users.view");
+  const canViewUsers = hasAnyPermission([
+    "users.view",
+    "users.view_own_unit",
+    "users.view_below_units",
+  ]);
   const canViewRoles = hasPermission("roles.view");
+  const canViewOrgUnits = hasPermission("orgunits.view");
+  const canViewAuditLogs = hasPermission("audit.view");
 
   const visibleModules = ADMIN_MODULES.filter((mod) => hasAnyPermission(mod.permissions));
 
@@ -30,7 +38,13 @@ export const AdminPage: React.FC = () => {
       ? [{ id: "users" as const, label: "Users & Access", icon: "users" as const }]
       : []),
     ...(canViewRoles
-      ? [{ id: "roles" as const, label: "Roles & Policy", icon: "shield" as const }]
+      ? [{ id: "roles" as const, label: "Roles & Permissions", icon: "shield" as const }]
+      : []),
+    ...(canViewOrgUnits
+      ? [{ id: "org-units" as const, label: "Organisation Units", icon: "building" as const }]
+      : []),
+    ...(canViewAuditLogs
+      ? [{ id: "audit" as const, label: "Audit Logs", icon: "fileText" as const }]
       : []),
     { id: "account", label: `My Account (${user.permissions.length})`, icon: "check" },
   ];
@@ -70,7 +84,13 @@ export const AdminPage: React.FC = () => {
                 </span>
                 <span className="rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/15 px-3 py-0.5 text-[11px] font-extrabold text-[var(--gold-text)]">
                   {user.role.name}
+                  {user.authorityRank ? ` · Rank ${user.authorityRank}` : ""}
                 </span>
+                {user.orgUnit && (
+                  <span className="rounded-full border border-[var(--line)] px-3 py-0.5 text-[11px] font-bold text-[var(--text-soft)]">
+                    Unit: {user.orgUnit.name}
+                  </span>
+                )}
               </div>
 
               <h1 className="display-heading text-3xl sm:text-4xl">
@@ -145,11 +165,13 @@ export const AdminPage: React.FC = () => {
           />
         )}
 
-        {effectiveTab === "users" && canViewUsers && (
-          <UserManagementPanel currentUserId={user.id} />
-        )}
+        {effectiveTab === "users" && canViewUsers && <UserManagementPanel />}
 
         {effectiveTab === "roles" && canViewRoles && <RoleDirectoryPanel />}
+
+        {effectiveTab === "org-units" && canViewOrgUnits && <OrgUnitsPanel />}
+
+        {effectiveTab === "audit" && canViewAuditLogs && <AuditLogPanel />}
 
         {effectiveTab === "account" && <AccountSecurityPanel permissions={user.permissions} />}
       </div>

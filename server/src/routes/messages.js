@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requirePermission } from '../middleware/requirePermission.js';
 import ContactMessage from '../models/ContactMessage.js';
+import { recordAuditEvent } from '../utils/auditLogger.js';
+import { applyMessageFieldVisibility } from '../utils/rbacHierarchy.js';
 
 const router = Router();
 
@@ -91,7 +93,9 @@ router.get('/', requireAuth, requirePermission('messages.view'), async (req, res
 
         return res.status(200).json({
             status: 'ok',
-            messages: messages.map(formatMessage),
+            messages: messages.map((doc) =>
+                applyMessageFieldVisibility(formatMessage(doc), req.user)
+            ),
         });
     } catch (err) {
         return next(err);
@@ -119,6 +123,21 @@ router.delete(
                     status: 'error',
                     message: 'Message not found',
                 });
+            }
+
+            try {
+                await recordAuditEvent({
+                    req,
+                    action: 'message.deleted',
+                    targetType: 'ContactMessage',
+                    targetId: id,
+                    targetLabel: `Enquiry ${id}`,
+                    orgUnit: req.user?.orgUnit?.id ?? req.user?.orgUnit ?? null,
+                    status: 'success',
+                    details: {},
+                });
+            } catch {
+                // Audit logging failures must never prevent returning consistent deletion status
             }
 
             return res.status(200).json({

@@ -90,8 +90,16 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ pathname, shellData }) =
         <span>{shellData?.footerInfo.affiliationsLine ?? ""}</span>
         <span>{shellData?.footerInfo.locationLine ?? ""}</span>
       </div>
-      <div className="mt-3 text-[11px] text-[var(--on-dark-faint)]">
-        © {new Date().getFullYear()} {shellData?.footerInfo.disclaimerText ?? ""}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[var(--on-dark-faint)]">
+        <span>
+          © {new Date().getFullYear()} {shellData?.footerInfo.disclaimerText ?? ""}
+        </span>
+        <Link
+          to="/login"
+          className="font-bold text-[var(--on-dark-subtle)] hover:text-[var(--gold-text)] underline-offset-4 hover:underline transition-colors"
+        >
+          Admin Login
+        </Link>
       </div>
     </div>
   </footer>

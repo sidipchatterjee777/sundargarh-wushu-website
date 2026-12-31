@@ -1,10 +1,12 @@
 export class ApiError extends Error {
   status: number;
+  fieldErrors?: Record<string, string>;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, fieldErrors?: Record<string, string>) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.fieldErrors = fieldErrors;
   }
 }
 
@@ -28,15 +30,26 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     throw new ApiError(0, "We couldn't reach the service right now. Please try again later.");
   }
 
-  let payload: { status?: string; message?: string } | null;
+  let payload: { status?: string; message?: string; errors?: Record<string, string> } | null;
   try {
-    payload = (await response.json()) as { status?: string; message?: string };
+    payload = (await response.json()) as {
+      status?: string;
+      message?: string;
+      errors?: Record<string, string>;
+    };
   } catch {
     payload = null;
   }
 
   if (!response.ok) {
-    throw new ApiError(response.status, payload?.message || `Request failed (${response.status})`);
+    const fieldErrors =
+      payload?.errors && typeof payload.errors === "object" ? payload.errors : undefined;
+    const isGatewayError =
+      response.status === 502 || response.status === 503 || response.status === 504;
+    const fallbackMessage = isGatewayError
+      ? `Backend service is currently unreachable (HTTP ${response.status}). Please verify the API server is running and try again.`
+      : `Request failed (${response.status})`;
+    throw new ApiError(response.status, payload?.message || fallbackMessage, fieldErrors);
   }
 
   return payload as T;

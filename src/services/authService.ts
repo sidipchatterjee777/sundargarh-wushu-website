@@ -1,4 +1,5 @@
 import { ApiError, apiRequest } from "../lib/api";
+import type { OrgScope, OrgUnitSummary } from "../types/rbac";
 
 export { ApiError };
 
@@ -7,12 +8,18 @@ export interface AuthRole {
   name: string;
   slug: string;
   isSystemRole: boolean;
+  authorityRank?: number;
+  orgScope?: OrgScope;
+  isActive?: boolean;
 }
 
 export interface AuthUser {
   id: string;
   fullName: string;
   email: string;
+  authorityRank?: number;
+  orgScope?: OrgScope;
+  orgUnit?: OrgUnitSummary | null;
   role: AuthRole;
   permissions: string[];
 }

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import {
   ApiError,
-  createAdminUserRequest,
   deleteAdminUserRequest,
   fetchAdminRoles,
   fetchAdminUsers,
@@ -10,23 +9,26 @@ import {
   type AdminRoleRecord,
   type AdminUserRecord,
 } from "../../services/adminService";
+import { fetchOrgUnits } from "../../services/rbacService";
+import type { OrgUnitRecord } from "../../types/rbac";
+import { Icon } from "../Icons";
 import { AdminUserRowCard } from "./AdminUserRowCard";
 import { CreateUserForm } from "./CreateUserForm";
 import { EditUserForm } from "./EditUserForm";
-import { Icon } from "../Icons";
 
 interface UserManagementPanelProps {
-  currentUserId: string;
   onUsersOrRolesChanged?: () => void;
 }
 
 const MIN_PASSWORD_LENGTH = 12;
 
 export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
-  currentUserId,
   onUsersOrRolesChanged,
 }) => {
-  const { hasPermission, isPlatformAdmin } = useAuth();
+  const { user: currentUser, isPlatformAdmin, hasPermission } = useAuth();
+  const currentUserId = currentUser?.id ?? "";
+  const callerRank = currentUser?.authorityRank ?? (isPlatformAdmin ? 100 : 40);
+
   const canCreate = hasPermission("users.create");
   const canEdit = hasPermission("users.edit");
   const canHide = hasPermission("users.hide");
@@ -34,44 +36,29 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
 
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [roles, setRoles] = useState<AdminRoleRecord[]>([]);
+  const [orgUnits, setOrgUnits] = useState<OrgUnitRecord[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-
-  // Create form state
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newFullName, setNewFullName] = useState("");
-  const [newEmail, setNewEmail] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [newRoleId, setNewRoleId] = useState("");
-  const [newIsActive, setNewIsActive] = useState(true);
-  const [isCreating, setIsCreating] = useState(false);
-
-  // Edit state
   const [editingUser, setEditingUser] = useState<AdminUserRecord | null>(null);
-  const [editFullName, setEditFullName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
-  const [editRoleId, setEditRoleId] = useState("");
-  const [editIsActive, setEditIsActive] = useState(true);
-  const [editPassword, setEditPassword] = useState("");
-  const [isSavingEdit, setIsSavingEdit] = useState(false);
-
+  const [confirmToggleUserId, setConfirmToggleUserId] = useState<string | null>(null);
+  const [confirmDeleteUserId, setConfirmDeleteUserId] = useState<string | null>(null);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (query = "") => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const [usersRes, rolesRes] = await Promise.all([fetchAdminUsers(), fetchAdminRoles()]);
+      const [usersRes, rolesRes, orgRes] = await Promise.all([
+        fetchAdminUsers(query),
+        fetchAdminRoles().catch(() => ({ roles: [] })),
+        fetchOrgUnits().catch(() => ({ orgUnits: [] })),
+      ]);
       setUsers(usersRes.users);
       setRoles(rolesRes.roles);
-      setNewRoleId((prev) => {
-        if (prev && rolesRes.roles.some((r) => r.id === prev)) return prev;
-        const defaultRole =
-          rolesRes.roles.find((r) => r.slug === "association-admin") ?? rolesRes.roles[0];
-        return defaultRole?.id ?? "";
-      });
+      setOrgUnits(orgRes.orgUnits);
     } catch (err) {
       setErrorMessage(err instanceof ApiError ? err.message : "Failed to load users and roles.");
     } finally {
@@ -81,17 +68,16 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchAdminUsers(), fetchAdminRoles()])
-      .then(([usersRes, rolesRes]) => {
+    Promise.all([
+      fetchAdminUsers(""),
+      fetchAdminRoles().catch(() => ({ roles: [] })),
+      fetchOrgUnits().catch(() => ({ orgUnits: [] })),
+    ])
+      .then(([usersRes, rolesRes, orgRes]) => {
         if (cancelled) return;
         setUsers(usersRes.users);
         setRoles(rolesRes.roles);
-        setNewRoleId((prev) => {
-          if (prev && rolesRes.roles.some((r) => r.id === prev)) return prev;
-          const defaultRole =
-            rolesRes.roles.find((r) => r.slug === "association-admin") ?? rolesRes.roles[0];
-          return defaultRole?.id ?? "";
-        });
+        setOrgUnits(orgRes.orgUnits);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -108,90 +94,6 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
     };
   }, []);
 
-  const handleCreateUser = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isCreating) return;
-
-    setErrorMessage(null);
-    setFeedbackMessage(null);
-
-    if (!newFullName.trim() || !newEmail.trim() || !newRoleId) {
-      setErrorMessage("Full name, email, and role are required.");
-      return;
-    }
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setErrorMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
-      return;
-    }
-
-    setIsCreating(true);
-    try {
-      const res = await createAdminUserRequest({
-        fullName: newFullName.trim(),
-        email: newEmail.trim().toLowerCase(),
-        password: newPassword,
-        roleId: newRoleId,
-        isActive: newIsActive,
-      });
-      setUsers((prev) => [res.user, ...prev]);
-      setNewFullName("");
-      setNewEmail("");
-      setNewPassword("");
-      setNewIsActive(true);
-      setShowCreateForm(false);
-      setFeedbackMessage(`Created account for ${res.user.fullName} (${res.user.email}).`);
-      onUsersOrRolesChanged?.();
-    } catch (err) {
-      setErrorMessage(err instanceof ApiError ? err.message : "Failed to create user.");
-    } finally {
-      setIsCreating(false);
-    }
-  };
-
-  const openEditModal = (user: AdminUserRecord) => {
-    setEditingUser(user);
-    setEditFullName(user.fullName);
-    setEditEmail(user.email);
-    setEditRoleId(user.role?.id ?? "");
-    setEditIsActive(user.isActive);
-    setEditPassword("");
-    setErrorMessage(null);
-    setFeedbackMessage(null);
-  };
-
-  const handleSaveEdit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!editingUser || isSavingEdit) return;
-
-    setErrorMessage(null);
-    setFeedbackMessage(null);
-
-    if (editPassword && editPassword.length < MIN_PASSWORD_LENGTH) {
-      setErrorMessage(`New password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
-      return;
-    }
-
-    setIsSavingEdit(true);
-    try {
-      const res = await updateAdminUserRequest(editingUser.id, {
-        fullName: editFullName.trim(),
-        email: editEmail.trim().toLowerCase(),
-        roleId: editRoleId,
-        isActive: editIsActive,
-        ...(editPassword ? { password: editPassword } : {}),
-      });
-      setUsers((prev) => prev.map((u) => (u.id === res.user.id ? res.user : u)));
-      setEditingUser(null);
-      setEditPassword("");
-      setFeedbackMessage(`Updated account for ${res.user.fullName}.`);
-      onUsersOrRolesChanged?.();
-    } catch (err) {
-      setErrorMessage(err instanceof ApiError ? err.message : "Failed to update user.");
-    } finally {
-      setIsSavingEdit(false);
-    }
-  };
-
   const handleToggleActive = async (target: AdminUserRecord) => {
     if (busyUserId) return;
     setBusyUserId(target.id);
@@ -200,6 +102,7 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
     try {
       const res = await updateAdminUserRequest(target.id, { isActive: !target.isActive });
       setUsers((prev) => prev.map((u) => (u.id === res.user.id ? res.user : u)));
+      setConfirmToggleUserId(null);
       setFeedbackMessage(
         `${res.user.fullName} is now ${res.user.isActive ? "Active" : "Inactive"}.`,
       );
@@ -211,20 +114,16 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
     }
   };
 
-  const handleDeleteUser = async (target: AdminUserRecord) => {
+  const handleConfirmDelete = async (target: AdminUserRecord) => {
     if (busyUserId) return;
-    const confirmed = window.confirm(
-      `Delete user "${target.fullName}" (${target.email})? This cannot be undone.`,
-    );
-    if (!confirmed) return;
-
     setBusyUserId(target.id);
     setErrorMessage(null);
     setFeedbackMessage(null);
     try {
       await deleteAdminUserRequest(target.id);
       setUsers((prev) => prev.filter((u) => u.id !== target.id));
-      setFeedbackMessage(`Deleted account ${target.email}.`);
+      setConfirmDeleteUserId(null);
+      setFeedbackMessage(`Deleted account "${target.fullName}".`);
       onUsersOrRolesChanged?.();
     } catch (err) {
       setErrorMessage(err instanceof ApiError ? err.message : "Failed to delete user.");
@@ -233,20 +132,40 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
     }
   };
 
+  const filteredUsers = users.filter((u) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const emailMatch = u.email !== "[Restricted]" && u.email.toLowerCase().includes(q);
+    return (
+      u.fullName.toLowerCase().includes(q) ||
+      emailMatch ||
+      (u.role?.name ?? "").toLowerCase().includes(q) ||
+      (u.orgUnit?.name ?? "").toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="space-y-6">
-      <div className="sdwa-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="sdwa-card p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold tracking-tight">User &amp; Role Assignments</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">User &amp; Unit Assignments</h2>
           <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
-            Create staff/coordinator accounts, assign SDWA RBAC roles, reset passwords, or
-            activate/deactivate access.
+            Manage subordinate staff accounts, roles, organisation units, passwords, and active
+            status within your authority scope.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search visible users..."
+            aria-label="Search visible users"
+            className="sdwa-input sm:w-52"
+          />
           <button
             type="button"
-            onClick={() => void loadData()}
+            onClick={() => void loadData(searchQuery)}
             disabled={isLoading}
             className="btn-ghost"
           >
@@ -291,76 +210,84 @@ export const UserManagementPanel: React.FC<UserManagementPanelProps> = ({
       {showCreateForm && (
         <CreateUserForm
           minPasswordLength={MIN_PASSWORD_LENGTH}
-          fullName={newFullName}
-          email={newEmail}
-          password={newPassword}
-          showPassword={showNewPassword}
-          roleId={newRoleId}
-          isActive={newIsActive}
-          isCreating={isCreating}
           isPlatformAdmin={isPlatformAdmin}
+          callerRank={callerRank}
           roles={roles}
-          onFullNameChange={setNewFullName}
-          onEmailChange={setNewEmail}
-          onPasswordChange={setNewPassword}
-          onToggleShowPassword={() => setShowNewPassword((prev) => !prev)}
-          onRoleIdChange={setNewRoleId}
-          onIsActiveChange={setNewIsActive}
-          onSubmit={handleCreateUser}
+          orgUnits={orgUnits}
+          onError={setErrorMessage}
+          onCreated={(created) => {
+            setUsers((prev) => [created, ...prev]);
+            setShowCreateForm(false);
+            setFeedbackMessage(`Created account for ${created.fullName}.`);
+            onUsersOrRolesChanged?.();
+          }}
         />
       )}
 
       {editingUser && (
         <EditUserForm
+          key={editingUser.id}
           editingUser={editingUser}
           currentUserId={currentUserId}
           minPasswordLength={MIN_PASSWORD_LENGTH}
-          fullName={editFullName}
-          email={editEmail}
-          roleId={editRoleId}
-          password={editPassword}
-          isActive={editIsActive}
-          isSavingEdit={isSavingEdit}
           isPlatformAdmin={isPlatformAdmin}
+          callerRank={callerRank}
           roles={roles}
-          onFullNameChange={setEditFullName}
-          onEmailChange={setEditEmail}
-          onRoleIdChange={setEditRoleId}
-          onPasswordChange={setEditPassword}
-          onIsActiveChange={setEditIsActive}
+          orgUnits={orgUnits}
           onCancel={() => setEditingUser(null)}
-          onSubmit={handleSaveEdit}
+          onError={setErrorMessage}
+          onSaved={(updated) => {
+            setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+            setEditingUser(null);
+            setFeedbackMessage(`Updated account for ${updated.fullName}.`);
+            onUsersOrRolesChanged?.();
+          }}
         />
       )}
 
-      {/* Users Table / Cards */}
       <div className="sdwa-card overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center text-sm text-[var(--muted)]">
             Loading SDWA user directory...
           </div>
-        ) : users.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[var(--muted)]">No user accounts found.</div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="p-8 text-center text-sm text-[var(--muted)]">
+            No user accounts below your authority rank matched the filter.
+          </div>
         ) : (
           <div className="divide-y divide-[var(--line)]">
-            {users.map((u) => {
-              const isSelf = u.id === currentUserId;
-              const isBusy = busyUserId === u.id;
-              const targetIsPlatformAdmin = u.role?.slug === "platform-admin";
-              const protectedFromCaller = targetIsPlatformAdmin && !isPlatformAdmin;
+            {filteredUsers.map((u) => {
+              const targetRank = u.role?.authorityRank ?? 30;
+              const protectedFromCaller = !isPlatformAdmin && targetRank >= callerRank;
               return (
                 <AdminUserRowCard
                   key={u.id}
                   user={u}
-                  isSelf={isSelf}
-                  isBusy={isBusy}
+                  isSelf={u.id === currentUserId}
+                  isBusy={busyUserId === u.id}
+                  confirmingToggle={confirmToggleUserId === u.id}
+                  confirmingDelete={confirmDeleteUserId === u.id}
                   protectedFromCaller={protectedFromCaller}
                   canEdit={canEdit}
                   canHide={canHide}
                   canDelete={canDelete}
-                  onEdit={openEditModal}
-                  onToggleActive={(target) => void handleToggleActive(target)}
-                  onDelete={(target) => void handleDeleteUser(target)}
+                  onEdit={(target) => {
+                    setEditingUser(target);
+                    setErrorMessage(null);
+                    setFeedbackMessage(null);
+                  }}
+                  onRequestToggle={(target) => {
+                    setConfirmToggleUserId(target.id);
+                    setConfirmDeleteUserId(null);
+                  }}
+                  onConfirmToggle={(target) => void handleToggleActive(target)}
+                  onCancelToggle={() => setConfirmToggleUserId(null)}
+                  onRequestDelete={(target) => {
+                    setConfirmDeleteUserId(target.id);
+                    setConfirmToggleUserId(null);
+                  }}
+                  onConfirmDelete={(target) => void handleConfirmDelete(target)}
+                  onCancelDelete={() => setConfirmDeleteUserId(null)}
                 />
               );
             })}

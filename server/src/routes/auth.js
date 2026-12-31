@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import {
     AUTH_COOKIE_NAME,
     getAuthCookieOptions,
@@ -9,8 +10,15 @@ import {
     getJwtSecret,
 } from '../config/auth.js';
 import { requireAuth } from '../middleware/requireAuth.js';
-import User from '../models/User.js';
+import OrganisationUnit from '../models/OrganisationUnit.js';
 import Role from '../models/Role.js';
+import User from '../models/User.js';
+import { recordAuditEvent } from '../utils/auditLogger.js';
+import {
+    getRoleAuthorityRank,
+    getRoleOrgScope,
+    resolveEffectivePermissions,
+} from '../utils/rbacHierarchy.js';
 const router = Router();
 
 const loginRateLimiter = rateLimit({
@@ -24,22 +32,32 @@ const loginRateLimiter = rateLimit({
     },
 });
 
-function formatAuthUser(user) {
+function formatAuthUser(user, orgUnitSummary = null) {
+    const authorityRank = user.authorityRank ?? getRoleAuthorityRank(user.role);
+    const roleOrgScope = user.role?.orgScope || getRoleOrgScope(user.role);
+    const orgScope = user.orgScope || roleOrgScope;
+
     return {
         id: user._id ? user._id.toString() : user.id,
         fullName: user.fullName,
         email: user.email,
+        authorityRank,
+        orgScope,
+        orgUnit: orgUnitSummary ?? user.orgUnit ?? null,
         role: {
             id: user.role._id ? user.role._id.toString() : user.role.id,
             name: user.role.name,
             slug: user.role.slug,
             isSystemRole: Boolean(user.role.isSystemRole),
+            authorityRank,
+            orgScope: roleOrgScope,
+            isActive: user.role.isActive !== false,
         },
-        permissions: Array.isArray(user.role?.permissions)
-            ? [...user.role.permissions]
+        permissions: user.role?.permissions
+            ? resolveEffectivePermissions(user.role)
             : Array.isArray(user.permissions)
-                ? [...user.permissions]
-                : [],
+              ? [...user.permissions]
+              : [],
     };
 }
 
@@ -47,26 +65,42 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
     try {
         const rawEmail = req.body?.email;
         const rawPassword = req.body?.password;
+        const normalizedEmail = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+        const fieldErrors = {};
 
-        if (
-            typeof rawEmail !== 'string' ||
-            typeof rawPassword !== 'string' ||
-            !rawEmail.trim() ||
-            !rawPassword
-        ) {
+        if (!normalizedEmail) {
+            fieldErrors.email = 'Email address is required.';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+            fieldErrors.email = 'Enter a valid email address.';
+        }
+        if (typeof rawPassword !== 'string' || !rawPassword) {
+            fieldErrors.password = 'Password is required.';
+        }
+
+        if (Object.keys(fieldErrors).length > 0) {
             return res.status(400).json({
                 status: 'error',
-                message: 'Email and password are required',
+                message: Object.values(fieldErrors)[0],
+                errors: fieldErrors,
             });
         }
 
-        const normalizedEmail = rawEmail.trim().toLowerCase();
-
         const user = await User.findOne({ email: normalizedEmail })
             .select('+passwordHash')
-            .populate('role', 'name slug permissions isSystemRole');
+            .populate(
+                'role',
+                'name slug permissions isSystemRole authorityRank orgScope isActive'
+            );
 
         if (!user) {
+            void recordAuditEvent({
+                req,
+                action: 'auth.login_failed',
+                targetType: 'System',
+                targetLabel: normalizedEmail,
+                status: 'denied',
+                details: { reason: 'Unknown account' },
+            });
             return res.status(401).json({
                 status: 'error',
                 message: 'Invalid email or password',
@@ -75,17 +109,46 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
 
         const isPasswordValid = await user.comparePassword(rawPassword);
         if (!isPasswordValid) {
+            void recordAuditEvent({
+                req,
+                action: 'auth.login_failed',
+                targetType: 'User',
+                targetId: user._id.toString(),
+                targetLabel: user.email,
+                status: 'denied',
+                details: { reason: 'Invalid password' },
+            });
             return res.status(401).json({
                 status: 'error',
                 message: 'Invalid email or password',
             });
         }
 
-        if (!user.isActive || !user.role) {
+        if (!user.isActive || !user.role || user.role.isActive === false) {
             return res.status(403).json({
                 status: 'error',
-                message: 'Account is inactive. Contact an administrator.',
+                message:
+                    user.role?.isActive === false
+                        ? 'Your assigned role is currently inactive. Contact an administrator.'
+                        : 'Account is inactive. Contact an administrator.',
             });
+        }
+
+        let orgUnitSummary = null;
+        if (user.orgUnit && mongoose.connection.readyState === 1) {
+            const unitDoc = await OrganisationUnit.findById(user.orgUnit)
+                .select('name code type parent isActive')
+                .lean();
+            if (unitDoc) {
+                orgUnitSummary = {
+                    id: unitDoc._id.toString(),
+                    name: unitDoc.name,
+                    code: unitDoc.code,
+                    type: unitDoc.type,
+                    parentId: unitDoc.parent ? unitDoc.parent.toString() : null,
+                    isActive: Boolean(unitDoc.isActive),
+                };
+            }
         }
 
         const token = jwt.sign({ sub: user._id.toString() }, getJwtSecret(), {
@@ -95,16 +158,84 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
 
         res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
 
+        void recordAuditEvent({
+            req,
+            actor: {
+                id: user._id.toString(),
+                fullName: user.fullName,
+                email: user.email,
+                authorityRank: getRoleAuthorityRank(user.role),
+                orgUnit: orgUnitSummary,
+                role: user.role,
+            },
+            action: 'auth.login',
+            targetType: 'User',
+            targetId: user._id.toString(),
+            targetLabel: user.email,
+            status: 'success',
+        });
+
         return res.status(200).json({
             status: 'ok',
-            user: formatAuthUser(user),
+            user: formatAuthUser(user, orgUnitSummary),
         });
     } catch (err) {
         return next(err);
     }
 });
 
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
+    let auditActor = null;
+    let targetType = 'System';
+    let targetId = '';
+    let targetLabel = 'Anonymous or expired session';
+    let sessionState = 'anonymous';
+
+    try {
+        const token = req.cookies?.[AUTH_COOKIE_NAME];
+        if (typeof token === 'string' && token.trim()) {
+            const payload = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
+            const userId = payload?.sub;
+            if (typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
+                const user = await User.findById(userId)
+                    .populate('role', 'name slug authorityRank')
+                    .lean();
+                if (user) {
+                    auditActor = {
+                        id: user._id.toString(),
+                        fullName: user.fullName,
+                        email: user.email,
+                        authorityRank: getRoleAuthorityRank(user.role),
+                        orgUnit: user.orgUnit ?? null,
+                        role: user.role,
+                    };
+                    targetType = 'User';
+                    targetId = user._id.toString();
+                    targetLabel = user.email;
+                    sessionState = 'authenticated';
+                }
+            }
+        }
+    } catch {
+        sessionState = 'invalid_or_expired';
+    }
+
+    try {
+        await recordAuditEvent({
+            req,
+            actor: auditActor,
+            action: 'auth.logout',
+            targetType,
+            targetId,
+            targetLabel,
+            orgUnit: auditActor?.orgUnit ?? null,
+            status: 'success',
+            details: { sessionState },
+        });
+    } catch {
+        // Never allow audit logging failures to block logout
+    }
+
     res.clearCookie(AUTH_COOKIE_NAME, getBaseCookieOptions());
 
     return res.status(200).json({
@@ -120,6 +251,9 @@ router.get('/me', requireAuth, (req, res) => {
             id: req.user.id,
             fullName: req.user.fullName,
             email: req.user.email,
+            authorityRank: req.user.authorityRank,
+            orgScope: req.user.orgScope,
+            orgUnit: req.user.orgUnit ?? null,
             role: req.user.role,
             permissions: req.user.permissions,
         },
@@ -137,9 +271,17 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
             !currentPassword ||
             !newPassword
         ) {
+            const errs = {};
+            if (typeof currentPassword !== 'string' || !currentPassword) {
+                errs.currentPassword = 'Current password is required.';
+            }
+            if (typeof newPassword !== 'string' || !newPassword) {
+                errs.newPassword = 'New password is required.';
+            }
             return res.status(400).json({
                 status: 'error',
                 message: 'Current password and new password are required',
+                errors: errs,
             });
         }
 
@@ -147,6 +289,7 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
             return res.status(400).json({
                 status: 'error',
                 message: 'New password must be at least 12 characters long',
+                errors: { newPassword: 'New password must be at least 12 characters long.' },
             });
         }
 
@@ -154,6 +297,7 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
             return res.status(400).json({
                 status: 'error',
                 message: 'New password must be different from your current password',
+                errors: { newPassword: 'New password must differ from your current password.' },
             });
         }
 
@@ -170,11 +314,21 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
             return res.status(401).json({
                 status: 'error',
                 message: 'Current password is incorrect',
+                errors: { currentPassword: 'Current password is incorrect.' },
             });
         }
 
         user.passwordHash = newPassword;
         await user.save();
+
+        void recordAuditEvent({
+            req,
+            action: 'auth.password_changed',
+            targetType: 'User',
+            targetId: req.user.id,
+            targetLabel: req.user.email,
+            status: 'success',
+        });
 
         return res.status(200).json({
             status: 'ok',
