@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify:
-    name: Format, Lint, Typecheck, Test, Size & Build
+    name: Frontend Format, Lint, Typecheck, Test, Size & Build
     runs-on: ubuntu-latest
 
     steps:
@@ -32,3 +32,47 @@ jobs:
 
       - name: Run CI pipeline
         run: pnpm run ci
+
+  backend:
+    name: Backend Tests, MongoDB Integration & Size Check
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-only-ephemeral-secret-not-for-production
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/sdwa_ci_test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Check source file size limits (FE + BE + scripts)
+        run: node scripts/check-size.mjs
+
+      - name: Run backend unit & real MongoDB integration tests
+        working-directory: server
+        run: npm test

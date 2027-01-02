@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requirePermission } from '../middleware/requirePermission.js';
+import CmsEntry from '../models/CmsEntry.js';
 import ContactMessage from '../models/ContactMessage.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
 import { applyMessageFieldVisibility } from '../utils/rbacHierarchy.js';
@@ -59,6 +60,36 @@ router.post('/', messageSubmitLimiter, async (req, res, next) => {
                 status: 'error',
                 message: 'Please provide a valid email address',
             });
+        }
+
+        // Validate submitted block & topic against approved saved CMS records when present
+        if (mongoose.connection.readyState === 1) {
+            const [localities, topics] = await Promise.all([
+                CmsEntry.find({ resourceKey: 'localities', isHidden: false }, 'data').lean(),
+                CmsEntry.find({ resourceKey: 'topics', isHidden: false }, 'data').lean(),
+            ]);
+            if (localities.length > 0) {
+                const validBlocks = new Set(
+                    localities.map((e) => String(e.data?.label ?? '').trim().toLowerCase()).filter(Boolean)
+                );
+                if (!validBlocks.has(block.toLowerCase())) {
+                    return res.status(400).json({
+                        status: 'error',
+                        message: 'Please select a valid district block from the list',
+                    });
+                }
+            }
+            if (topics.length > 0) {
+                const validTopics = new Set(
+                    topics.map((e) => String(e.data?.label ?? '').trim().toLowerCase()).filter(Boolean)
+                );
+                if (!validTopics.has(topic.toLowerCase())) {
+                    return res.status(400).json({
+                        status: 'error',
+                        message: 'Please select a valid enquiry topic from the list',
+                    });
+                }
+            }
         }
 
         const created = await ContactMessage.create({
