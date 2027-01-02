@@ -207,7 +207,9 @@ export const CmsItemForm: React.FC<CmsItemFormProps> = ({
                     </span>
                   )}
                 </label>
-                {field.hint && <span className="text-[11px] text-[var(--muted)]">{field.hint}</span>}
+                {field.hint && (
+                  <span className="text-[11px] text-[var(--muted)]">{field.hint}</span>
+                )}
               </div>
             );
           }

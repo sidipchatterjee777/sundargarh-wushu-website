@@ -1,8 +1,4 @@
-import {
-  ABOUT_INTRO,
-  CORE_VALUES,
-  VISION_MISSION,
-} from "../data/about";
+import { ABOUT_INTRO, CORE_VALUES, VISION_MISSION } from "../data/about";
 import { ACHIEVEMENTS_PAGE_COPY } from "../data/achievements";
 import { ASSETS } from "../data/assets";
 import { DOJO_PAGE_NOTES, DOJOS_PAGE_COPY } from "../data/dojos";
@@ -249,9 +245,7 @@ export async function getEventsContent(): Promise<EventsContentData> {
     sandaWeightClasses: subevents.filter(
       (s) => s.subType === "sanda",
     ) as unknown as SandaWeightClass[],
-    trialDocuments: subevents.filter(
-      (s) => s.subType === "doc",
-    ) as unknown as TrialDocumentItem[],
+    trialDocuments: subevents.filter((s) => s.subType === "doc") as unknown as TrialDocumentItem[],
   };
 }
 

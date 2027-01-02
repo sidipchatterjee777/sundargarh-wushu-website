@@ -15,13 +15,16 @@ export function resetPublicCmsCache(): void {
  * Intentionally rejects on network/server failure so UI displays real error states
  * with retry rather than silently concealing CMS outages.
  */
-export function loadPublicCmsSnapshot(options?: {
-  force?: boolean;
-}): Promise<PublicCmsResponse> {
+export function loadPublicCmsSnapshot(options?: { force?: boolean }): Promise<PublicCmsResponse> {
   if (options?.force || !cachedSnapshotPromise) {
     cachedSnapshotPromise = fetchPublicCms()
       .then((res) => {
-        if (!res || res.status !== "ok" || typeof res.one !== "object" || typeof res.many !== "object") {
+        if (
+          !res ||
+          res.status !== "ok" ||
+          typeof res.one !== "object" ||
+          typeof res.many !== "object"
+        ) {
           throw new Error("Received an invalid response from the content service.");
         }
         return res;
@@ -63,10 +66,7 @@ export function resolveCmsObjectImages<T>(value: T): T {
   return value;
 }
 
-export function pickVisibleCmsList<T>(
-  snapshot: PublicCmsResponse,
-  key: string,
-): T[] {
+export function pickVisibleCmsList<T>(snapshot: PublicCmsResponse, key: string): T[] {
   const rows = snapshot.many[key];
   if (!Array.isArray(rows)) return [];
   return rows
@@ -74,11 +74,7 @@ export function pickVisibleCmsList<T>(
     .map((item) => resolveCmsObjectImages(item) as unknown as T);
 }
 
-export function pickCmsOne<T>(
-  snapshot: PublicCmsResponse,
-  key: string,
-  fallback: T,
-): T {
+export function pickCmsOne<T>(snapshot: PublicCmsResponse, key: string, fallback: T): T {
   const raw = snapshot.one[key];
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return fallback;

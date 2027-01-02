@@ -52,7 +52,9 @@ describe("EnquiryInboxPanel", () => {
 
     render(<EnquiryInboxPanel />);
 
-    expect((await screen.findAllByText("Need medical fitness form details.")).length).toBeGreaterThan(0);
+    expect(
+      (await screen.findAllByText("Need medical fitness form details.")).length,
+    ).toBeGreaterThan(0);
     expect(screen.getAllByText("Phone restricted").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Email restricted").length).toBeGreaterThan(0);
     expect(screen.queryByText("+91-90000-00002")).not.toBeInTheDocument();

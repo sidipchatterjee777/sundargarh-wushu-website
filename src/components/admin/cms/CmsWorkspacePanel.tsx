@@ -2,11 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { CMS_SCHEMAS, CMS_SECTION_GROUPS, type CmsSectionSchema } from "../../../data/cmsSchemas";
 import { useAuth } from "../../../context/AuthContext";
 import { useAsyncData } from "../../../hooks/useAsyncData";
-import {
-  fetchAdminCmsOne,
-  fetchUploadStatus,
-  saveAdminCmsOne,
-} from "../../../services/cmsService";
+import { fetchAdminCmsOne, fetchUploadStatus, saveAdminCmsOne } from "../../../services/cmsService";
 import { CmsItemForm } from "./CmsItemForm";
 import { CmsListPanel } from "./CmsListPanel";
 

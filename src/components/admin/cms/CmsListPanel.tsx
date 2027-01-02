@@ -226,9 +226,7 @@ export const CmsListPanel: React.FC<CmsListPanelProps> = ({ schema, uploadNotice
                     >
                       {item.isHidden ? "Hidden" : "Shown"}
                     </span>
-                    {Boolean(item.data.verified) && (
-                      <span className="verified-pill">Verified</span>
-                    )}
+                    {Boolean(item.data.verified) && <span className="verified-pill">Verified</span>}
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--muted)]">
                     {secondary && <span>{secondary}</span>}

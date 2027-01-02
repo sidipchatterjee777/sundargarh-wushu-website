@@ -90,9 +90,7 @@ describe("CmsWorkspacePanel", () => {
 
   it("omits protected member role and verified fields when editing without field permissions", async () => {
     const user = userEvent.setup();
-    mockHasPermission.mockImplementation((p) =>
-      ["members.view", "members.edit"].includes(p),
-    );
+    mockHasPermission.mockImplementation((p) => ["members.view", "members.edit"].includes(p));
     mockFetchMany.mockResolvedValue({
       status: "ok",
       resource: "members",

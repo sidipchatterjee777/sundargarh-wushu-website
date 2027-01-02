@@ -175,8 +175,8 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
           Authorized Workspace Modules
         </h2>
         <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
-          Modules shown below reflect your assigned role permissions. All actions are verified
-          on the server before changes are saved.
+          Modules shown below reflect your assigned role permissions. All actions are verified on
+          the server before changes are saved.
         </p>
       </div>
       <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
