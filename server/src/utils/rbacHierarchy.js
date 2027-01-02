@@ -211,34 +211,31 @@ export function applyMessageFieldVisibility(formattedMsg, callerUser) {
 }
 
 /**
- * Strips unauthorized CMS sensitive fields when reading items in the admin CMS console.
+ * Returns stored CMS data cleanly without substituting '[Restricted]' placeholders.
+ * Personal contact numbers are intentionally absent from public/dojo schemas.
  */
-export function applyCmsFieldVisibility(resourceKey, data, callerUser) {
-    if (!data || typeof data !== 'object' || isPlatformAdminUser(callerUser)) {
+export function applyCmsFieldVisibility(_resourceKey, data, _callerUser) {
+    if (!data || typeof data !== 'object') {
         return data;
-    }
-
-    if (resourceKey === 'dojos' && !callerHasPermission(callerUser, 'dojos.field.coachContact.view')) {
-        const cloned = { ...data };
-        if ('coachContact' in cloned) cloned.coachContact = '[Restricted]';
-        if ('phone' in cloned) cloned.phone = '[Restricted]';
-        return cloned;
     }
     return data;
 }
 
 /**
  * Checks whether caller attempted to modify protected CMS fields without field-level permission.
+ * Compares against actual schema keys (`role` for member designation, `verified` for approval badges).
  */
 export function findForbiddenCmsFieldEdit(resourceKey, nextData, existingData = {}, callerUser) {
     if (!nextData || typeof nextData !== 'object' || isPlatformAdminUser(callerUser)) {
         return null;
     }
 
+    const safeExisting = existingData && typeof existingData === 'object' ? existingData : {};
+
     if (
         resourceKey === 'members' &&
-        nextData.verified !== undefined &&
-        nextData.verified !== existingData?.verified &&
+        Object.prototype.hasOwnProperty.call(nextData, 'verified') &&
+        nextData.verified !== safeExisting.verified &&
         !callerHasPermission(callerUser, 'members.field.verification.approve')
     ) {
         return 'Missing field permission: members.field.verification.approve';
@@ -246,17 +243,18 @@ export function findForbiddenCmsFieldEdit(resourceKey, nextData, existingData = 
 
     if (
         resourceKey === 'members' &&
-        nextData.roleTitle !== undefined &&
-        nextData.roleTitle !== existingData?.roleTitle &&
-        !callerHasPermission(callerUser, 'members.field.roleTitle.edit')
+        Object.prototype.hasOwnProperty.call(nextData, 'role') &&
+        nextData.role !== '[Restricted]' &&
+        nextData.role !== safeExisting.role &&
+        !callerHasPermission(callerUser, 'members.field.role.edit')
     ) {
-        return 'Missing field permission: members.field.roleTitle.edit';
+        return 'Missing field permission: members.field.role.edit';
     }
 
     if (
         resourceKey === 'achievements' &&
-        nextData.verified !== undefined &&
-        nextData.verified !== existingData?.verified &&
+        Object.prototype.hasOwnProperty.call(nextData, 'verified') &&
+        nextData.verified !== safeExisting.verified &&
         !callerHasPermission(callerUser, 'achievements.field.verification.approve')
     ) {
         return 'Missing field permission: achievements.field.verification.approve';
@@ -264,24 +262,11 @@ export function findForbiddenCmsFieldEdit(resourceKey, nextData, existingData = 
 
     if (
         resourceKey === 'dojos' &&
-        nextData.verified !== undefined &&
-        nextData.verified !== existingData?.verified &&
+        Object.prototype.hasOwnProperty.call(nextData, 'verified') &&
+        nextData.verified !== safeExisting.verified &&
         !callerHasPermission(callerUser, 'dojos.field.verification.approve')
     ) {
         return 'Missing field permission: dojos.field.verification.approve';
-    }
-
-    if (
-        resourceKey === 'dojos' &&
-        ((nextData.coachContact !== undefined &&
-            nextData.coachContact !== '[Restricted]' &&
-            nextData.coachContact !== existingData?.coachContact) ||
-            (nextData.phone !== undefined &&
-                nextData.phone !== '[Restricted]' &&
-                nextData.phone !== existingData?.phone)) &&
-        !callerHasPermission(callerUser, 'dojos.field.coachContact.edit')
-    ) {
-        return 'Missing field permission: dojos.field.coachContact.edit';
     }
 
     return null;

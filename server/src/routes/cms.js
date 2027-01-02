@@ -48,6 +48,32 @@ export const MANY_CMS_RESOURCES = new Set([
     'topics',
 ]);
 
+export function mergeCmsData(existingData, incomingData, { itemId = null } = {}) {
+    const base =
+        existingData && typeof existingData === 'object' && !Array.isArray(existingData)
+            ? { ...existingData }
+            : {};
+    for (const [key, value] of Object.entries(incomingData)) {
+        if (
+            key === 'isHidden' ||
+            key === '__proto__' ||
+            key === 'constructor' ||
+            key === 'prototype'
+        ) {
+            continue;
+        }
+        // Never allow masked placeholder text to overwrite actual stored CMS values.
+        if (value === '[Restricted]' || value === undefined) {
+            continue;
+        }
+        base[key] = value;
+    }
+    if (itemId !== null) {
+        base.id = itemId;
+    }
+    return base;
+}
+
 export function getResourceKind(resourceKey) {
     if (ONE_CMS_RESOURCES.has(resourceKey)) return 'one';
     if (MANY_CMS_RESOURCES.has(resourceKey)) return 'many';
@@ -199,15 +225,18 @@ router.put(
             }
 
             const existingEntry = await CmsEntry.findOne({ resourceKey: resource, itemId: 'singleton' }).lean();
+            const existingData = existingEntry?.data ?? {};
             const fieldError = findForbiddenCmsFieldEdit(
                 resource,
                 data,
-                existingEntry?.data ?? {},
+                existingData,
                 req.user
             );
             if (fieldError) {
                 return res.status(403).json({ status: 'error', message: fieldError });
             }
+
+            const mergedData = mergeCmsData(existingData, data);
 
             const updated = await CmsEntry.findOneAndUpdate(
                 { resourceKey: resource, itemId: 'singleton' },
@@ -218,7 +247,7 @@ router.put(
                         itemId: 'singleton',
                         order: 0,
                         isHidden: false,
-                        data,
+                        data: mergedData,
                         updatedBy: req.user.id,
                     },
                 },
@@ -257,9 +286,12 @@ router.post(
                 error: 'POST is only supported for list CMS resources',
             };
         }
-        return {
-            permissions: [`${req.params.resource.trim().toLowerCase()}.create`],
-        };
+        const resource = req.params.resource.trim().toLowerCase();
+        const permissions = [`${resource}.create`];
+        if (Boolean(req.body?.isHidden ?? req.body?.data?.isHidden)) {
+            permissions.push(`${resource}.hide`);
+        }
+        return { permissions };
     }),
     async (req, res, next) => {
         try {
@@ -271,6 +303,11 @@ router.post(
                     status: 'error',
                     message: 'Request body must include a valid data object',
                 });
+            }
+
+            const fieldError = findForbiddenCmsFieldEdit(resource, rawData, {}, req.user);
+            if (fieldError) {
+                return res.status(403).json({ status: 'error', message: fieldError });
             }
 
             const rawItemId =
@@ -293,8 +330,7 @@ router.post(
 
             const count = await CmsEntry.countDocuments({ resourceKey: resource });
             const isHidden = Boolean(req.body?.isHidden ?? rawData.isHidden);
-            const data = { ...rawData, id: rawItemId };
-            delete data.isHidden;
+            const data = mergeCmsData({}, rawData, { itemId: rawItemId });
 
             const created = await CmsEntry.create({
                 resourceKey: resource,
@@ -304,6 +340,15 @@ router.post(
                 isHidden,
                 data,
                 updatedBy: req.user.id,
+            });
+
+            void recordAuditEvent({
+                req,
+                action: 'cms.created',
+                targetType: 'CmsEntry',
+                targetId: rawItemId,
+                targetLabel: `${resource}/${rawItemId}`,
+                details: { isHidden },
             });
 
             return res.status(201).json({
@@ -391,9 +436,8 @@ router.patch(
                 if (fieldError) {
                     return res.status(403).json({ status: 'error', message: fieldError });
                 }
-                const nextData = { ...req.body.data, id: itemId };
-                delete nextData.isHidden;
-                entry.data = nextData;
+                entry.data = mergeCmsData(entry.data ?? {}, req.body.data, { itemId });
+                entry.markModified('data');
             }
 
             if (req.body?.isHidden !== undefined) {
@@ -406,6 +450,19 @@ router.patch(
 
             entry.updatedBy = req.user.id;
             await entry.save();
+
+            void recordAuditEvent({
+                req,
+                action:
+                    req.body?.isHidden !== undefined && req.body?.data === undefined
+                        ? 'cms.visibility_changed'
+                        : 'cms.updated',
+                targetType: 'CmsEntry',
+                targetId: itemId,
+                targetLabel: `${resource}/${itemId}`,
+                details:
+                    req.body?.isHidden !== undefined ? { isHidden: entry.isHidden } : {},
+            });
 
             return res.status(200).json({
                 status: 'ok',
@@ -459,6 +516,14 @@ router.delete(
                     message: 'CMS item not found',
                 });
             }
+
+            void recordAuditEvent({
+                req,
+                action: 'cms.deleted',
+                targetType: 'CmsEntry',
+                targetId: itemId,
+                targetLabel: `${resource}/${itemId}`,
+            });
 
             return res.status(200).json({
                 status: 'ok',
