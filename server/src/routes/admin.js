@@ -14,8 +14,10 @@ import { recordAuditEvent } from '../utils/auditLogger.js';
 import {
     applyUserFieldVisibility,
     callerHasPermission,
+    canActOnRole,
     canCallerAccessRole,
     canCallerManageUser,
+    findMissingDelegationPermissions,
     getCallerRank,
     getRoleAuthorityRank,
     getRoleOrgScope,
@@ -463,6 +465,27 @@ router.patch('/roles/:id', requireAnyPermission(['roles.edit', 'roles.activate']
             });
         }
 
+        if (!canActOnRole(req.user, role)) {
+            const missing = findMissingDelegationPermissions(req.user, role);
+            void recordAuditEvent({
+                req,
+                action: 'role.edit_denied',
+                targetType: 'Role',
+                targetId: role._id.toString(),
+                targetLabel: role.name,
+                status: 'denied',
+                details: {
+                    reason: 'Target role holds permissions caller lacks',
+                    missingCount: missing.length,
+                },
+            });
+            return res.status(403).json({
+                status: 'error',
+                message:
+                    'You cannot modify a role that grants permissions you do not hold yourself',
+            });
+        }
+
         if (role.isSystemRole && req.body?.permissions !== undefined) {
             return res.status(400).json({
                 status: 'error',
@@ -675,6 +698,13 @@ router.post(
                     message: 'You cannot delete a role at or above your authority rank',
                 });
             }
+            if (!canActOnRole(req.user, role)) {
+                return res.status(403).json({
+                    status: 'error',
+                    message:
+                        'You cannot reassign or delete a role that grants permissions you do not hold yourself',
+                });
+            }
             if (!replacementRole || replacementRole.isActive === false) {
                 return res.status(400).json({
                     status: 'error',
@@ -687,6 +717,17 @@ router.post(
                     status: 'error',
                     message: 'Replacement role must remain strictly below your authority rank',
                     errors: { replacementRoleId: 'Replacement role exceeds or equals your authority' },
+                });
+            }
+            if (!canActOnRole(req.user, replacementRole)) {
+                return res.status(403).json({
+                    status: 'error',
+                    message:
+                        'Replacement role grants permissions you do not hold yourself',
+                    errors: {
+                        replacementRoleId:
+                            'Replacement role contains permissions outside your authority',
+                    },
                 });
             }
 
@@ -756,6 +797,14 @@ router.delete('/roles/:id', requirePermission('roles.delete'), async (req, res, 
             return res.status(403).json({
                 status: 'error',
                 message: 'You cannot delete a role at or above your authority rank',
+            });
+        }
+
+        if (!canActOnRole(req.user, role)) {
+            return res.status(403).json({
+                status: 'error',
+                message:
+                    'You cannot delete a role that grants permissions you do not hold yourself',
             });
         }
 
@@ -924,6 +973,28 @@ router.post('/users', requirePermission('users.create'), async (req, res, next) 
                 status: 'error',
                 message: 'You can only assign roles strictly below your authority rank',
                 errors: { roleId: 'Role exceeds or equals your authority rank' },
+            });
+        }
+
+        if (!canActOnRole(req.user, roleDoc)) {
+            const missing = findMissingDelegationPermissions(req.user, roleDoc);
+            void recordAuditEvent({
+                req,
+                action: 'user.create_denied',
+                targetType: 'User',
+                targetLabel: normalizedEmail,
+                status: 'denied',
+                details: {
+                    reason: 'Attempted indirect permission escalation via role assignment',
+                    roleSlug: roleDoc.slug,
+                    missingCount: missing.length,
+                },
+            });
+            return res.status(403).json({
+                status: 'error',
+                message:
+                    'You cannot assign a role that grants permissions you do not hold yourself',
+                errors: { roleId: 'Role contains permissions you do not hold' },
             });
         }
 
@@ -1165,7 +1236,7 @@ router.patch('/users/:id', checkUserPatchPermissions, async (req, res, next) => 
 
         const user = await User.findById(id).populate(
             'role',
-            'name slug isSystemRole authorityRank orgScope isActive'
+            'name slug permissions isSystemRole authorityRank orgScope isActive'
         );
         if (!user) {
             return res.status(404).json({ status: 'error', message: 'User not found' });
@@ -1184,6 +1255,27 @@ router.patch('/users/:id', checkUserPatchPermissions, async (req, res, next) => 
             return res.status(403).json({
                 status: 'error',
                 message: 'You cannot modify an account at or above your authority rank',
+            });
+        }
+
+        if (!canActOnRole(req.user, user.role)) {
+            const missing = findMissingDelegationPermissions(req.user, user.role);
+            void recordAuditEvent({
+                req,
+                action: 'user.edit_denied',
+                targetType: 'User',
+                targetId: user._id.toString(),
+                targetLabel: user.email,
+                status: 'denied',
+                details: {
+                    reason: 'Target user role holds permissions caller lacks',
+                    missingCount: missing.length,
+                },
+            });
+            return res.status(403).json({
+                status: 'error',
+                message:
+                    'You cannot modify an account whose role grants permissions you do not hold yourself',
             });
         }
 
@@ -1248,6 +1340,14 @@ router.patch('/users/:id', checkUserPatchPermissions, async (req, res, next) => 
                     status: 'error',
                     message: 'You cannot assign a role at or above your authority rank',
                     errors: { roleId: 'Role exceeds or equals your authority rank' },
+                });
+            }
+            if (!canActOnRole(req.user, nextRoleDoc)) {
+                return res.status(403).json({
+                    status: 'error',
+                    message:
+                        'You cannot assign a role that grants permissions you do not hold yourself',
+                    errors: { roleId: 'Role contains permissions you do not hold' },
                 });
             }
             nextRoleId = nextRoleDoc._id.toString();
@@ -1443,7 +1543,10 @@ router.delete('/users/:id', requirePermission('users.delete'), async (req, res, 
             return res.status(400).json({ status: 'error', message: 'Invalid user ID' });
         }
 
-        const user = await User.findById(id).populate('role', 'slug authorityRank');
+        const user = await User.findById(id).populate(
+            'role',
+            'name slug permissions isSystemRole authorityRank orgScope isActive'
+        );
         if (!user) {
             return res.status(404).json({ status: 'error', message: 'User not found' });
         }
@@ -1461,6 +1564,23 @@ router.delete('/users/:id', requirePermission('users.delete'), async (req, res, 
             return res.status(403).json({
                 status: 'error',
                 message: 'You cannot delete an account at or above your authority rank',
+            });
+        }
+
+        if (!canActOnRole(req.user, user.role)) {
+            void recordAuditEvent({
+                req,
+                action: 'user.delete_denied',
+                targetType: 'User',
+                targetId: id,
+                targetLabel: user.email,
+                status: 'denied',
+                details: { reason: 'Target user role holds permissions caller lacks' },
+            });
+            return res.status(403).json({
+                status: 'error',
+                message:
+                    'You cannot delete an account whose role grants permissions you do not hold yourself',
             });
         }
 

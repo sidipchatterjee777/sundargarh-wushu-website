@@ -368,7 +368,7 @@ test('DELETE /api/admin/users/:id enforces organisation subtree isolation and ro
         orgScope: 'subtree',
         isSystemRole: false,
         isActive: true,
-        permissions: ['users.view', 'users.delete'],
+        permissions: ['users.view', 'users.delete', 'news.view'],
     };
     const juniorRole = {
         _id: new mongoose.Types.ObjectId(),
@@ -827,7 +827,7 @@ test('POST /api/admin/users enforces users.field.org.assign ACL, scope defaults,
                     orgScope: 'subtree',
                     isSystemRole: false,
                     isActive: true,
-                    permissions: ['users.create', 'users.field.role.assign', 'users.field.org.assign'],
+                    permissions: ['users.create', 'users.field.role.assign', 'users.field.org.assign', 'news.view'],
                 },
             },
         ],
@@ -847,7 +847,7 @@ test('POST /api/admin/users enforces users.field.org.assign ACL, scope defaults,
                     orgScope: 'subtree',
                     isSystemRole: false,
                     isActive: true,
-                    permissions: ['users.create', 'users.field.role.assign'],
+                    permissions: ['users.create', 'users.field.role.assign', 'news.view'],
                 },
             },
         ],
@@ -868,7 +868,7 @@ test('POST /api/admin/users enforces users.field.org.assign ACL, scope defaults,
                     allowedOrgUnits: [otherZoneId],
                     isSystemRole: false,
                     isActive: true,
-                    permissions: ['users.create', 'roles.assign'],
+                    permissions: ['users.create', 'roles.assign', 'news.view'],
                 },
             },
         ],
@@ -889,7 +889,7 @@ test('POST /api/admin/users enforces users.field.org.assign ACL, scope defaults,
                     allowedOrgUnits: [zoneId, otherZoneId],
                     isSystemRole: false,
                     isActive: true,
-                    permissions: ['users.create', 'roles.assign'],
+                    permissions: ['users.create', 'roles.assign', 'news.view'],
                 },
             },
         ],
@@ -1104,7 +1104,7 @@ test('POST /api/admin/users enforces users.field.org.assign ACL, scope defaults,
                 orgScope: 'all',
                 isSystemRole: false,
                 isActive: true,
-                permissions: ['users.create', 'users.field.role.assign'],
+                permissions: ['users.create', 'users.field.role.assign', 'news.view'],
             },
         });
         callers.set(specDeletedUnitAdminId.toString(), {
@@ -1122,7 +1122,7 @@ test('POST /api/admin/users enforces users.field.org.assign ACL, scope defaults,
                 allowedOrgUnits: [deletedUnitId],
                 isSystemRole: false,
                 isActive: true,
-                permissions: ['users.create', 'roles.assign'],
+                permissions: ['users.create', 'roles.assign', 'news.view'],
             },
         });
 
@@ -1430,7 +1430,7 @@ test('Inactive OrganisationUnit policy: blocks new assignments & inactive parent
             orgScope: 'own',
             isSystemRole: false,
             isActive: true,
-            permissions: ['users.create', 'users.field.role.assign'],
+            permissions: ['users.create', 'users.field.role.assign', 'news.view'],
         },
     };
 
@@ -1470,10 +1470,7 @@ test('Inactive OrganisationUnit policy: blocks new assignments & inactive parent
     t.mock.method(User, 'findById', (id) => {
         if (id.toString() === existingUserOnInactiveId.toString()) {
             return {
-                populate: (_rel, fields) => {
-                    if (typeof fields === 'string' && fields.includes('permissions')) {
-                        return { lean: async () => existingUserOnInactive };
-                    }
+                populate: () => {
                     const p = Promise.resolve(existingUserOnInactive);
                     p.lean = async () => existingUserOnInactive;
                     return p;

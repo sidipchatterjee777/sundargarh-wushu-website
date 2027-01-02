@@ -88,6 +88,32 @@ export function canCallerAccessRole(callerUser, targetRole) {
     return targetRank < callerRank;
 }
 
+/**
+ * Returns any effective permissions on targetRole that callerUser does NOT hold.
+ * Platform Admin returns [] (unrestricted administrative authority).
+ */
+export function findMissingDelegationPermissions(callerUser, targetRole) {
+    if (!callerUser || !targetRole) return ['*'];
+    if (isPlatformAdminUser(callerUser)) return [];
+    const callerPermSet = new Set(
+        Array.isArray(callerUser.permissions) ? callerUser.permissions : []
+    );
+    return resolveEffectivePermissions(targetRole).filter((perm) => !callerPermSet.has(perm));
+}
+
+/**
+ * Strict permission-safe role delegation guard:
+ * - Platform Admin may act on any role.
+ * - Non-platform callers may act ONLY on roles strictly below their authority rank
+ *   AND only when the caller holds EVERY effective permission granted by targetRole.
+ */
+export function canActOnRole(callerUser, targetRole) {
+    if (!callerUser || !targetRole) return false;
+    if (isPlatformAdminUser(callerUser)) return true;
+    if (!canCallerAccessRole(callerUser, targetRole)) return false;
+    return findMissingDelegationPermissions(callerUser, targetRole).length === 0;
+}
+
 export function canCallerManageUser(callerUser, targetUser) {
     if (!callerUser || !targetUser) return false;
     if (isPlatformAdminUser(callerUser)) return true;
