@@ -1,11 +1,24 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { NAV_ITEMS } from "./router";
+import cmsSeed from "../server/scripts/data/defaultCmsSeed.json";
+import { resetPublicCmsCache } from "./services/cmsMapper";
+import * as cmsService from "./services/cmsService";
 
 describe("App visitor routes, theme toggle, metadata, and auth guard", () => {
+  beforeEach(() => {
+    resetPublicCmsCache();
+    vi.spyOn(cmsService, "fetchPublicCms").mockResolvedValue({
+      status: "ok",
+      one: cmsSeed.one as Record<string, Record<string, unknown>>,
+      many: cmsSeed.many as Record<string, Array<Record<string, unknown>>>,
+    });
+  });
+
   afterEach(() => {
+    resetPublicCmsCache();
     window.history.pushState(null, "", "/");
     window.localStorage.clear();
     document.documentElement.dataset.theme = "";

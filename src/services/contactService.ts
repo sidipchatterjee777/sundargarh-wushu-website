@@ -9,6 +9,7 @@ import type {
   LocalityOption,
   LocationMapInfo,
 } from "../types/sdwa";
+import { loadPublicCmsSnapshot, pickCmsOne, pickVisibleCmsList } from "./cmsMapper";
 
 export { ApiError };
 export type {
@@ -48,13 +49,18 @@ export interface ContactPageContent {
 }
 
 export async function getContactContent(): Promise<ContactPageContent> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  return {
     backdropImage: ASSETS.districtTeam,
-    contactDetails: CONTACT_DETAILS,
-    dojoLocalities: DOJO_LOCALITIES,
-    enquiryTopics: ENQUIRY_TOPICS,
-    locationMap: LOCATION_MAP,
-  });
+    contactDetails: pickCmsOne(cms, "contact", CONTACT_DETAILS),
+    dojoLocalities: pickVisibleCmsList<LocalityOption>(cms, "localities").length
+      ? pickVisibleCmsList<LocalityOption>(cms, "localities")
+      : DOJO_LOCALITIES,
+    enquiryTopics: pickVisibleCmsList<EnquiryTopicOption>(cms, "topics").length
+      ? pickVisibleCmsList<EnquiryTopicOption>(cms, "topics")
+      : ENQUIRY_TOPICS,
+    locationMap: pickCmsOne(cms, "map", LOCATION_MAP),
+  };
 }
 
 export interface AdminContactMessage extends SavedContactMessage {

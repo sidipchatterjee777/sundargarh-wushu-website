@@ -1,41 +1,24 @@
 import {
   ABOUT_INTRO,
   CORE_VALUES,
-  GOVERNANCE_PATHWAY,
-  MEMBERS,
   VISION_MISSION,
 } from "../data/about";
-import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS, ACHIEVEMENTS_PAGE_COPY } from "../data/achievements";
+import { ACHIEVEMENTS_PAGE_COPY } from "../data/achievements";
 import { ASSETS } from "../data/assets";
-import { CONTACT_DETAILS } from "../data/contact";
-import { DOJO_LOCALITIES, DOJO_PAGE_NOTES, DOJOS, DOJOS_PAGE_COPY } from "../data/dojos";
-import {
-  EVENT_CATEGORIES,
-  EVENTS,
-  EVENTS_PAGE_COPY,
-  SANDA_WEIGHT_CLASSES,
-  TAOLU_EVENTS,
-  TRIAL_DOCUMENTS,
-} from "../data/events";
-import { FAQS, FAQS_PAGE_COPY } from "../data/faqs";
-import {
-  GALLERY_ALBUMS,
-  GALLERY_CATEGORIES,
-  GALLERY_PAGE_COPY,
-  GALLERY_VIDEOS,
-} from "../data/gallery";
+import { DOJO_PAGE_NOTES, DOJOS_PAGE_COPY } from "../data/dojos";
+import { EVENTS_PAGE_COPY } from "../data/events";
+import { FAQS_PAGE_COPY } from "../data/faqs";
+import { GALLERY_PAGE_COPY } from "../data/gallery";
 import {
   ACHIEVEMENT_SPOTLIGHT,
-  AFFILIATIONS,
-  CORPORATE_PARTNERS,
   HERO_BANNER,
   HOME_DISCIPLINES,
   HOME_DISPLAY_SETTINGS,
   HOME_SECTIONS_COPY,
-  TESTIMONIALS,
 } from "../data/home";
-import { NEWS_ARTICLES, NEWS_CATEGORIES, NEWS_PAGE_COPY } from "../data/news";
+import { NEWS_PAGE_COPY } from "../data/news";
 import { FOOTER_INFO, NEWS_TICKER_CONFIG, NOT_FOUND_COPY, TOPBAR_INFO } from "../data/shell";
+import { CONTACT_DETAILS } from "../data/contact";
 import type {
   AboutIntroInfo,
   AchievementCategory,
@@ -87,8 +70,14 @@ import type {
   VisionMissionInfo,
 } from "../types/sdwa";
 import { getAchievementStats, getMedalTallyByTier } from "../utils/achievements";
+import {
+  loadPublicCmsSnapshot,
+  pickCmsOne,
+  pickVisibleCmsList,
+  resetPublicCmsCache,
+} from "./cmsMapper";
 
-export { getAchievementStats, getMedalTallyByTier };
+export { getAchievementStats, getMedalTallyByTier, resetPublicCmsCache };
 export type {
   AboutIntroInfo,
   AchievementCategory,
@@ -151,15 +140,16 @@ export interface ShellContentData {
 }
 
 export async function getShellContent(): Promise<ShellContentData> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  return {
     emblem: ASSETS.emblem,
-    topbarInfo: TOPBAR_INFO,
-    newsTickerConfig: NEWS_TICKER_CONFIG,
-    footerInfo: FOOTER_INFO,
-    contactDetails: CONTACT_DETAILS,
-    events: EVENTS,
-    newsArticles: NEWS_ARTICLES,
-  });
+    topbarInfo: pickCmsOne(cms, "topbar", TOPBAR_INFO),
+    newsTickerConfig: pickCmsOne(cms, "ticker", NEWS_TICKER_CONFIG),
+    footerInfo: pickCmsOne(cms, "footer", FOOTER_INFO),
+    contactDetails: pickCmsOne(cms, "contact", CONTACT_DETAILS),
+    events: pickVisibleCmsList<EventItem>(cms, "events"),
+    newsArticles: pickVisibleCmsList<NewsArticle>(cms, "news"),
+  };
 }
 
 export interface HomeContentData {
@@ -179,21 +169,22 @@ export interface HomeContentData {
 }
 
 export async function getHomeContent(): Promise<HomeContentData> {
-  return Promise.resolve({
-    heroBanner: HERO_BANNER,
-    homeDisciplines: HOME_DISCIPLINES,
-    homeDisplaySettings: HOME_DISPLAY_SETTINGS,
+  const cms = await loadPublicCmsSnapshot();
+  return {
+    heroBanner: pickCmsOne(cms, "hero", HERO_BANNER),
+    homeDisciplines: pickCmsOne(cms, "disciplines", HOME_DISCIPLINES),
+    homeDisplaySettings: pickCmsOne(cms, "homedisplay", HOME_DISPLAY_SETTINGS),
     homeSections: HOME_SECTIONS_COPY,
-    achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
-    achievements: ACHIEVEMENTS,
-    dojos: DOJOS,
-    newsArticles: NEWS_ARTICLES,
-    galleryAlbums: GALLERY_ALBUMS,
-    affiliations: AFFILIATIONS,
-    corporatePartners: CORPORATE_PARTNERS,
-    testimonials: TESTIMONIALS,
-    events: EVENTS,
-  });
+    achievementSpotlight: pickCmsOne(cms, "spotlight", ACHIEVEMENT_SPOTLIGHT),
+    achievements: pickVisibleCmsList<AchievementRecord>(cms, "achievements"),
+    dojos: pickVisibleCmsList<DojoItem>(cms, "dojos"),
+    newsArticles: pickVisibleCmsList<NewsArticle>(cms, "news"),
+    galleryAlbums: pickVisibleCmsList<GalleryAlbum>(cms, "photos"),
+    affiliations: pickVisibleCmsList<AffiliationItem>(cms, "affiliations"),
+    corporatePartners: pickVisibleCmsList<CorporatePartner>(cms, "partners"),
+    testimonials: pickVisibleCmsList<TestimonialItem>(cms, "testimonials"),
+    events: pickVisibleCmsList<EventItem>(cms, "events"),
+  };
 }
 
 export interface AboutContentData {
@@ -206,14 +197,15 @@ export interface AboutContentData {
 }
 
 export async function getAboutContent(): Promise<AboutContentData> {
-  return Promise.resolve({
-    aboutIntro: ABOUT_INTRO,
-    visionMission: VISION_MISSION,
-    coreValues: CORE_VALUES,
-    governancePathway: GOVERNANCE_PATHWAY,
-    members: MEMBERS,
-    testimonials: TESTIMONIALS,
-  });
+  const cms = await loadPublicCmsSnapshot();
+  return {
+    aboutIntro: pickCmsOne(cms, "aboutintro", ABOUT_INTRO),
+    visionMission: pickCmsOne(cms, "vision", VISION_MISSION),
+    coreValues: pickCmsOne(cms, "values", CORE_VALUES),
+    governancePathway: pickVisibleCmsList<GovernanceStep>(cms, "pathway"),
+    members: pickVisibleCmsList<MemberItem>(cms, "members"),
+    testimonials: pickVisibleCmsList<TestimonialItem>(cms, "testimonials"),
+  };
 }
 
 export interface DojosContentData {
@@ -225,13 +217,14 @@ export interface DojosContentData {
 }
 
 export async function getDojosContent(): Promise<DojosContentData> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  return {
     backdropImage: ASSETS.dojoPumas,
     pageCopy: DOJOS_PAGE_COPY,
-    dojoLocalities: DOJO_LOCALITIES,
-    dojoPageNotes: DOJO_PAGE_NOTES,
-    dojos: DOJOS,
-  });
+    dojoLocalities: pickVisibleCmsList<LocalityOption>(cms, "localities"),
+    dojoPageNotes: pickCmsOne(cms, "dojonotes", DOJO_PAGE_NOTES),
+    dojos: pickVisibleCmsList<DojoItem>(cms, "dojos"),
+  };
 }
 
 export interface EventsContentData {
@@ -245,15 +238,21 @@ export interface EventsContentData {
 }
 
 export async function getEventsContent(): Promise<EventsContentData> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  const subevents = pickVisibleCmsList<Record<string, unknown>>(cms, "subevents");
+  return {
     backdropImage: ASSETS.wushuAction,
     pageCopy: EVENTS_PAGE_COPY,
-    eventCategories: EVENT_CATEGORIES,
-    events: EVENTS,
-    taoluEvents: TAOLU_EVENTS,
-    sandaWeightClasses: SANDA_WEIGHT_CLASSES,
-    trialDocuments: TRIAL_DOCUMENTS,
-  });
+    eventCategories: pickVisibleCmsList<EventCategoryOption>(cms, "eventcategories"),
+    events: pickVisibleCmsList<EventItem>(cms, "events"),
+    taoluEvents: subevents.filter((s) => s.subType === "taolu") as unknown as TaoluEventGroup[],
+    sandaWeightClasses: subevents.filter(
+      (s) => s.subType === "sanda",
+    ) as unknown as SandaWeightClass[],
+    trialDocuments: subevents.filter(
+      (s) => s.subType === "doc",
+    ) as unknown as TrialDocumentItem[],
+  };
 }
 
 export interface GalleryContentData {
@@ -265,13 +264,14 @@ export interface GalleryContentData {
 }
 
 export async function getGalleryContent(): Promise<GalleryContentData> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  return {
     backdropImage: ASSETS.podiumTeam,
     pageCopy: GALLERY_PAGE_COPY,
-    galleryAlbums: GALLERY_ALBUMS,
-    galleryCategories: GALLERY_CATEGORIES,
-    galleryVideos: GALLERY_VIDEOS,
-  });
+    galleryAlbums: pickVisibleCmsList<GalleryAlbum>(cms, "photos"),
+    galleryCategories: pickVisibleCmsList<GalleryCategoryOption>(cms, "gallerycategories"),
+    galleryVideos: pickVisibleCmsList<GalleryVideo>(cms, "videos"),
+  };
 }
 
 export interface AchievementsContentData {
@@ -283,13 +283,17 @@ export interface AchievementsContentData {
 }
 
 export async function getAchievementsContent(): Promise<AchievementsContentData> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  return {
     backdropImage: ASSETS.nationalGamesTeam,
     pageCopy: ACHIEVEMENTS_PAGE_COPY,
-    achievementCategories: ACHIEVEMENT_CATEGORIES,
-    achievementSpotlight: ACHIEVEMENT_SPOTLIGHT,
-    achievements: ACHIEVEMENTS,
-  });
+    achievementCategories: pickVisibleCmsList<AchievementCategoryOption>(
+      cms,
+      "achievementcategories",
+    ),
+    achievementSpotlight: pickCmsOne(cms, "spotlight", ACHIEVEMENT_SPOTLIGHT),
+    achievements: pickVisibleCmsList<AchievementRecord>(cms, "achievements"),
+  };
 }
 
 export interface NewsContentData {
@@ -300,12 +304,13 @@ export interface NewsContentData {
 }
 
 export async function getNewsContent(): Promise<NewsContentData> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  return {
     backdropImage: ASSETS.riyaMedal,
     pageCopy: NEWS_PAGE_COPY,
-    newsArticles: NEWS_ARTICLES,
-    newsCategories: NEWS_CATEGORIES,
-  });
+    newsArticles: pickVisibleCmsList<NewsArticle>(cms, "news"),
+    newsCategories: pickVisibleCmsList<NewsCategoryOption>(cms, "newscategories"),
+  };
 }
 
 export interface FaqsContentData {
@@ -315,11 +320,12 @@ export interface FaqsContentData {
 }
 
 export async function getFaqsContent(): Promise<FaqsContentData> {
-  return Promise.resolve({
+  const cms = await loadPublicCmsSnapshot();
+  return {
     backdropImage: ASSETS.dojoOriginalPower,
     pageCopy: FAQS_PAGE_COPY,
-    faqs: FAQS,
-  });
+    faqs: pickVisibleCmsList<FaqItem>(cms, "faqs"),
+  };
 }
 
 export const DEFAULT_NOT_FOUND_COPY: NotFoundPageCopy = NOT_FOUND_COPY;
