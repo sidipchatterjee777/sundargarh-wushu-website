@@ -256,7 +256,7 @@ test('Hierarchy visibility hides equal/higher roles and blocks rank escalation &
     }));
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
-    const token = jwt.sign({ sub: callerId.toString() }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ sub: callerId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
         expiresIn: '5m',
     });
@@ -480,7 +480,7 @@ test('DELETE /api/admin/users/:id enforces organisation subtree isolation and ro
     });
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
-    const token = jwt.sign({ sub: callerId.toString() }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ sub: callerId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
     });
 
@@ -540,6 +540,7 @@ test('POST /api/auth/logout logs auth.logout safely for valid, invalid/expired c
 
     const auditDocs = [];
     let shouldRejectAudit = false;
+    t.mock.method(User, 'updateOne', async () => ({ modifiedCount: 1 }));
     t.mock.method(AuditLog, 'create', async (doc) => {
         if (shouldRejectAudit) throw new Error('Simulated AuditLog write failure');
         auditDocs.push(doc);
@@ -547,7 +548,7 @@ test('POST /api/auth/logout logs auth.logout safely for valid, invalid/expired c
     });
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
-    const validToken = jwt.sign({ sub: userId.toString() }, process.env.JWT_SECRET, {
+    const validToken = jwt.sign({ sub: userId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
     });
 
@@ -690,11 +691,11 @@ test('Direct HTTP integration for /api/admin/org-units and /api/admin/audit-logs
     });
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
-    const token = jwt.sign({ sub: callerId.toString() }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ sub: callerId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
     });
 
-    const platToken = jwt.sign({ sub: platCallerId.toString() }, process.env.JWT_SECRET, {
+    const platToken = jwt.sign({ sub: platCallerId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
     });
 
@@ -929,7 +930,7 @@ test('POST /api/admin/users enforces users.field.org.assign ACL, scope defaults,
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
     const signFor = (id) =>
-        jwt.sign({ sub: id.toString() }, process.env.JWT_SECRET, { algorithm: 'HS256' });
+        jwt.sign({ sub: id.toString(), tv: 0 }, process.env.JWT_SECRET, { algorithm: 'HS256' });
 
     const basePayload = {
         fullName: 'New Staff Member',
@@ -1280,10 +1281,10 @@ test('DELETE /api/messages/:id records non-PII message.deleted audit logs safely
     });
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
-    const authToken = jwt.sign({ sub: authUserId.toString() }, process.env.JWT_SECRET, {
+    const authToken = jwt.sign({ sub: authUserId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
     });
-    const unauthToken = jwt.sign({ sub: unauthUserId.toString() }, process.env.JWT_SECRET, {
+    const unauthToken = jwt.sign({ sub: unauthUserId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
     });
 
@@ -1531,7 +1532,7 @@ test('Inactive OrganisationUnit policy: blocks new assignments & inactive parent
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
     const signFor = (id) =>
-        jwt.sign({ sub: id.toString() }, process.env.JWT_SECRET, { algorithm: 'HS256' });
+        jwt.sign({ sub: id.toString(), tv: 0 }, process.env.JWT_SECRET, { algorithm: 'HS256' });
 
     const prevReadyState = mongoose.connection.readyState;
     Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true });

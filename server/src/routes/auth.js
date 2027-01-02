@@ -151,10 +151,15 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
             }
         }
 
-        const token = jwt.sign({ sub: user._id.toString() }, getJwtSecret(), {
-            expiresIn: getJwtExpiresIn(),
-            algorithm: 'HS256',
-        });
+        const tokenVersion = Number.isInteger(user.tokenVersion) ? user.tokenVersion : 0;
+        const token = jwt.sign(
+            { sub: user._id.toString(), tv: tokenVersion },
+            getJwtSecret(),
+            {
+                expiresIn: getJwtExpiresIn(),
+                algorithm: 'HS256',
+            }
+        );
 
         res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
 
@@ -201,6 +206,29 @@ router.post('/logout', async (req, res) => {
                     .populate('role', 'name slug authorityRank')
                     .lean();
                 if (user) {
+                    const dbTokenVersion = Number.isInteger(user.tokenVersion)
+                        ? user.tokenVersion
+                        : 0;
+                    const jwtMatches =
+                        Number.isInteger(payload?.tv) &&
+                        payload.tv >= 0 &&
+                        payload.tv === dbTokenVersion;
+
+                    if (jwtMatches && mongoose.connection.readyState === 1) {
+                        await User.updateOne(
+                            {
+                                _id: user._id,
+                                $or: [
+                                    { tokenVersion: dbTokenVersion },
+                                    ...(dbTokenVersion === 0
+                                        ? [{ tokenVersion: { $exists: false } }]
+                                        : []),
+                                ],
+                            },
+                            { $inc: { tokenVersion: 1 } }
+                        );
+                    }
+
                     auditActor = {
                         id: user._id.toString(),
                         fullName: user.fullName,
@@ -212,7 +240,7 @@ router.post('/logout', async (req, res) => {
                     targetType = 'User';
                     targetId = user._id.toString();
                     targetLabel = user.email;
-                    sessionState = 'authenticated';
+                    sessionState = jwtMatches ? 'authenticated' : 'invalid_or_expired';
                 }
             }
         }
@@ -318,8 +346,21 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
             });
         }
 
+        const nextTokenVersion =
+            (Number.isInteger(user.tokenVersion) ? user.tokenVersion : 0) + 1;
         user.passwordHash = newPassword;
+        user.tokenVersion = nextTokenVersion;
         await user.save();
+
+        const refreshedToken = jwt.sign(
+            { sub: user._id.toString(), tv: nextTokenVersion },
+            getJwtSecret(),
+            {
+                expiresIn: getJwtExpiresIn(),
+                algorithm: 'HS256',
+            }
+        );
+        res.cookie(AUTH_COOKIE_NAME, refreshedToken, getAuthCookieOptions());
 
         void recordAuditEvent({
             req,

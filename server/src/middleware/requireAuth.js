@@ -60,6 +60,19 @@ export async function requireAuth(req, res, next) {
             });
         }
 
+        const dbTokenVersion = Number.isInteger(user.tokenVersion) ? user.tokenVersion : 0;
+        const jwtTokenVersion = payload?.tv;
+        if (
+            !Number.isInteger(jwtTokenVersion) ||
+            jwtTokenVersion < 0 ||
+            jwtTokenVersion !== dbTokenVersion
+        ) {
+            return res.status(401).json({
+                status: 'error',
+                message: 'Invalid or expired authentication session',
+            });
+        }
+
         if (!user.isActive) {
             return res.status(403).json({
                 status: 'error',

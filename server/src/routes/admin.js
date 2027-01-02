@@ -1396,6 +1396,8 @@ router.patch('/users/:id', checkUserPatchPermissions, async (req, res, next) => 
                 });
             }
             user.passwordHash = req.body.password;
+            user.tokenVersion =
+                (Number.isInteger(user.tokenVersion) ? user.tokenVersion : 0) + 1;
         }
 
         user.role = nextRoleId;
