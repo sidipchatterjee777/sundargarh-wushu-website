@@ -1,13 +1,11 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import '../src/config/env.js';
 import { connectDB } from '../src/config/db.js';
 import Role from '../src/models/Role.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const manyPermissions = (page) => [
     `${page}.view`,
@@ -57,10 +55,15 @@ const ASSOCIATION_ADMIN_PERMISSIONS = [
     'messages.view',
     'messages.delete',
     ...manyPermissions('users'),
+    'users.reset_password',
+    'users.field.email.view',
+    'users.field.email.edit',
+    'users.field.role.assign',
     'roles.view',
     'roles.create',
     'roles.edit',
     'roles.delete',
+    'roles.assign',
 ];
 
 const PLATFORM_ADMIN_PERMISSIONS = [
@@ -349,8 +352,18 @@ function printSummary(summary) {
 
 async function run() {
     try {
-        await connectDB(process.env.MONGODB_URI);
+        const uri = process.env.MONGODB_URI;
         const syncSystem = process.argv.includes('--sync-system');
+        const isLocalDb =
+            typeof uri === 'string' && /^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(uri);
+
+        if (syncSystem && !isLocalDb) {
+            throw new Error(
+                'Refusing --sync-system against a non-local database URI. Point server/.env.local to local MongoDB (127.0.0.1 / localhost).'
+            );
+        }
+
+        await connectDB(uri);
         const summary = await seedDefaultRoles({ syncSystem });
         printSummary(summary);
 

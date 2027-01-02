@@ -207,6 +207,11 @@ test('DEFAULT_ROLES match SDWA RBAC homework restrictions', () => {
     assert.equal(platform.permissions.includes('roles.view'), true);
     assert.equal(assoc.permissions.includes('users.view'), true);
     assert.equal(assoc.permissions.includes('roles.view'), true);
+    assert.equal(assoc.permissions.includes('roles.assign'), true);
+    assert.equal(assoc.permissions.includes('users.field.role.assign'), true);
+    assert.equal(assoc.permissions.includes('users.reset_password'), true);
+    assert.equal(assoc.permissions.includes('users.field.email.view'), true);
+    assert.equal(assoc.permissions.includes('users.field.email.edit'), true);
 
     // Calendar read-only and visitor messages view/delete only across all roles
     for (const role of DEFAULT_ROLES) {
