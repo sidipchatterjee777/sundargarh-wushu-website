@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import {
@@ -21,16 +21,49 @@ import {
 } from '../utils/rbacHierarchy.js';
 const router = Router();
 
-const loginRateLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: {
-        status: 'error',
-        message: 'Too many login attempts. Please try again later.',
-    },
-});
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+
+export function createLoginRateLimiters({
+    windowMs = LOGIN_WINDOW_MS,
+    ipLimit = 30,
+    accountLimit = 8,
+} = {}) {
+    const loginIpRateLimiter = rateLimit({
+        windowMs,
+        limit: ipLimit,
+        skipSuccessfulRequests: true,
+        standardHeaders: 'draft-8',
+        legacyHeaders: false,
+        keyGenerator: (req) => ipKeyGenerator(req.ip || req.socket?.remoteAddress || 'unknown'),
+        message: {
+            status: 'error',
+            message: 'Too many failed login attempts from this network. Please try again later.',
+        },
+    });
+
+    const loginAccountRateLimiter = rateLimit({
+        windowMs,
+        limit: accountLimit,
+        skipSuccessfulRequests: true,
+        standardHeaders: 'draft-8',
+        legacyHeaders: false,
+        validate: { ip: false, keyGeneratorIpFallback: false },
+        keyGenerator: (req) => {
+            const rawEmail = req.body?.email;
+            const normalized =
+                typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+            return normalized ? `acct:${normalized}` : `ip:${ipKeyGenerator(req.ip || req.socket?.remoteAddress || 'unknown')}`;
+        },
+        message: {
+            status: 'error',
+            message: 'Too many failed login attempts for this account. Please try again later.',
+        },
+    });
+
+    return { loginIpRateLimiter, loginAccountRateLimiter };
+}
+
+const { loginIpRateLimiter, loginAccountRateLimiter } = createLoginRateLimiters();
 
 function formatAuthUser(user, orgUnitSummary = null) {
     const authorityRank = user.authorityRank ?? getRoleAuthorityRank(user.role);
@@ -61,7 +94,7 @@ function formatAuthUser(user, orgUnitSummary = null) {
     };
 }
 
-router.post('/login', loginRateLimiter, async (req, res, next) => {
+router.post('/login', loginIpRateLimiter, loginAccountRateLimiter, async (req, res, next) => {
     try {
         const rawEmail = req.body?.email;
         const rawPassword = req.body?.password;
