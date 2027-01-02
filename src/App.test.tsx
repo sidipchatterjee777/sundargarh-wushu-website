@@ -15,6 +15,12 @@ describe("App visitor routes, theme toggle, metadata, and auth guard", () => {
       one: cmsSeed.one as Record<string, Record<string, unknown>>,
       many: cmsSeed.many as Record<string, Array<Record<string, unknown>>>,
     });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ status: "error", message: "Not authenticated" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
   });
 
   afterEach(() => {

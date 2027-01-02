@@ -94,7 +94,11 @@ export const RoleRowCard: React.FC<RoleRowCardProps> = ({
         <span>
           Slug: <code>{role.slug}</code>
         </span>
-        <span>{role.permissions.length} permissions</span>
+        <span>
+          {role.slug === "platform-admin" && role.isSystemRole
+            ? `${role.permissions.length} stored · full registry access`
+            : `${role.permissions.length} permissions`}
+        </span>
         <span>
           {role.userCount} {role.userCount === 1 ? "user" : "users"} assigned
         </span>

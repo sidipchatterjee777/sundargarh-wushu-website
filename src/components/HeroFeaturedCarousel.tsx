@@ -246,7 +246,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
               type="button"
               onClick={goPrev}
               aria-label="Previous featured highlight"
-              className="sdwa-carousel-arrow absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--gold)]/40 bg-[var(--on-gold)]/85 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] hover:border-[var(--gold)] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
+              className="sdwa-carousel-arrow absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-40 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[var(--gold)]/40 bg-[var(--on-gold)]/85 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] hover:border-[var(--gold)] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
             >
               <Icon name="chevronLeft" size={20} />
             </button>
@@ -254,7 +254,7 @@ export const HeroFeaturedCarousel: React.FC<HeroFeaturedCarouselProps> = ({
               type="button"
               onClick={goNext}
               aria-label="Next featured highlight"
-              className="sdwa-carousel-arrow absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--gold)]/40 bg-[var(--on-gold)]/85 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] hover:border-[var(--gold)] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
+              className="sdwa-carousel-arrow absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-40 w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[var(--gold)]/40 bg-[var(--on-gold)]/85 text-white hover:bg-[var(--gold)] hover:text-[var(--on-gold)] hover:border-[var(--gold)] backdrop-blur-md grid place-items-center cursor-pointer shadow-xl transition-all duration-200"
             >
               <Icon name="chevronRight" size={20} />
             </button>

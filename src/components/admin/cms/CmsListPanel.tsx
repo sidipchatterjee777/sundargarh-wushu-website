@@ -89,12 +89,14 @@ export const CmsListPanel: React.FC<CmsListPanelProps> = ({ schema, uploadNotice
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input
+            id={`cms-search-${schema.key}`}
+            name={`cmsSearch-${schema.key}`}
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Search ${schema.label.toLowerCase()}...`}
             aria-label={`Search ${schema.label}`}
-            className="rounded-xl border border-[var(--line)] bg-[var(--ink-soft)] px-3 py-2 text-xs text-[var(--text-main)]"
+            className="min-w-[220px] rounded-xl border border-[var(--line)] bg-[var(--ink-soft)] px-3 py-2 text-xs text-[var(--text-main)]"
           />
           {canCreate && !isCreating && (
             <button

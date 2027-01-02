@@ -97,7 +97,11 @@ export const GalleryPage: React.FC = () => {
         kicker={pageCopy.header.kicker}
         title={pageCopy.header.title}
         accentWord={pageCopy.header.accentWord}
-        description={pageCopy.header.description}
+        description={
+          visibleVideos.length > 0
+            ? pageCopy.header.description
+            : pageCopy.header.description.replace(/\s+and highlight videos\b/i, "")
+        }
         currentPage={pageCopy.header.currentPage}
         backdropImage={data.backdropImage}
       />
@@ -144,7 +148,7 @@ export const GalleryPage: React.FC = () => {
 
               {categoryTabs.length > 0 && (
                 <div
-                  className="flex items-center gap-2 overflow-x-auto pb-1"
+                  className="flex flex-wrap items-center gap-2"
                   role="tablist"
                   aria-label={pageCopy.categoryAriaLabel}
                 >
@@ -178,7 +182,7 @@ export const GalleryPage: React.FC = () => {
                     </h2>
                     <p className="text-sm text-[var(--muted)] mt-1">{pageCopy.albumsSubtitle}</p>
                   </div>
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
+                  <span className="shrink-0 whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
                     {filteredAlbums.length}{" "}
                     {filteredAlbums.length === 1 ? pageCopy.albumSingular : pageCopy.albumPlural}
                   </span>
@@ -200,7 +204,7 @@ export const GalleryPage: React.FC = () => {
                           src={album.cover}
                           alt={album.title}
                           bleed
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -290,7 +294,7 @@ export const GalleryPage: React.FC = () => {
                           src={photo.src}
                           alt={photo.caption}
                           bleed
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                         <span className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/70 border border-white/25 text-white grid place-items-center opacity-85 group-hover:opacity-100 group-hover:bg-[var(--gold)] group-hover:text-[var(--on-gold)] transition-colors">

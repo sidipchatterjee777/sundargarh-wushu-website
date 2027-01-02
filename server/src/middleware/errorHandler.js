@@ -42,7 +42,7 @@ export function errorHandler(err, req, res, next) {
         message,
     };
 
-    if (!isProduction && err?.stack) {
+    if (!isProduction && statusCode >= 500 && err?.stack) {
         payload.stack = err.stack;
     }
 

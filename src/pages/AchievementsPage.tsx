@@ -282,7 +282,7 @@ export const AchievementsPage: React.FC = () => {
           <div>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
               <div
-                className="flex items-center gap-2 overflow-x-auto pb-1"
+                className="flex flex-wrap items-center gap-2"
                 role="tablist"
                 aria-label={pageCopy.rollFilter.ariaLabel}
               >

@@ -79,6 +79,8 @@ export const AuditLogPanel: React.FC = () => {
 
         <form onSubmit={handleFilterSubmit} className="flex flex-wrap items-center gap-2">
           <input
+            id="audit-action-filter"
+            name="action"
             type="search"
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
@@ -87,6 +89,8 @@ export const AuditLogPanel: React.FC = () => {
             className="sdwa-input sm:w-48"
           />
           <select
+            id="audit-status-filter"
+            name="status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter audit logs by status"

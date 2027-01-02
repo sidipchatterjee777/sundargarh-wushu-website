@@ -53,6 +53,8 @@ const contactMessageSchema = new mongoose.Schema(
     }
 );
 
+contactMessageSchema.index({ createdAt: -1 });
+
 const ContactMessage =
     mongoose.models.ContactMessage ||
     mongoose.model('ContactMessage', contactMessageSchema);
