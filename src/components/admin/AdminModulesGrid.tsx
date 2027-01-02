@@ -1,7 +1,14 @@
 import React from "react";
 import { Icon, type IconName } from "../Icons";
 
-export type AdminTab = "overview" | "users" | "roles" | "org-units" | "audit" | "account";
+export type AdminTab =
+  | "overview"
+  | "enquiries"
+  | "users"
+  | "roles"
+  | "org-units"
+  | "audit"
+  | "account";
 
 export interface AdminModuleDef {
   id: string;
@@ -131,7 +138,8 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Review and triage inbound visitor contact submissions, update secretariat contact info, enquiry topics, and venue map pins.",
     icon: "mail",
-    stageLabel: "Stage 6",
+    stageLabel: "Available",
+    targetTab: "enquiries",
     permissions: ["messages.view", "messages.delete", "contact.view", "map.view", "topics.view"],
   },
 ];
@@ -141,6 +149,7 @@ interface AdminModulesGridProps {
   grantedPermissions: string[];
   canViewUsers: boolean;
   canViewRoles: boolean;
+  canViewEnquiries?: boolean;
   onOpenTab: (tab: AdminTab) => void;
 }
 
@@ -149,6 +158,7 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
   grantedPermissions,
   canViewUsers,
   canViewRoles,
+  canViewEnquiries = false,
   onOpenTab,
 }) => (
   <div className="space-y-4">
@@ -185,7 +195,11 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
                 : canViewRoles
                   ? "roles"
                   : undefined
-              : mod.targetTab;
+              : mod.id === "secretariat-desk"
+                ? canViewEnquiries
+                  ? "enquiries"
+                  : undefined
+                : mod.targetTab;
           const isInteractiveNow = Boolean(resolvedTargetTab);
 
           return (
@@ -223,7 +237,9 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
                         ? "Open Organisation Units"
                         : resolvedTargetTab === "audit"
                           ? "Open Security Audit Logs"
-                          : "Open User & Role Management"}
+                          : resolvedTargetTab === "enquiries"
+                            ? "Open Enquiry Desk"
+                            : "Open User & Role Management"}
                     </span>
                     <Icon name="arrow" size={14} />
                   </button>

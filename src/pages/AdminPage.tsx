@@ -7,6 +7,7 @@ import {
   type AdminTab,
 } from "../components/admin/AdminModulesGrid";
 import { AuditLogPanel } from "../components/admin/AuditLogPanel";
+import { EnquiryInboxPanel } from "../components/admin/enquiries/EnquiryInboxPanel";
 import { OrgUnitsPanel } from "../components/admin/OrgUnitsPanel";
 import { RoleDirectoryPanel } from "../components/admin/RoleDirectoryPanel";
 import { UserManagementPanel } from "../components/admin/UserManagementPanel";
@@ -29,11 +30,15 @@ export const AdminPage: React.FC = () => {
   const canViewRoles = hasPermission("roles.view");
   const canViewOrgUnits = hasPermission("orgunits.view");
   const canViewAuditLogs = hasPermission("audit.view");
+  const canViewEnquiries = hasPermission("messages.view");
 
   const visibleModules = ADMIN_MODULES.filter((mod) => hasAnyPermission(mod.permissions));
 
   const navTabs: Array<{ id: AdminTab; label: string; icon: IconName }> = [
     { id: "overview", label: "Overview", icon: "spark" },
+    ...(canViewEnquiries
+      ? [{ id: "enquiries" as const, label: "Enquiries", icon: "mail" as const }]
+      : []),
     ...(canViewUsers
       ? [{ id: "users" as const, label: "Users & Access", icon: "users" as const }]
       : []),
@@ -161,9 +166,12 @@ export const AdminPage: React.FC = () => {
             grantedPermissions={user.permissions}
             canViewUsers={canViewUsers}
             canViewRoles={canViewRoles}
+            canViewEnquiries={canViewEnquiries}
             onOpenTab={setActiveTab}
           />
         )}
+
+        {effectiveTab === "enquiries" && canViewEnquiries && <EnquiryInboxPanel />}
 
         {effectiveTab === "users" && canViewUsers && <UserManagementPanel />}
 

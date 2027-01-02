@@ -57,11 +57,33 @@ export async function getContactContent(): Promise<ContactPageContent> {
   });
 }
 
+export interface AdminContactMessage extends SavedContactMessage {
+  updatedAt?: string;
+  restrictedFields?: string[];
+}
+
 export function submitContactMessageRequest(
   input: SubmitContactMessageInput,
 ): Promise<{ status: "ok"; message: SavedContactMessage }> {
   return apiRequest<{ status: "ok"; message: SavedContactMessage }>("/api/messages", {
     method: "POST",
     body: JSON.stringify(input),
+  });
+}
+
+export function fetchContactMessages(): Promise<{
+  status: "ok";
+  messages: AdminContactMessage[];
+}> {
+  return apiRequest<{ status: "ok"; messages: AdminContactMessage[] }>("/api/messages", {
+    method: "GET",
+  });
+}
+
+export function deleteContactMessageRequest(
+  id: string,
+): Promise<{ status: "ok"; message: string }> {
+  return apiRequest<{ status: "ok"; message: string }>(`/api/messages/${encodeURIComponent(id)}`, {
+    method: "DELETE",
   });
 }
