@@ -3,6 +3,7 @@ import { Icon, type IconName } from "../Icons";
 
 export type AdminTab =
   | "overview"
+  | "cms"
   | "enquiries"
   | "users"
   | "roles"
@@ -27,7 +28,7 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Create SDWA staff and coordinator accounts, assign RBAC roles, turn accounts on or off, and inspect role permissions.",
     icon: "users",
-    stageLabel: "Active · Stage 5",
+    stageLabel: "Available",
     targetTab: "users",
     permissions: ["users.view", "roles.view", "navbar.edit", "look.view", "look.edit"],
   },
@@ -37,7 +38,7 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Manage Sundargarh District HQ, block zones, affiliated clubs, and subtree boundaries for scoped role assignments.",
     icon: "building",
-    stageLabel: "Active · RBAC",
+    stageLabel: "Available",
     targetTab: "org-units",
     permissions: ["orgunits.view", "orgunits.create", "orgunits.edit", "orgunits.assign"],
   },
@@ -47,7 +48,7 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Inspect and export scoped logs for role modifications, permission grants, user updates, and denied requests.",
     icon: "shield",
-    stageLabel: "Active · RBAC",
+    stageLabel: "Available",
     targetTab: "audit",
     permissions: ["audit.view", "audit.export"],
   },
@@ -57,7 +58,8 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Update hero banner copy, Taolu & Sanda intro cards, featured athlete spotlight, ticker announcements, and footer notes.",
     icon: "spark",
-    stageLabel: "Stage 6",
+    stageLabel: "Available",
+    targetTab: "cms",
     permissions: [
       "topbar.view",
       "topbar.edit",
@@ -81,7 +83,8 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Maintain District Selection Trials, Taolu/Sanda sub-events, mandatory trial documents, block localities, and affiliated dojos.",
     icon: "calendar",
-    stageLabel: "Stage 6",
+    stageLabel: "Available",
+    targetTab: "cms",
     permissions: [
       "events.view",
       "events.create",
@@ -101,7 +104,8 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Publish official circulars, manage photo albums and highlight videos, and curate athlete/coach testimonials.",
     icon: "fileText",
-    stageLabel: "Stage 6",
+    stageLabel: "Available",
+    targetTab: "cms",
     permissions: [
       "news.view",
       "news.create",
@@ -118,7 +122,8 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     description:
       "Update verified medal records, Executive Committee & Technical rosters, affiliations, corporate partners, and FAQs.",
     icon: "trophy",
-    stageLabel: "Stage 6",
+    stageLabel: "Available",
+    targetTab: "cms",
     permissions: [
       "achievements.view",
       "achievementcategories.view",
@@ -150,6 +155,7 @@ interface AdminModulesGridProps {
   canViewUsers: boolean;
   canViewRoles: boolean;
   canViewEnquiries?: boolean;
+  canViewCms?: boolean;
   onOpenTab: (tab: AdminTab) => void;
 }
 
@@ -159,6 +165,7 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
   canViewUsers,
   canViewRoles,
   canViewEnquiries = false,
+  canViewCms = false,
   onOpenTab,
 }) => (
   <div className="space-y-4">
@@ -168,9 +175,8 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
           Authorized Workspace Modules
         </h2>
         <p className="text-xs sm:text-sm text-[var(--muted)] mt-1">
-          Modules shown below reflect your MongoDB role permissions. All backend operations remain
-          strictly enforced by <code>requireAuth</code>, <code>requireRole</code>, and{" "}
-          <code>requirePermission</code>.
+          Modules shown below reflect your assigned role permissions. All actions are verified
+          on the server before changes are saved.
         </p>
       </div>
       <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--gold-text)]">
@@ -199,7 +205,11 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
                 ? canViewEnquiries
                   ? "enquiries"
                   : undefined
-                : mod.targetTab;
+                : mod.targetTab === "cms"
+                  ? canViewCms
+                    ? "cms"
+                    : undefined
+                  : mod.targetTab;
           const isInteractiveNow = Boolean(resolvedTargetTab);
 
           return (
@@ -239,7 +249,9 @@ export const AdminModulesGrid: React.FC<AdminModulesGridProps> = ({
                           ? "Open Security Audit Logs"
                           : resolvedTargetTab === "enquiries"
                             ? "Open Enquiry Desk"
-                            : "Open User & Role Management"}
+                            : resolvedTargetTab === "cms"
+                              ? "Open Website Content Editor"
+                              : "Open User & Role Management"}
                     </span>
                     <Icon name="arrow" size={14} />
                   </button>

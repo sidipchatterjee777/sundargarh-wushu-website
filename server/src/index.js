@@ -12,6 +12,7 @@ import cmsRouter from './routes/cms.js';
 import healthRouter from './routes/health.js';
 import messagesRouter from './routes/messages.js';
 import orgUnitsRouter from './routes/orgUnits.js';
+import uploadsRouter from './routes/uploads.js';
 import { ensureDefaultOrgHierarchy } from './utils/orgSeedHelper.js';
 
 const app = express();
@@ -46,6 +47,7 @@ app.use('/api/admin/org-units', orgUnitsRouter);
 app.use('/api/admin/audit-logs', auditRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/cms', cmsRouter);
+app.use('/api/uploads', uploadsRouter);
 app.use('/api/messages', messagesRouter);
 
 app.use('/api', apiNotFoundHandler);
