@@ -1,12 +1,32 @@
 import { render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { SiteFooter } from "../components/SiteFooter";
 import { RouterProvider } from "../router";
+import cmsSeed from "../../server/scripts/data/defaultCmsSeed.json";
+import { resetPublicCmsCache } from "../services/cmsMapper";
+import * as cmsService from "../services/cmsService";
 
 describe("Admin separation and 404 routing", () => {
+  beforeEach(() => {
+    resetPublicCmsCache();
+    vi.spyOn(cmsService, "fetchPublicCms").mockResolvedValue({
+      status: "ok",
+      one: cmsSeed.one as Record<string, Record<string, unknown>>,
+      many: cmsSeed.many as Record<string, Array<Record<string, unknown>>>,
+    });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ status: "error", message: "Not authenticated" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+  });
+
   afterEach(() => {
+    resetPublicCmsCache();
     window.history.pushState(null, "", "/");
+    vi.restoreAllMocks();
   });
 
   it("renders Page Not Found and a link back to the homepage for unknown routes like /abc", () => {

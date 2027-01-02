@@ -8,6 +8,9 @@ export function getJwtSecret() {
     if (typeof secret !== 'string' || !secret.trim()) {
         throw new Error('JWT_SECRET is missing. Check server/.env');
     }
+    if (process.env.NODE_ENV === 'production' && secret.trim().length < 32) {
+        throw new Error('JWT_SECRET must be at least 32 characters in production');
+    }
     return secret;
 }
 
@@ -40,11 +43,26 @@ function parseDurationMs(expiresIn) {
 
 export function getBaseCookieOptions() {
     const isProduction = process.env.NODE_ENV === 'production';
+    const rawSameSite = process.env.COOKIE_SAME_SITE?.trim().toLowerCase();
+    const sameSite =
+        rawSameSite === 'none' || rawSameSite === 'strict' || rawSameSite === 'lax'
+            ? rawSameSite
+            : 'lax';
+
+    if (sameSite === 'none' && !isProduction) {
+        // Browsers reject SameSite=None without Secure; keep lax in non-HTTPS dev.
+        return {
+            httpOnly: true,
+            secure: false,
+            sameSite: 'lax',
+            path: '/',
+        };
+    }
 
     return {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: 'lax',
+        secure: isProduction || sameSite === 'none',
+        sameSite,
         path: '/',
     };
 }

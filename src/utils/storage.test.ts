@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import cmsSeed from "../../server/scripts/data/defaultCmsSeed.json";
+import { resetPublicCmsCache } from "../services/cmsMapper";
+import * as cmsService from "../services/cmsService";
 import { readSetting, saveSetting } from "./storage";
 
 describe("browser storage helpers", () => {
@@ -49,6 +52,12 @@ describe("browser storage helpers", () => {
   });
 
   it("renders the application cleanly when localStorage throws", async () => {
+    resetPublicCmsCache();
+    vi.spyOn(cmsService, "fetchPublicCms").mockResolvedValue({
+      status: "ok",
+      one: cmsSeed.one as Record<string, Record<string, unknown>>,
+      many: cmsSeed.many as Record<string, Array<Record<string, unknown>>>,
+    });
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ status: "error", message: "Not authenticated" }), {
         status: 401,

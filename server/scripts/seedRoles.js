@@ -1,13 +1,12 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import '../src/config/env.js';
 import { connectDB } from '../src/config/db.js';
 import Role from '../src/models/Role.js';
+import { SYSTEM_ROLE_ORG_SCOPES, SYSTEM_ROLE_RANKS } from '../src/utils/rbacHierarchy.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const manyPermissions = (page) => [
     `${page}.view`,
@@ -57,10 +56,15 @@ const ASSOCIATION_ADMIN_PERMISSIONS = [
     'messages.view',
     'messages.delete',
     ...manyPermissions('users'),
+    'users.reset_password',
+    'users.field.email.view',
+    'users.field.email.edit',
+    'users.field.role.assign',
     'roles.view',
     'roles.create',
     'roles.edit',
     'roles.delete',
+    'roles.assign',
 ];
 
 const PLATFORM_ADMIN_PERMISSIONS = [
@@ -187,27 +191,31 @@ export const DEFAULT_ROLES = [
 function diffPermissions(existingPermissions = [], expectedPermissions = []) {
     const existingSet = new Set(existingPermissions);
     const expectedSet = new Set(expectedPermissions);
-
     const extra = [...existingSet].filter((p) => !expectedSet.has(p)).sort();
     const missing = [...expectedSet].filter((p) => !existingSet.has(p)).sort();
+    return { matches: extra.length === 0 && missing.length === 0, extra, missing };
+}
 
-    return {
-        matches: extra.length === 0 && missing.length === 0,
-        extra,
-        missing,
-    };
+function diffMetadata(existing, expectedRank, expectedScope) {
+    const patch = {};
+    const diffs = [];
+    if (existing.authorityRank !== expectedRank) {
+        patch.authorityRank = expectedRank;
+        diffs.push(`authorityRank: ${existing.authorityRank ?? 'null'} -> ${expectedRank}`);
+    }
+    if (existing.orgScope !== expectedScope) {
+        patch.orgScope = expectedScope;
+        diffs.push(`orgScope: ${existing.orgScope ?? 'null'} -> ${expectedScope}`);
+    }
+    return { matches: diffs.length === 0, patch, diffs };
 }
 
 export async function seedDefaultRoles({ syncSystem = false } = {}) {
-    const summary = {
-        created: [],
-        existing: [],
-        updated: [],
-        conflicts: [],
-        errors: [],
-    };
+    const summary = { created: [], existing: [], updated: [], conflicts: [], errors: [] };
 
     for (const roleDef of DEFAULT_ROLES) {
+        const expectedRank = SYSTEM_ROLE_RANKS[roleDef.slug] ?? 30;
+        const expectedScope = SYSTEM_ROLE_ORG_SCOPES[roleDef.slug] ?? 'own';
         try {
             const existingBySlug = await Role.findOne({ slug: roleDef.slug }).lean();
 
@@ -221,8 +229,11 @@ export async function seedDefaultRoles({ syncSystem = false } = {}) {
                     });
                     continue;
                 }
-
-                const createdRole = await Role.create(roleDef);
+                const createdRole = await Role.create({
+                    ...roleDef,
+                    authorityRank: expectedRank,
+                    orgScope: expectedScope,
+                });
                 summary.created.push({
                     slug: createdRole.slug,
                     name: createdRole.name,
@@ -241,31 +252,38 @@ export async function seedDefaultRoles({ syncSystem = false } = {}) {
                 continue;
             }
 
-            const diff = diffPermissions(existingBySlug.permissions, roleDef.permissions);
-            if (!diff.matches) {
+            const permDiff = diffPermissions(existingBySlug.permissions, roleDef.permissions);
+            const metaDiff = diffMetadata(existingBySlug, expectedRank, expectedScope);
+            if (!permDiff.matches || !metaDiff.matches) {
                 if (syncSystem) {
-                    const merged = Array.from(
-                        new Set([...existingBySlug.permissions, ...roleDef.permissions])
-                    );
-                    await Role.updateOne(
-                        { _id: existingBySlug._id },
-                        { $set: { permissions: merged } }
-                    );
+                    const $set = { ...metaDiff.patch };
+                    let nextCount = existingBySlug.permissions.length;
+                    if (!permDiff.matches) {
+                        const merged = Array.from(
+                            new Set([...existingBySlug.permissions, ...roleDef.permissions])
+                        );
+                        $set.permissions = merged;
+                        nextCount = merged.length;
+                    }
+                    await Role.updateOne({ _id: existingBySlug._id }, { $set });
                     summary.updated.push({
                         slug: existingBySlug.slug,
                         name: existingBySlug.name,
-                        addedPermissions: diff.missing,
-                        permissionsCount: merged.length,
+                        addedPermissions: permDiff.missing,
+                        updatedMetadata: Object.keys(metaDiff.patch),
+                        permissionsCount: nextCount,
                     });
                     continue;
                 }
                 summary.conflicts.push({
                     slug: existingBySlug.slug,
-                    name: existingBySlug.name,
-                    reason:
-                        'System role already exists with modified permissions. Skipped to preserve manual changes.',
-                    extraPermissions: diff.extra,
-                    missingPermissions: diff.missing,
+                    name: roleDef.name,
+                    reason: !permDiff.matches
+                        ? 'System role already exists with modified permissions. Skipped to preserve manual changes.'
+                        : 'System role already exists with mismatched metadata. Skipped to preserve manual changes.',
+                    extraPermissions: permDiff.extra,
+                    missingPermissions: permDiff.missing,
+                    metadataDiff: metaDiff.diffs,
                 });
                 continue;
             }
@@ -277,11 +295,7 @@ export async function seedDefaultRoles({ syncSystem = false } = {}) {
                 permissions: existingBySlug.permissions,
             });
         } catch (err) {
-            summary.errors.push({
-                slug: roleDef.slug,
-                name: roleDef.name,
-                error: err.message,
-            });
+            summary.errors.push({ slug: roleDef.slug, name: roleDef.name, error: err.message });
         }
     }
 
@@ -290,67 +304,57 @@ export async function seedDefaultRoles({ syncSystem = false } = {}) {
 
 function printSummary(summary) {
     console.log('\n=== SDWA Default Roles Seed Summary ===');
-
     console.log(`\nRoles Created (${summary.created.length}):`);
-    if (summary.created.length === 0) {
-        console.log('  - None');
-    } else {
-        for (const role of summary.created) {
-            console.log(`  + ${role.name} [${role.slug}] (${role.permissionsCount} permissions)`);
-            console.log(`    Permissions: ${role.permissions.join(', ')}`);
-        }
+    if (summary.created.length === 0) console.log('  - None');
+    for (const role of summary.created) {
+        console.log(`  + ${role.name} [${role.slug}] (${role.permissionsCount} permissions)`);
+        console.log(`    Permissions: ${role.permissions.join(', ')}`);
     }
-
     console.log(`\nRoles Already Existing (${summary.existing.length}):`);
-    if (summary.existing.length === 0) {
-        console.log('  - None');
-    } else {
-        for (const role of summary.existing) {
-            console.log(`  = ${role.name} [${role.slug}] (${role.permissionsCount} permissions)`);
-            console.log(`    Permissions: ${role.permissions.join(', ')}`);
-        }
+    if (summary.existing.length === 0) console.log('  - None');
+    for (const role of summary.existing) {
+        console.log(`  = ${role.name} [${role.slug}] (${role.permissionsCount} permissions)`);
+        console.log(`    Permissions: ${role.permissions.join(', ')}`);
     }
-
     if (summary.updated?.length) {
         console.log(`\nSystem Roles Synced (${summary.updated.length}):`);
         for (const role of summary.updated) {
+            const metaNote = role.updatedMetadata?.length
+                ? `, metadata: ${role.updatedMetadata.join('/')}`
+                : '';
             console.log(
-                `  ~ ${role.name} [${role.slug}] (+${role.addedPermissions.length} added -> ${role.permissionsCount} total)`
+                `  ~ ${role.name} [${role.slug}] (+${role.addedPermissions.length} added -> ${role.permissionsCount} total${metaNote})`
             );
         }
     }
-
     console.log(`\nConflicts (${summary.conflicts.length}):`);
-    if (summary.conflicts.length === 0) {
-        console.log('  - None');
-    } else {
-        for (const conflict of summary.conflicts) {
-            console.warn(`  ! ${conflict.name} [${conflict.slug}]: ${conflict.reason}`);
-            if (conflict.extraPermissions?.length) {
-                console.warn(`    Extra in DB: ${conflict.extraPermissions.join(', ')}`);
-            }
-            if (conflict.missingPermissions?.length) {
-                console.warn(`    Missing from DB: ${conflict.missingPermissions.join(', ')}`);
-            }
-        }
+    if (summary.conflicts.length === 0) console.log('  - None');
+    for (const conflict of summary.conflicts) {
+        console.warn(`  ! ${conflict.name} [${conflict.slug}]: ${conflict.reason}`);
+        if (conflict.extraPermissions?.length) console.warn(`    Extra in DB: ${conflict.extraPermissions.join(', ')}`);
+        if (conflict.missingPermissions?.length) console.warn(`    Missing from DB: ${conflict.missingPermissions.join(', ')}`);
+        if (conflict.metadataDiff?.length) console.warn(`    Metadata diff: ${conflict.metadataDiff.join('; ')}`);
     }
-
     console.log(`\nErrors (${summary.errors.length}):`);
-    if (summary.errors.length === 0) {
-        console.log('  - None');
-    } else {
-        for (const item of summary.errors) {
-            console.error(`  x ${item.name} [${item.slug}]: ${item.error}`);
-        }
-    }
-
+    if (summary.errors.length === 0) console.log('  - None');
+    for (const item of summary.errors) console.error(`  x ${item.name} [${item.slug}]: ${item.error}`);
     console.log('\n=======================================\n');
 }
 
 async function run() {
     try {
-        await connectDB(process.env.MONGODB_URI);
+        const uri = process.env.MONGODB_URI;
         const syncSystem = process.argv.includes('--sync-system');
+        const isLocalDb =
+            typeof uri === 'string' && /^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(uri);
+
+        if (syncSystem && !isLocalDb) {
+            throw new Error(
+                'Refusing --sync-system against a non-local database URI. Point server/.env.local to local MongoDB (127.0.0.1 / localhost).'
+            );
+        }
+
+        await connectDB(uri);
         const summary = await seedDefaultRoles({ syncSystem });
         printSummary(summary);
 

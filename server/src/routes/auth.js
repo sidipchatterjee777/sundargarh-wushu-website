@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import {
@@ -11,57 +10,17 @@ import {
 } from '../config/auth.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import OrganisationUnit from '../models/OrganisationUnit.js';
-import Role from '../models/Role.js';
 import User from '../models/User.js';
 import { recordAuditEvent } from '../utils/auditLogger.js';
-import {
-    getRoleAuthorityRank,
-    getRoleOrgScope,
-    resolveEffectivePermissions,
-} from '../utils/rbacHierarchy.js';
+import { createLoginRateLimiters, formatAuthUser } from '../utils/authHelpers.js';
+import { getRoleAuthorityRank } from '../utils/rbacHierarchy.js';
+
+export { createLoginRateLimiters };
+
 const router = Router();
+const { loginIpRateLimiter, loginAccountRateLimiter } = createLoginRateLimiters();
 
-const loginRateLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: {
-        status: 'error',
-        message: 'Too many login attempts. Please try again later.',
-    },
-});
-
-function formatAuthUser(user, orgUnitSummary = null) {
-    const authorityRank = user.authorityRank ?? getRoleAuthorityRank(user.role);
-    const roleOrgScope = user.role?.orgScope || getRoleOrgScope(user.role);
-    const orgScope = user.orgScope || roleOrgScope;
-
-    return {
-        id: user._id ? user._id.toString() : user.id,
-        fullName: user.fullName,
-        email: user.email,
-        authorityRank,
-        orgScope,
-        orgUnit: orgUnitSummary ?? user.orgUnit ?? null,
-        role: {
-            id: user.role._id ? user.role._id.toString() : user.role.id,
-            name: user.role.name,
-            slug: user.role.slug,
-            isSystemRole: Boolean(user.role.isSystemRole),
-            authorityRank,
-            orgScope: roleOrgScope,
-            isActive: user.role.isActive !== false,
-        },
-        permissions: user.role?.permissions
-            ? resolveEffectivePermissions(user.role)
-            : Array.isArray(user.permissions)
-              ? [...user.permissions]
-              : [],
-    };
-}
-
-router.post('/login', loginRateLimiter, async (req, res, next) => {
+router.post('/login', loginIpRateLimiter, loginAccountRateLimiter, async (req, res, next) => {
     try {
         const rawEmail = req.body?.email;
         const rawPassword = req.body?.password;
@@ -135,7 +94,7 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
         }
 
         let orgUnitSummary = null;
-        if (user.orgUnit && mongoose.connection.readyState === 1) {
+        if (user.orgUnit) {
             const unitDoc = await OrganisationUnit.findById(user.orgUnit)
                 .select('name code type parent isActive')
                 .lean();
@@ -151,10 +110,15 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
             }
         }
 
-        const token = jwt.sign({ sub: user._id.toString() }, getJwtSecret(), {
-            expiresIn: getJwtExpiresIn(),
-            algorithm: 'HS256',
-        });
+        const tokenVersion = Number.isInteger(user.tokenVersion) ? user.tokenVersion : 0;
+        const token = jwt.sign(
+            { sub: user._id.toString(), tv: tokenVersion },
+            getJwtSecret(),
+            {
+                expiresIn: getJwtExpiresIn(),
+                algorithm: 'HS256',
+            }
+        );
 
         res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
 
@@ -201,6 +165,29 @@ router.post('/logout', async (req, res) => {
                     .populate('role', 'name slug authorityRank')
                     .lean();
                 if (user) {
+                    const dbTokenVersion = Number.isInteger(user.tokenVersion)
+                        ? user.tokenVersion
+                        : 0;
+                    const jwtMatches =
+                        Number.isInteger(payload?.tv) &&
+                        payload.tv >= 0 &&
+                        payload.tv === dbTokenVersion;
+
+                    if (jwtMatches && mongoose.connection.readyState === 1) {
+                        await User.updateOne(
+                            {
+                                _id: user._id,
+                                $or: [
+                                    { tokenVersion: dbTokenVersion },
+                                    ...(dbTokenVersion === 0
+                                        ? [{ tokenVersion: { $exists: false } }]
+                                        : []),
+                                ],
+                            },
+                            { $inc: { tokenVersion: 1 } }
+                        );
+                    }
+
                     auditActor = {
                         id: user._id.toString(),
                         fullName: user.fullName,
@@ -212,7 +199,7 @@ router.post('/logout', async (req, res) => {
                     targetType = 'User';
                     targetId = user._id.toString();
                     targetLabel = user.email;
-                    sessionState = 'authenticated';
+                    sessionState = jwtMatches ? 'authenticated' : 'invalid_or_expired';
                 }
             }
         }
@@ -318,8 +305,21 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
             });
         }
 
+        const nextTokenVersion =
+            (Number.isInteger(user.tokenVersion) ? user.tokenVersion : 0) + 1;
         user.passwordHash = newPassword;
+        user.tokenVersion = nextTokenVersion;
         await user.save();
+
+        const refreshedToken = jwt.sign(
+            { sub: user._id.toString(), tv: nextTokenVersion },
+            getJwtSecret(),
+            {
+                expiresIn: getJwtExpiresIn(),
+                algorithm: 'HS256',
+            }
+        );
+        res.cookie(AUTH_COOKIE_NAME, refreshedToken, getAuthCookieOptions());
 
         void recordAuditEvent({
             req,

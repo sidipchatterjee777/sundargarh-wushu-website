@@ -59,11 +59,8 @@ export async function recordAuditEvent({
                   ? resolvedActor._id.toString()
                   : null;
 
-        const forwardedFor = req?.headers?.['x-forwarded-for'];
-        const ipAddress =
-            typeof forwardedFor === 'string'
-                ? forwardedFor.split(',')[0].trim()
-                : req?.ip || req?.socket?.remoteAddress || '';
+        // Rely strictly on Express-resolved req.ip (respects configured trust proxy) rather than raw X-Forwarded-For.
+        const ipAddress = req?.ip || req?.socket?.remoteAddress || '';
 
         return await AuditLog.create({
             actor: actorId,

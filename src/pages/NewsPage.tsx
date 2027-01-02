@@ -52,7 +52,7 @@ export const NewsPage: React.FC = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div
-              className="flex items-center gap-2 overflow-x-auto pb-1"
+              className="flex flex-wrap items-center gap-2"
               role="tablist"
               aria-label={pageCopy.filterAriaLabel}
             >

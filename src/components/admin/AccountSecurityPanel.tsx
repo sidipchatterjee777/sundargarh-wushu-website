@@ -107,7 +107,10 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
           <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
             <span>Current Password</span>
             <input
+              id="acct-current-password"
+              name="currentPassword"
               type="password"
+              autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => {
                 setCurrentPassword(e.target.value);
@@ -123,7 +126,10 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
             <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
               <span>New Password (min 12 chars)</span>
               <input
+                id="acct-new-password"
+                name="newPassword"
                 type="password"
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => {
                   setNewPassword(e.target.value);
@@ -138,7 +144,10 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
             <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
               <span>Confirm New Password</span>
               <input
+                id="acct-confirm-password"
+                name="confirmPassword"
                 type="password"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
@@ -174,6 +183,8 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({ perm
             </p>
           </div>
           <input
+            id="acct-permission-search"
+            name="permissionSearch"
             type="search"
             value={permQuery}
             onChange={(e) => setPermQuery(e.target.value)}

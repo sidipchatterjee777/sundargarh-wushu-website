@@ -230,7 +230,7 @@ test('HTTP integration: adminRouter enforces users.*/roles.* permissions and Pla
     }));
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
-    const assocToken = jwt.sign({ sub: assocUserId.toString() }, process.env.JWT_SECRET, {
+    const assocToken = jwt.sign({ sub: assocUserId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
         expiresIn: '5m',
     });
@@ -336,7 +336,7 @@ test('HTTP integration: POST /api/messages saves without status field and GET/DE
     assert.equal('status' in postRes.body.message, false);
 
     process.env.JWT_SECRET = process.env.JWT_SECRET || 'unit-test-secret-do-not-use-in-prod';
-    const deskToken = jwt.sign({ sub: userId.toString() }, process.env.JWT_SECRET, {
+    const deskToken = jwt.sign({ sub: userId.toString(), tv: 0 }, process.env.JWT_SECRET, {
         algorithm: 'HS256',
         expiresIn: '5m',
     });

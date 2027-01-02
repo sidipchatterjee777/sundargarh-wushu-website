@@ -121,7 +121,10 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
           <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
             <span>Full Name *</span>
             <input
+              id="contact-name"
+              name="name"
               type="text"
+              autoComplete="name"
               maxLength={120}
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
@@ -136,7 +139,10 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
           <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
             <span>Phone / WhatsApp</span>
             <input
+              id="contact-phone"
+              name="phone"
               type="tel"
+              autoComplete="tel"
               maxLength={40}
               value={phone}
               onChange={(e) => onPhoneChange(e.target.value)}
@@ -153,7 +159,10 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
           <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
             <span>Email Address</span>
             <input
+              id="contact-email"
+              name="email"
               type="email"
+              autoComplete="email"
               maxLength={160}
               value={email}
               onChange={(e) => onEmailChange(e.target.value)}
@@ -168,6 +177,8 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
           <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
             <span>Sundargarh Block *</span>
             <select
+              id="contact-block"
+              name="block"
               value={selectedBlock}
               onChange={(e) => onBlockChange(e.target.value)}
               className="sdwa-input"
@@ -184,6 +195,8 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
         <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
           <span>Enquiry Topic *</span>
           <select
+            id="contact-topic"
+            name="topic"
             value={selectedTopic}
             onChange={(e) => onTopicChange(e.target.value)}
             className="sdwa-input"
@@ -199,6 +212,8 @@ export const ContactEnquiryForm: React.FC<ContactEnquiryFormProps> = ({
         <label className="block space-y-1.5 text-xs font-bold text-[var(--text-soft)]">
           <span>Message *</span>
           <textarea
+            id="contact-message"
+            name="message"
             rows={5}
             maxLength={3000}
             value={message}

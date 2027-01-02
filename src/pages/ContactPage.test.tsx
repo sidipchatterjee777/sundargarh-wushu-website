@@ -1,11 +1,24 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import cmsSeed from "../../server/scripts/data/defaultCmsSeed.json";
 import { RouterProvider } from "../router";
+import { resetPublicCmsCache } from "../services/cmsMapper";
+import * as cmsService from "../services/cmsService";
 import { ContactPage } from "./ContactPage";
 
 describe("ContactPage enquiry submission error handling", () => {
+  beforeEach(() => {
+    resetPublicCmsCache();
+    vi.spyOn(cmsService, "fetchPublicCms").mockResolvedValue({
+      status: "ok",
+      one: cmsSeed.one as Record<string, Record<string, unknown>>,
+      many: cmsSeed.many as Record<string, Array<Record<string, unknown>>>,
+    });
+  });
+
   afterEach(() => {
+    resetPublicCmsCache();
     vi.restoreAllMocks();
   });
 

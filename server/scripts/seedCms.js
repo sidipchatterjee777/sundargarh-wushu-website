@@ -1,14 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import '../src/config/env.js';
 import { connectDB } from '../src/config/db.js';
 import CmsEntry from '../src/models/CmsEntry.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const SEED_PATH = path.resolve(__dirname, './data/defaultCmsSeed.json');
 
